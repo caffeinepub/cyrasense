@@ -25574,18 +25574,18 @@ const createLucideIcon = (iconName, iconNode) => {
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$D = [
+const __iconNode$G = [
   ["path", { d: "m12 19-7-7 7-7", key: "1l729n" }],
   ["path", { d: "M19 12H5", key: "x3x0zl" }]
 ];
-const ArrowLeft = createLucideIcon("arrow-left", __iconNode$D);
+const ArrowLeft = createLucideIcon("arrow-left", __iconNode$G);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$C = [
+const __iconNode$F = [
   ["path", { d: "M10.268 21a2 2 0 0 0 3.464 0", key: "vwvbt9" }],
   ["path", { d: "M22 8c0-2.3-.8-4.3-2-6", key: "5bb3ad" }],
   [
@@ -25597,14 +25597,14 @@ const __iconNode$C = [
   ],
   ["path", { d: "M4 2C2.8 3.7 2 5.7 2 8", key: "tap9e0" }]
 ];
-const BellRing = createLucideIcon("bell-ring", __iconNode$C);
+const BellRing = createLucideIcon("bell-ring", __iconNode$F);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$B = [
+const __iconNode$E = [
   ["path", { d: "M10.268 21a2 2 0 0 0 3.464 0", key: "vwvbt9" }],
   [
     "path",
@@ -25614,14 +25614,14 @@ const __iconNode$B = [
     }
   ]
 ];
-const Bell = createLucideIcon("bell", __iconNode$B);
+const Bell = createLucideIcon("bell", __iconNode$E);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$A = [
+const __iconNode$D = [
   ["path", { d: "M12 7v14", key: "1akyts" }],
   [
     "path",
@@ -25631,14 +25631,44 @@ const __iconNode$A = [
     }
   ]
 ];
-const BookOpen = createLucideIcon("book-open", __iconNode$A);
+const BookOpen = createLucideIcon("book-open", __iconNode$D);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$z = [
+const __iconNode$C = [
+  [
+    "path",
+    {
+      d: "M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z",
+      key: "l5xja"
+    }
+  ],
+  [
+    "path",
+    {
+      d: "M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z",
+      key: "ep3f8r"
+    }
+  ],
+  ["path", { d: "M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4", key: "1p4c4q" }],
+  ["path", { d: "M17.599 6.5a3 3 0 0 0 .399-1.375", key: "tmeiqw" }],
+  ["path", { d: "M6.003 5.125A3 3 0 0 0 6.401 6.5", key: "105sqy" }],
+  ["path", { d: "M3.477 10.896a4 4 0 0 1 .585-.396", key: "ql3yin" }],
+  ["path", { d: "M19.938 10.5a4 4 0 0 1 .585.396", key: "1qfode" }],
+  ["path", { d: "M6 18a4 4 0 0 1-1.967-.516", key: "2e4loj" }],
+  ["path", { d: "M19.967 17.484A4 4 0 0 1 18 18", key: "159ez6" }]
+];
+const Brain = createLucideIcon("brain", __iconNode$C);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$B = [
   ["path", { d: "M8 2v4", key: "1cmpym" }],
   ["path", { d: "M16 2v4", key: "4m81vk" }],
   ["rect", { width: "18", height: "18", x: "3", y: "4", rx: "2", key: "1hopcy" }],
@@ -25650,72 +25680,95 @@ const __iconNode$z = [
   ["path", { d: "M12 18h.01", key: "mhygvu" }],
   ["path", { d: "M16 18h.01", key: "kzsmim" }]
 ];
-const CalendarDays = createLucideIcon("calendar-days", __iconNode$z);
+const CalendarDays = createLucideIcon("calendar-days", __iconNode$B);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$y = [
+const __iconNode$A = [
   ["path", { d: "M8 2v4", key: "1cmpym" }],
   ["path", { d: "M16 2v4", key: "4m81vk" }],
   ["rect", { width: "18", height: "18", x: "3", y: "4", rx: "2", key: "1hopcy" }],
   ["path", { d: "M3 10h18", key: "8toen8" }]
 ];
-const Calendar = createLucideIcon("calendar", __iconNode$y);
+const Calendar = createLucideIcon("calendar", __iconNode$A);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$x = [
+const __iconNode$z = [
   ["line", { x1: "18", x2: "18", y1: "20", y2: "10", key: "1xfpm4" }],
   ["line", { x1: "12", x2: "12", y1: "20", y2: "4", key: "be30l9" }],
   ["line", { x1: "6", x2: "6", y1: "20", y2: "14", key: "1r4le6" }]
 ];
-const ChartNoAxesColumn = createLucideIcon("chart-no-axes-column", __iconNode$x);
+const ChartNoAxesColumn = createLucideIcon("chart-no-axes-column", __iconNode$z);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$w = [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]];
-const Check = createLucideIcon("check", __iconNode$w);
+const __iconNode$y = [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]];
+const Check = createLucideIcon("check", __iconNode$y);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$v = [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]];
-const ChevronDown = createLucideIcon("chevron-down", __iconNode$v);
+const __iconNode$x = [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]];
+const ChevronDown = createLucideIcon("chevron-down", __iconNode$x);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$u = [["path", { d: "m15 18-6-6 6-6", key: "1wnfg3" }]];
-const ChevronLeft = createLucideIcon("chevron-left", __iconNode$u);
+const __iconNode$w = [["path", { d: "m15 18-6-6 6-6", key: "1wnfg3" }]];
+const ChevronLeft = createLucideIcon("chevron-left", __iconNode$w);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$t = [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]];
-const ChevronRight = createLucideIcon("chevron-right", __iconNode$t);
+const __iconNode$v = [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]];
+const ChevronRight = createLucideIcon("chevron-right", __iconNode$v);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$s = [["path", { d: "m18 15-6-6-6 6", key: "153udz" }]];
-const ChevronUp = createLucideIcon("chevron-up", __iconNode$s);
+const __iconNode$u = [["path", { d: "m18 15-6-6-6 6", key: "153udz" }]];
+const ChevronUp = createLucideIcon("chevron-up", __iconNode$u);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$t = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["line", { x1: "12", x2: "12", y1: "8", y2: "12", key: "1pkeuh" }],
+  ["line", { x1: "12", x2: "12.01", y1: "16", y2: "16", key: "4dfq90" }]
+];
+const CircleAlert = createLucideIcon("circle-alert", __iconNode$t);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$s = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
+];
+const CircleCheck = createLucideIcon("circle-check", __iconNode$s);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25724,10 +25777,9 @@ const ChevronUp = createLucideIcon("chevron-up", __iconNode$s);
  */
 const __iconNode$r = [
   ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["line", { x1: "12", x2: "12", y1: "8", y2: "12", key: "1pkeuh" }],
-  ["line", { x1: "12", x2: "12.01", y1: "16", y2: "16", key: "4dfq90" }]
+  ["polyline", { points: "12 6 12 12 16 14", key: "68esgv" }]
 ];
-const CircleAlert = createLucideIcon("circle-alert", __iconNode$r);
+const Clock = createLucideIcon("clock", __iconNode$r);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25735,10 +25787,11 @@ const CircleAlert = createLucideIcon("circle-alert", __iconNode$r);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$q = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
+  ["circle", { cx: "12", cy: "12", r: "1", key: "41hilf" }],
+  ["circle", { cx: "19", cy: "12", r: "1", key: "1wjl8i" }],
+  ["circle", { cx: "5", cy: "12", r: "1", key: "1pcz8c" }]
 ];
-const CircleCheck = createLucideIcon("circle-check", __iconNode$q);
+const Ellipsis = createLucideIcon("ellipsis", __iconNode$q);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25746,10 +25799,11 @@ const CircleCheck = createLucideIcon("circle-check", __iconNode$q);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$p = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["polyline", { points: "12 6 12 12 16 14", key: "68esgv" }]
+  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
+  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
+  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
 ];
-const Clock = createLucideIcon("clock", __iconNode$p);
+const ExternalLink = createLucideIcon("external-link", __iconNode$p);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25757,30 +25811,6 @@ const Clock = createLucideIcon("clock", __iconNode$p);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$o = [
-  ["circle", { cx: "12", cy: "12", r: "1", key: "41hilf" }],
-  ["circle", { cx: "19", cy: "12", r: "1", key: "1wjl8i" }],
-  ["circle", { cx: "5", cy: "12", r: "1", key: "1pcz8c" }]
-];
-const Ellipsis = createLucideIcon("ellipsis", __iconNode$o);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$n = [
-  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
-  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
-  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
-];
-const ExternalLink = createLucideIcon("external-link", __iconNode$n);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$m = [
   [
     "path",
     {
@@ -25791,7 +25821,35 @@ const __iconNode$m = [
   ["path", { d: "M22 10v6", key: "1lu8f3" }],
   ["path", { d: "M6 12.5V16a6 3 0 0 0 12 0v-3.5", key: "1r8lef" }]
 ];
-const GraduationCap = createLucideIcon("graduation-cap", __iconNode$m);
+const GraduationCap = createLucideIcon("graduation-cap", __iconNode$o);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$n = [
+  ["path", { d: "M12 3v18", key: "108xh3" }],
+  ["path", { d: "M3 12h18", key: "1i2n21" }],
+  ["rect", { x: "3", y: "3", width: "18", height: "18", rx: "2", key: "h1oib" }]
+];
+const Grid2x2 = createLucideIcon("grid-2x2", __iconNode$n);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$m = [
+  [
+    "path",
+    {
+      d: "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z",
+      key: "c3ymky"
+    }
+  ]
+];
+const Heart = createLucideIcon("heart", __iconNode$m);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25799,11 +25857,11 @@ const GraduationCap = createLucideIcon("graduation-cap", __iconNode$m);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$l = [
-  ["path", { d: "M12 3v18", key: "108xh3" }],
-  ["path", { d: "M3 12h18", key: "1i2n21" }],
-  ["rect", { x: "3", y: "3", width: "18", height: "18", rx: "2", key: "h1oib" }]
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "M12 16v-4", key: "1dtifu" }],
+  ["path", { d: "M12 8h.01", key: "e9boi3" }]
 ];
-const Grid2x2 = createLucideIcon("grid-2x2", __iconNode$l);
+const Info = createLucideIcon("info", __iconNode$l);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25814,12 +25872,13 @@ const __iconNode$k = [
   [
     "path",
     {
-      d: "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z",
-      key: "c3ymky"
+      d: "M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z",
+      key: "nnexq3"
     }
-  ]
+  ],
+  ["path", { d: "M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12", key: "mt58a7" }]
 ];
-const Heart = createLucideIcon("heart", __iconNode$k);
+const Leaf = createLucideIcon("leaf", __iconNode$k);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25827,11 +25886,10 @@ const Heart = createLucideIcon("heart", __iconNode$k);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$j = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "M12 16v-4", key: "1dtifu" }],
-  ["path", { d: "M12 8h.01", key: "e9boi3" }]
+  ["rect", { width: "18", height: "11", x: "3", y: "11", rx: "2", ry: "2", key: "1w4ew1" }],
+  ["path", { d: "M7 11V7a5 5 0 0 1 10 0v4", key: "fwvmzm" }]
 ];
-const Info = createLucideIcon("info", __iconNode$j);
+const Lock = createLucideIcon("lock", __iconNode$j);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25839,16 +25897,11 @@ const Info = createLucideIcon("info", __iconNode$j);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$i = [
-  [
-    "path",
-    {
-      d: "M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z",
-      key: "nnexq3"
-    }
-  ],
-  ["path", { d: "M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12", key: "mt58a7" }]
+  ["path", { d: "m16 17 5-5-5-5", key: "1bji2h" }],
+  ["path", { d: "M21 12H9", key: "dn1m92" }],
+  ["path", { d: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", key: "1uf3rs" }]
 ];
-const Leaf = createLucideIcon("leaf", __iconNode$i);
+const LogOut = createLucideIcon("log-out", __iconNode$i);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25856,29 +25909,6 @@ const Leaf = createLucideIcon("leaf", __iconNode$i);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$h = [
-  ["rect", { width: "18", height: "11", x: "3", y: "11", rx: "2", ry: "2", key: "1w4ew1" }],
-  ["path", { d: "M7 11V7a5 5 0 0 1 10 0v4", key: "fwvmzm" }]
-];
-const Lock = createLucideIcon("lock", __iconNode$h);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$g = [
-  ["path", { d: "m16 17 5-5-5-5", key: "1bji2h" }],
-  ["path", { d: "M21 12H9", key: "dn1m92" }],
-  ["path", { d: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", key: "1uf3rs" }]
-];
-const LogOut = createLucideIcon("log-out", __iconNode$g);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$f = [
   [
     "path",
     {
@@ -25888,7 +25918,25 @@ const __iconNode$f = [
   ],
   ["circle", { cx: "12", cy: "10", r: "3", key: "ilqhr7" }]
 ];
-const MapPin = createLucideIcon("map-pin", __iconNode$f);
+const MapPin = createLucideIcon("map-pin", __iconNode$h);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$g = [
+  ["path", { d: "M7.9 20A9 9 0 1 0 4 16.1L2 22Z", key: "vv11sd" }]
+];
+const MessageCircle = createLucideIcon("message-circle", __iconNode$g);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$f = [["path", { d: "M5 12h14", key: "1ays0h" }]];
+const Minus = createLucideIcon("minus", __iconNode$f);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25896,24 +25944,6 @@ const MapPin = createLucideIcon("map-pin", __iconNode$f);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$e = [
-  ["path", { d: "M7.9 20A9 9 0 1 0 4 16.1L2 22Z", key: "vv11sd" }]
-];
-const MessageCircle = createLucideIcon("message-circle", __iconNode$e);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$d = [["path", { d: "M5 12h14", key: "1ays0h" }]];
-const Minus = createLucideIcon("minus", __iconNode$d);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$c = [
   ["path", { d: "M12 20h9", key: "t2du7b" }],
   [
     "path",
@@ -25923,14 +25953,14 @@ const __iconNode$c = [
     }
   ]
 ];
-const PenLine = createLucideIcon("pen-line", __iconNode$c);
+const PenLine = createLucideIcon("pen-line", __iconNode$e);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$b = [
+const __iconNode$d = [
   [
     "path",
     {
@@ -25940,14 +25970,14 @@ const __iconNode$b = [
   ],
   ["path", { d: "m15 5 4 4", key: "1mk7zo" }]
 ];
-const Pencil = createLucideIcon("pencil", __iconNode$b);
+const Pencil = createLucideIcon("pencil", __iconNode$d);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$a = [
+const __iconNode$c = [
   [
     "path",
     {
@@ -25956,7 +25986,29 @@ const __iconNode$a = [
     }
   ]
 ];
-const Phone = createLucideIcon("phone", __iconNode$a);
+const Phone = createLucideIcon("phone", __iconNode$c);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$b = [
+  ["path", { d: "M5 12h14", key: "1ays0h" }],
+  ["path", { d: "M12 5v14", key: "s699le" }]
+];
+const Plus = createLucideIcon("plus", __iconNode$b);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$a = [
+  ["path", { d: "m21 21-4.34-4.34", key: "14j7rj" }],
+  ["circle", { cx: "11", cy: "11", r: "8", key: "4ej97u" }]
+];
+const Search = createLucideIcon("search", __iconNode$a);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25964,28 +26016,6 @@ const Phone = createLucideIcon("phone", __iconNode$a);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$9 = [
-  ["path", { d: "M5 12h14", key: "1ays0h" }],
-  ["path", { d: "M12 5v14", key: "s699le" }]
-];
-const Plus = createLucideIcon("plus", __iconNode$9);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$8 = [
-  ["path", { d: "m21 21-4.34-4.34", key: "14j7rj" }],
-  ["circle", { cx: "11", cy: "11", r: "8", key: "4ej97u" }]
-];
-const Search = createLucideIcon("search", __iconNode$8);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$7 = [
   [
     "path",
     {
@@ -25994,26 +26024,26 @@ const __iconNode$7 = [
     }
   ]
 ];
-const Shield = createLucideIcon("shield", __iconNode$7);
+const Shield = createLucideIcon("shield", __iconNode$9);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$6 = [
+const __iconNode$8 = [
   ["path", { d: "M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z", key: "hou9p0" }],
   ["path", { d: "M3 6h18", key: "d0wm0j" }],
   ["path", { d: "M16 10a4 4 0 0 1-8 0", key: "1ltviw" }]
 ];
-const ShoppingBag = createLucideIcon("shopping-bag", __iconNode$6);
+const ShoppingBag = createLucideIcon("shopping-bag", __iconNode$8);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$5 = [
+const __iconNode$7 = [
   ["circle", { cx: "8", cy: "21", r: "1", key: "jimo8o" }],
   ["circle", { cx: "19", cy: "21", r: "1", key: "13723u" }],
   [
@@ -26024,14 +26054,14 @@ const __iconNode$5 = [
     }
   ]
 ];
-const ShoppingCart = createLucideIcon("shopping-cart", __iconNode$5);
+const ShoppingCart = createLucideIcon("shopping-cart", __iconNode$7);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$4 = [
+const __iconNode$6 = [
   ["line", { x1: "4", x2: "4", y1: "21", y2: "14", key: "1p332r" }],
   ["line", { x1: "4", x2: "4", y1: "10", y2: "3", key: "gb41h5" }],
   ["line", { x1: "12", x2: "12", y1: "21", y2: "12", key: "hf2csr" }],
@@ -26042,14 +26072,14 @@ const __iconNode$4 = [
   ["line", { x1: "10", x2: "14", y1: "8", y2: "8", key: "1yglbp" }],
   ["line", { x1: "18", x2: "22", y1: "16", y2: "16", key: "1jxqpz" }]
 ];
-const SlidersVertical = createLucideIcon("sliders-vertical", __iconNode$4);
+const SlidersVertical = createLucideIcon("sliders-vertical", __iconNode$6);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$3 = [
+const __iconNode$5 = [
   [
     "path",
     {
@@ -26062,7 +26092,35 @@ const __iconNode$3 = [
   ["path", { d: "M4 17v2", key: "vumght" }],
   ["path", { d: "M5 18H3", key: "zchphs" }]
 ];
-const Sparkles = createLucideIcon("sparkles", __iconNode$3);
+const Sparkles = createLucideIcon("sparkles", __iconNode$5);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$4 = [
+  ["path", { d: "M11 2v2", key: "1539x4" }],
+  ["path", { d: "M5 2v2", key: "1yf1q8" }],
+  ["path", { d: "M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1", key: "rb5t3r" }],
+  ["path", { d: "M8 15a6 6 0 0 0 12 0v-3", key: "x18d4x" }],
+  ["circle", { cx: "20", cy: "10", r: "2", key: "ts1r5v" }]
+];
+const Stethoscope = createLucideIcon("stethoscope", __iconNode$4);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$3 = [
+  ["path", { d: "M3 6h18", key: "d0wm0j" }],
+  ["path", { d: "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6", key: "4alrt4" }],
+  ["path", { d: "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2", key: "v07s0e" }],
+  ["line", { x1: "10", x2: "10", y1: "11", y2: "17", key: "1uufr5" }],
+  ["line", { x1: "14", x2: "14", y1: "11", y2: "17", key: "xtxkd" }]
+];
+const Trash2 = createLucideIcon("trash-2", __iconNode$3);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -26070,13 +26128,10 @@ const Sparkles = createLucideIcon("sparkles", __iconNode$3);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$2 = [
-  ["path", { d: "M11 2v2", key: "1539x4" }],
-  ["path", { d: "M5 2v2", key: "1yf1q8" }],
-  ["path", { d: "M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1", key: "rb5t3r" }],
-  ["path", { d: "M8 15a6 6 0 0 0 12 0v-3", key: "x18d4x" }],
-  ["circle", { cx: "20", cy: "10", r: "2", key: "ts1r5v" }]
+  ["path", { d: "M16 17h6v-6", key: "t6n2it" }],
+  ["path", { d: "m22 17-8.5-8.5-5 5L2 7", key: "x473p" }]
 ];
-const Stethoscope = createLucideIcon("stethoscope", __iconNode$2);
+const TrendingDown = createLucideIcon("trending-down", __iconNode$2);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -26084,13 +26139,10 @@ const Stethoscope = createLucideIcon("stethoscope", __iconNode$2);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1 = [
-  ["path", { d: "M3 6h18", key: "d0wm0j" }],
-  ["path", { d: "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6", key: "4alrt4" }],
-  ["path", { d: "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2", key: "v07s0e" }],
-  ["line", { x1: "10", x2: "10", y1: "11", y2: "17", key: "1uufr5" }],
-  ["line", { x1: "14", x2: "14", y1: "11", y2: "17", key: "xtxkd" }]
+  ["path", { d: "M16 7h6v6", key: "box55l" }],
+  ["path", { d: "m22 7-8.5 8.5-5-5L2 17", key: "1t1m79" }]
 ];
-const Trash2 = createLucideIcon("trash-2", __iconNode$1);
+const TrendingUp = createLucideIcon("trending-up", __iconNode$1);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -26106,6 +26158,7 @@ const PRIMARY_ITEMS = [
   { to: "/dashboard", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Grid2x2, { size: 20 }), label: "Home" },
   { to: "/calendar", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(CalendarDays, { size: 20 }), label: "Calendar" },
   { to: "/log", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(PenLine, { size: 20 }), label: "Log" },
+  { to: "/insights", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, { size: 20 }), label: "Insights" },
   { to: "/learn", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(BookOpen, { size: 20 }), label: "Learn" }
 ];
 const MORE_ITEMS = [
@@ -26241,13 +26294,13 @@ const PHASE_MESSAGES = {
   ovulation: "You're at peak vitality. Lean into communication, creativity, and movement.",
   luteal: "Your body is winding down. Nourish yourself with calm, warmth, and self-care."
 };
-const PHASE_LABELS$1 = {
+const PHASE_LABELS = {
   menstrual: "Menstrual Phase",
   follicular: "Follicular Phase",
   ovulation: "Ovulation Phase",
   luteal: "Luteal Phase"
 };
-const PHASE_COLORS$1 = {
+const PHASE_COLORS = {
   menstrual: "oklch(0.55 0.18 15)",
   follicular: "oklch(0.7 0.1 355)",
   ovulation: "oklch(0.6 0.12 290)",
@@ -26270,9 +26323,9 @@ function getCurrentPhaseInfo(cycles) {
     phase,
     dayInCycle,
     daysUntilNext: Math.max(0, daysUntilNext),
-    label: PHASE_LABELS$1[phase],
+    label: PHASE_LABELS[phase],
     message: PHASE_MESSAGES[phase],
-    color: PHASE_COLORS$1[phase]
+    color: PHASE_COLORS[phase]
   };
 }
 function getPredictedNextPeriod(cycles) {
@@ -30516,6 +30569,14 @@ const PHASE_DOT_CLASS = {
 };
 const QUICK_CARDS = [
   {
+    id: "insights",
+    label: "AI Insights",
+    description: "Smart analytics & predictions",
+    icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Brain, { className: "w-5 h-5" }),
+    route: "/insights",
+    accent: "bg-[oklch(0.55_0.22_25/0.1)] text-[oklch(0.5_0.2_25)]"
+  },
+  {
     id: "calendar",
     label: "Calendar",
     description: "View and track your cycle",
@@ -30785,6 +30846,857 @@ function DashboardPage() {
       ]
     }
   ) });
+}
+const LIFE_STAGE_LABELS = {
+  regular: "Regular Cycle Tracking",
+  ttc: "Trying to Conceive",
+  irregular: "Irregular Cycles",
+  awareness: "General Awareness"
+};
+const MOOD_LABELS = {
+  happy: "Happy 😊",
+  calm: "Calm 😌",
+  anxious: "Anxious 😰",
+  sad: "Sad 😢",
+  irritable: "Irritable 😤",
+  energetic: "Energetic ⚡"
+};
+const SYMPTOM_LABELS = {
+  cramping: "Cramping",
+  bloating: "Bloating",
+  fatigue: "Fatigue",
+  headache: "Headache",
+  backache: "Backache",
+  breast_tenderness: "Breast Tenderness",
+  spotting: "Spotting",
+  nausea: "Nausea",
+  clear_discharge: "Clear Discharge",
+  heavy_flow: "Heavy Flow"
+};
+const QUIZ_LEVEL_LABELS = {
+  beginner: "Beginner",
+  aware: "Aware",
+  informed: "Informed",
+  expert: "Expert"
+};
+const MOOD_SCORE = {
+  happy: 5,
+  calm: 4,
+  energetic: 4,
+  anxious: 1,
+  sad: 2,
+  irritable: 1
+};
+function computeWellnessScore(cycles, logs) {
+  let regularity = 0;
+  const lengths = cycles.filter((c) => c.cycleLength).map((c) => c.cycleLength);
+  if (lengths.length >= 2) {
+    const mean = lengths.reduce((a, b) => a + b, 0) / lengths.length;
+    const maxDev = Math.max(...lengths.map((l) => Math.abs(l - mean)));
+    if (maxDev < 2) regularity = 30;
+    else if (maxDev < 4) regularity = 20;
+    else if (maxDev < 7) regularity = 10;
+  }
+  const today = /* @__PURE__ */ new Date();
+  const last7 = logs.filter(
+    (l) => differenceInDays(today, parseISO(l.date)) < 7
+  );
+  let mood = 0;
+  if (last7.length > 0) {
+    const moodTotal = last7.reduce(
+      (acc, l) => acc + (MOOD_SCORE[l.mood] ?? 3),
+      0
+    );
+    mood = Math.round(moodTotal / (last7.length * 5) * 25);
+  }
+  let pain = 0;
+  if (logs.length > 0) {
+    const avg = logs.reduce((acc, l) => acc + l.painLevel, 0) / logs.length;
+    if (avg <= 3) pain = 25;
+    else if (avg <= 5) pain = 18;
+    else if (avg <= 7) pain = 10;
+    else pain = 5;
+  }
+  let consistency = 0;
+  const last30Set = new Set(
+    logs.filter((l) => differenceInDays(today, parseISO(l.date)) < 30).map((l) => l.date)
+  );
+  consistency = Math.round(last30Set.size / 30 * 20);
+  return {
+    total: regularity + mood + pain + consistency,
+    regularity,
+    mood,
+    pain,
+    consistency
+  };
+}
+function ScoreRing({ score }) {
+  const r2 = 58;
+  const circ = 2 * Math.PI * r2;
+  const fill = circ - circ * score / 100;
+  const color2 = score >= 70 ? "oklch(0.68 0.18 136)" : score >= 40 ? "oklch(0.78 0.14 70)" : "oklch(0.72 0.18 0)";
+  const msg = score >= 70 ? "Your wellness looks great! Keep it up 🌟" : score >= 40 ? "You're doing well — a few improvements can make a big difference 💪" : "Let's work on improving your wellness together 🌸";
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    "div",
+    {
+      className: "flex flex-col items-center gap-4",
+      "data-ocid": "wellness-score-ring",
+      children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "svg",
+            {
+              width: "140",
+              height: "140",
+              viewBox: "0 0 140 140",
+              "aria-label": "Wellness score ring",
+              role: "img",
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "circle",
+                  {
+                    cx: "70",
+                    cy: "70",
+                    r: r2,
+                    fill: "none",
+                    stroke: "oklch(0.92 0.04 50)",
+                    strokeWidth: "12"
+                  }
+                ),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "circle",
+                  {
+                    cx: "70",
+                    cy: "70",
+                    r: r2,
+                    fill: "none",
+                    stroke: color2,
+                    strokeWidth: "12",
+                    strokeLinecap: "round",
+                    strokeDasharray: circ,
+                    strokeDashoffset: fill,
+                    transform: "rotate(-90 70 70)",
+                    style: { transition: "stroke-dashoffset 1s ease-out" }
+                  }
+                )
+              ]
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "absolute inset-0 flex flex-col items-center justify-center", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-3xl font-bold font-display text-foreground", children: score }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs text-muted-foreground font-medium", children: "/100" })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-center text-muted-foreground max-w-xs leading-relaxed", children: msg })
+      ]
+    }
+  );
+}
+function SubScoreBar({
+  label,
+  value,
+  max,
+  color: color2
+}) {
+  const pct = Math.round(value / max * 100);
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex justify-between text-xs", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-muted-foreground", children: label }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "font-semibold text-foreground", children: [
+        value,
+        "/",
+        max
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "h-2 rounded-full bg-muted overflow-hidden", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "div",
+      {
+        className: "h-full rounded-full transition-all duration-700",
+        style: { width: `${pct}%`, background: color2 }
+      }
+    ) })
+  ] });
+}
+function StatCard({
+  icon,
+  label,
+  value,
+  sub
+}) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    "div",
+    {
+      className: "bg-card border border-border rounded-xl p-3 card-elevated",
+      "data-ocid": "stat-card",
+      children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xl block mb-1", children: icon }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[10px] font-medium uppercase tracking-widest text-muted-foreground mb-0.5", children: label }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-semibold text-foreground leading-snug", children: value }),
+        sub && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[10px] text-muted-foreground mt-0.5", children: sub })
+      ]
+    }
+  );
+}
+function Section({
+  emoji,
+  title,
+  subtitle,
+  children
+}) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    "section",
+    {
+      className: "bg-card border border-border rounded-2xl p-5 card-elevated space-y-4",
+      "data-ocid": `section-${title.toLowerCase().replace(/\s+/g, "-")}`,
+      children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("h2", { className: "font-display font-bold text-foreground flex items-center gap-2 text-base", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { "aria-hidden": true, children: emoji }),
+            " ",
+            title
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground italic mt-0.5", children: subtitle })
+        ] }),
+        children
+      ]
+    }
+  );
+}
+const MOOD_COLORS = {
+  happy: "oklch(0.82 0.15 136)",
+  calm: "oklch(0.75 0.12 284)",
+  energetic: "oklch(0.78 0.14 70)",
+  anxious: "oklch(0.72 0.18 0)",
+  sad: "oklch(0.65 0.12 290)",
+  irritable: "oklch(0.55 0.22 25)"
+};
+const MOOD_EMOJI = {
+  happy: "😊",
+  calm: "😌",
+  energetic: "⚡",
+  anxious: "😰",
+  sad: "😢",
+  irritable: "😤"
+};
+function MoodBar({
+  mood,
+  count,
+  total
+}) {
+  const pct = total > 0 ? Math.round(count / total * 100) : 0;
+  const label = MOOD_LABELS[mood].split(" ")[0];
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3", "data-ocid": `mood-bar-${mood}`, children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-base w-6 flex-shrink-0", children: MOOD_EMOJI[mood] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs w-16 flex-shrink-0 text-muted-foreground", children: label }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex-1 h-3 rounded-full bg-muted overflow-hidden", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "div",
+      {
+        className: "h-full rounded-full transition-all duration-700",
+        style: { width: `${pct}%`, background: MOOD_COLORS[mood] }
+      }
+    ) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-xs font-medium text-foreground w-8 text-right flex-shrink-0", children: [
+      pct,
+      "%"
+    ] })
+  ] });
+}
+function SymptomChip({
+  symptom,
+  count,
+  maxCount,
+  trend
+}) {
+  const ratio = count / maxCount;
+  const bg = ratio > 0.6 ? "bg-[oklch(0.72_0.18_0/0.12)] text-[oklch(0.5_0.2_25)]" : ratio > 0.3 ? "bg-[oklch(0.75_0.12_284/0.12)] text-[oklch(0.5_0.14_284)]" : "bg-[oklch(0.82_0.15_136/0.12)] text-[oklch(0.5_0.15_136)]";
+  const TrendIcon = trend === "up" ? TrendingUp : trend === "down" ? TrendingDown : Minus;
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    "div",
+    {
+      className: `flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium ${bg}`,
+      "data-ocid": `symptom-chip-${symptom}`,
+      children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: SYMPTOM_LABELS[symptom] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "font-bold", children: [
+          count,
+          "x"
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(TrendIcon, { size: 10 })
+      ]
+    }
+  );
+}
+function PainBar({
+  level,
+  count,
+  maxCount
+}) {
+  const pct = maxCount > 0 ? Math.round(count / maxCount * 100) : 0;
+  const color2 = level <= 3 ? "oklch(0.82 0.15 136)" : level <= 6 ? "oklch(0.78 0.14 70)" : "oklch(0.55 0.22 25)";
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col items-center gap-1", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-6 h-16 bg-muted rounded-t-sm overflow-hidden flex flex-col justify-end", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "div",
+      {
+        className: "w-full rounded-t-sm transition-all duration-700",
+        style: { height: `${pct}%`, background: color2 }
+      }
+    ) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[10px] text-muted-foreground", children: level })
+  ] });
+}
+function RecCard({ rec }) {
+  const [open, setOpen] = reactExports.useState(false);
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(
+    "div",
+    {
+      className: `rounded-2xl p-4 card-elevated ${rec.gradient}`,
+      "data-ocid": `rec-card-${rec.title.toLowerCase().replace(/\s+/g, "-")}`,
+      children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start gap-3", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-2xl flex-shrink-0", "aria-hidden": true, children: rec.icon }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0 flex-1", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold text-foreground text-sm", children: rec.title }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mt-0.5 leading-relaxed", children: rec.body }),
+          open && /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs mt-2 text-muted-foreground bg-background/60 rounded-lg px-3 py-2 leading-relaxed", children: [
+            "💡 ",
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium", children: "Why for you:" }),
+            " ",
+            rec.why
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              onClick: () => setOpen((p) => !p),
+              className: "mt-2 text-[11px] font-semibold text-primary underline underline-offset-2 hover:opacity-80 transition-smooth",
+              children: open ? "Show less" : "Learn More"
+            }
+          )
+        ] })
+      ] })
+    }
+  );
+}
+function InsightsPage() {
+  var _a2;
+  const profile = reactExports.useMemo(() => getProfile(), []);
+  const cycles = reactExports.useMemo(() => getCycles(), []);
+  const logs = reactExports.useMemo(() => getDailyLogs(), []);
+  const today = /* @__PURE__ */ new Date();
+  const hasData = cycles.length >= 1 && logs.length >= 3;
+  const scores = reactExports.useMemo(
+    () => computeWellnessScore(cycles, logs),
+    [cycles, logs]
+  );
+  const avgCycleLen = reactExports.useMemo(() => getAverageCycleLength(cycles), [cycles]);
+  const cycleRegularity = reactExports.useMemo(() => {
+    const lengths = cycles.filter((c) => c.cycleLength).map((c) => c.cycleLength);
+    if (lengths.length < 2) return "Not enough data";
+    const mean = lengths.reduce((a, b) => a + b, 0) / lengths.length;
+    const maxDev = Math.max(...lengths.map((l) => Math.abs(l - mean)));
+    if (maxDev <= 2) return "Regular ✅";
+    if (maxDev <= 5) return "Slightly Irregular ⚠️";
+    return "Irregular 🔴";
+  }, [cycles]);
+  const periodDurations = cycles.map((c) => c.periodDuration).filter(Boolean);
+  const avgPeriodDuration = periodDurations.length > 0 ? Math.round(
+    periodDurations.reduce((a, b) => a + b, 0) / periodDurations.length
+  ) : null;
+  const cycleLengths = cycles.filter((c) => c.cycleLength).map((c) => c.cycleLength);
+  const longestCycle = cycleLengths.length > 0 ? Math.max(...cycleLengths) : null;
+  const shortestCycle = cycleLengths.length > 0 ? Math.min(...cycleLengths) : null;
+  const nextPeriod = reactExports.useMemo(() => getPredictedNextPeriod(cycles), [cycles]);
+  const ovulationWindow = nextPeriod ? { start: addDays(nextPeriod, -18), end: addDays(nextPeriod, -11) } : null;
+  const cycleTrend = reactExports.useMemo(() => {
+    if (cycleLengths.length < 4) return "flat";
+    const recent = cycleLengths.slice(-3);
+    const older = cycleLengths.slice(-6, -3);
+    if (older.length === 0) return "flat";
+    const recentAvg = recent.reduce((a, b) => a + b, 0) / recent.length;
+    const olderAvg = older.reduce((a, b) => a + b, 0) / older.length;
+    if (recentAvg > olderAvg + 1) return "up";
+    if (recentAvg < olderAvg - 1) return "down";
+    return "flat";
+  }, [cycleLengths]);
+  const last30Logs = reactExports.useMemo(
+    () => logs.filter((l) => differenceInDays(today, parseISO(l.date)) < 30),
+    [logs, today]
+  );
+  const moodCounts = reactExports.useMemo(() => {
+    const counts = {};
+    for (const l of last30Logs) {
+      counts[l.mood] = (counts[l.mood] ?? 0) + 1;
+    }
+    return counts;
+  }, [last30Logs]);
+  const dominantMood = reactExports.useMemo(() => {
+    const entries = Object.entries(moodCounts);
+    if (entries.length === 0) return null;
+    return entries.sort((a, b) => b[1] - a[1])[0][0];
+  }, [moodCounts]);
+  const allMoods = [
+    "happy",
+    "calm",
+    "energetic",
+    "anxious",
+    "sad",
+    "irritable"
+  ];
+  const moodByPhase = reactExports.useMemo(() => {
+    if (!cycles.length) return null;
+    const phaseScores = {};
+    for (const l of logs) {
+      if (!l.mood) continue;
+      const sorted = [...cycles].sort(
+        (a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
+      );
+      for (let i = sorted.length - 1; i >= 0; i--) {
+        const start = parseISO(sorted[i].startDate);
+        const len = sorted[i].cycleLength ?? avgCycleLen;
+        const logDate = parseISO(l.date);
+        const day = differenceInDays(logDate, start) + 1;
+        if (day >= 1 && day <= len) {
+          const phase = getCyclePhase(day, len);
+          if (!phaseScores[phase]) phaseScores[phase] = [];
+          phaseScores[phase].push(MOOD_SCORE[l.mood] ?? 3);
+          break;
+        }
+      }
+    }
+    const avgs = {};
+    for (const [p, arr] of Object.entries(phaseScores)) {
+      avgs[p] = Math.round(arr.reduce((a, b) => a + b, 0) / arr.length * 10) / 10;
+    }
+    return avgs;
+  }, [cycles, logs, avgCycleLen]);
+  const bestPhase = reactExports.useMemo(() => {
+    if (!moodByPhase) return null;
+    const entries = Object.entries(moodByPhase);
+    if (!entries.length) return null;
+    return entries.sort((a, b) => b[1] - a[1])[0][0];
+  }, [moodByPhase]);
+  const worstPhase = reactExports.useMemo(() => {
+    if (!moodByPhase) return null;
+    const entries = Object.entries(moodByPhase);
+    if (!entries.length) return null;
+    return entries.sort((a, b) => a[1] - b[1])[0][0];
+  }, [moodByPhase]);
+  const symptomFreq = reactExports.useMemo(() => {
+    const freq = {};
+    for (const l of logs) {
+      for (const s of l.symptoms) freq[s] = (freq[s] ?? 0) + 1;
+    }
+    return Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  }, [logs]);
+  const maxSymFreq = ((_a2 = symptomFreq[0]) == null ? void 0 : _a2[1]) ?? 1;
+  const symptomTrend = reactExports.useMemo(() => {
+    const half = Math.floor(logs.length / 2);
+    if (half < 3) return "flat";
+    const older = logs.slice(0, half);
+    const newer = logs.slice(half);
+    const oldAvg = older.reduce((a, l) => a + l.symptoms.length, 0) / older.length;
+    const newAvg = newer.reduce((a, l) => a + l.symptoms.length, 0) / newer.length;
+    if (newAvg > oldAvg + 0.3) return "up";
+    if (newAvg < oldAvg - 0.3) return "down";
+    return "flat";
+  }, [logs]);
+  const avgPain = reactExports.useMemo(
+    () => logs.length > 0 ? Math.round(
+      logs.reduce((a, l) => a + l.painLevel, 0) / logs.length * 10
+    ) / 10 : 0,
+    [logs]
+  );
+  const painDist = reactExports.useMemo(() => {
+    const dist = new Array(10).fill(0);
+    for (const l of logs) {
+      const idx = Math.min(Math.max(l.painLevel - 1, 0), 9);
+      dist[idx]++;
+    }
+    return dist;
+  }, [logs]);
+  const maxPainCount = Math.max(...painDist, 1);
+  const painTip = avgPain <= 3 ? "Your pain levels are well-managed. Gentle yoga and heat therapy can help maintain this." : avgPain <= 6 ? "Moderate pain is common. Try magnesium-rich foods, warm compresses, and paced rest." : "High pain levels deserve attention. Consider tracking patterns and discussing with a healthcare provider.";
+  const confidence = cycleLengths.length >= 3 ? scores.regularity >= 20 ? "High" : "Medium" : "Low";
+  const recommendations = reactExports.useMemo(() => {
+    const recs = [];
+    if (avgPain >= 6)
+      recs.push({
+        icon: "🧘‍♀️",
+        title: "Yoga for Cramps",
+        body: "Gentle stretches like child's pose and cat-cow can ease menstrual cramping significantly.",
+        why: `Your average pain level is ${avgPain}/10. Yoga has been shown to reduce pain intensity by up to 30%.`,
+        gradient: "bg-[oklch(0.72_0.18_0/0.08)] border border-[oklch(0.72_0.18_0/0.2)]"
+      });
+    if (dominantMood === "anxious" || dominantMood === "sad")
+      recs.push({
+        icon: "🥗",
+        title: "Add Iron-Rich Foods",
+        body: "Low iron can amplify fatigue, mood swings, and anxiety — especially around your period.",
+        why: `Your dominant mood this month has been ${dominantMood}. Leafy greens, lentils, and seeds can help.`,
+        gradient: "bg-[oklch(0.82_0.15_136/0.08)] border border-[oklch(0.82_0.15_136/0.2)]"
+      });
+    if (scores.regularity < 15 && cycles.length >= 3)
+      recs.push({
+        icon: "🏥",
+        title: "Book a Checkup",
+        body: "Irregular cycles are often manageable, but a gynaecologist visit can give you real clarity.",
+        why: "Your cycle variation suggests irregularity. A professional can rule out treatable conditions.",
+        gradient: "bg-[oklch(0.75_0.12_284/0.08)] border border-[oklch(0.75_0.12_284/0.2)]"
+      });
+    if (avgPain >= 5 && (dominantMood === "sad" || dominantMood === "irritable"))
+      recs.push({
+        icon: "😴",
+        title: "Try Sleep Tracking",
+        body: "Poor sleep amplifies pain perception and mood changes. Aim for 7–9 hours around your period.",
+        why: "Combined pain + low mood suggests disrupted recovery cycles. Better sleep = better resilience.",
+        gradient: "bg-[oklch(0.68_0.14_80/0.08)] border border-[oklch(0.68_0.14_80/0.2)]"
+      });
+    if (scores.consistency < 10)
+      recs.push({
+        icon: "📓",
+        title: "Log More Consistently",
+        body: "Logging even 3 data points per week unlocks richer AI insights and trend detection.",
+        why: `Your logging consistency score is ${scores.consistency}/20. More data = smarter predictions.`,
+        gradient: "bg-[oklch(0.92_0.08_12/0.6)] border border-[oklch(0.72_0.18_0/0.15)]"
+      });
+    recs.push({
+      icon: "💧",
+      title: "Stay Hydrated",
+      body: "Hydration directly affects energy, skin clarity, and hormonal balance throughout your cycle.",
+      why: "Consistently recommended across all cycle phases for reducing bloating and fatigue.",
+      gradient: "bg-[oklch(0.75_0.12_284/0.07)] border border-[oklch(0.75_0.12_284/0.2)]"
+    });
+    return recs.slice(0, 6);
+  }, [avgPain, dominantMood, scores, cycles.length]);
+  if (!profile) return null;
+  if (!hasData) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(Layout, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "div",
+      {
+        className: "flex flex-col items-center justify-center min-h-[70vh] text-center gap-6 px-4",
+        "data-ocid": "insights-empty",
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-6xl", children: "🧠" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-xl font-display font-bold text-foreground mb-2", children: "Not Enough Data Yet" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground leading-relaxed max-w-xs", children: "Log at least 1 cycle and 3 daily entries to unlock your personalized AI insights. Your data helps us understand you better." })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            Link,
+            {
+              to: "/log",
+              className: "inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold text-sm px-6 py-3 rounded-full transition-smooth hover:opacity-90 active:scale-95",
+              "data-ocid": "insights-empty-cta",
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, { size: 16 }),
+                " Start Logging"
+              ]
+            }
+          )
+        ]
+      }
+    ) });
+  }
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(Layout, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-5", "data-ocid": "insights-page", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "pt-2", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground font-medium uppercase tracking-widest mb-1", children: format(today, "EEEE, MMMM d, yyyy") }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Brain, { className: "w-5 h-5 text-primary" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-2xl font-display font-bold text-foreground", children: "Your Health Insights" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground mt-1", children: "Personalized analysis based on your data" })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      Section,
+      {
+        emoji: "✨",
+        title: "Wellness Score",
+        subtitle: "A composite view of your cycle health, mood, and habits",
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(ScoreRing, { score: scores.total }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2.5 pt-2 border-t border-border", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              SubScoreBar,
+              {
+                label: "Cycle Regularity",
+                value: scores.regularity,
+                max: 30,
+                color: "oklch(0.75 0.12 284)"
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              SubScoreBar,
+              {
+                label: "Mood (last 7 days)",
+                value: scores.mood,
+                max: 25,
+                color: "oklch(0.82 0.15 136)"
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              SubScoreBar,
+              {
+                label: "Pain Management",
+                value: scores.pain,
+                max: 25,
+                color: "oklch(0.72 0.18 0)"
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              SubScoreBar,
+              {
+                label: "Logging Consistency",
+                value: scores.consistency,
+                max: 20,
+                color: "oklch(0.68 0.14 80)"
+              }
+            )
+          ] })
+        ]
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      Section,
+      {
+        emoji: "📅",
+        title: "Cycle Analysis",
+        subtitle: "Patterns and trends from your cycle history",
+        children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-2 gap-3", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            StatCard,
+            {
+              icon: "⟳",
+              label: "Avg Cycle Length",
+              value: `${avgCycleLen} days`,
+              sub: cycleTrend === "up" ? "↑ Getting longer" : cycleTrend === "down" ? "↓ Getting shorter" : "→ Stable"
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(StatCard, { icon: "🏷️", label: "Regularity", value: cycleRegularity }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            StatCard,
+            {
+              icon: "🩸",
+              label: "Avg Period Duration",
+              value: avgPeriodDuration ? `${avgPeriodDuration} days` : "Not enough data"
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            StatCard,
+            {
+              icon: "📊",
+              label: "Cycle Range",
+              value: longestCycle && shortestCycle ? `${shortestCycle}–${longestCycle} days` : "Need more data"
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            StatCard,
+            {
+              icon: "🔮",
+              label: "Next Period",
+              value: nextPeriod ? format(nextPeriod, "MMM d") : "—",
+              sub: nextPeriod && differenceInDays(nextPeriod, today) > 0 ? `In ${differenceInDays(nextPeriod, today)} days` : nextPeriod ? "May have started" : ""
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            StatCard,
+            {
+              icon: "🌿",
+              label: "Fertile Window",
+              value: ovulationWindow ? `${format(ovulationWindow.start, "MMM d")} – ${format(ovulationWindow.end, "MMM d")}` : "—",
+              sub: "Predicted"
+            }
+          )
+        ] })
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      Section,
+      {
+        emoji: "💜",
+        title: "Mood Trends",
+        subtitle: "How your emotional wellbeing has looked over the last 30 days",
+        children: last30Logs.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground text-center py-4", children: "No mood data for the last 30 days." }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "space-y-3", children: allMoods.map((m) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+            MoodBar,
+            {
+              mood: m,
+              count: moodCounts[m] ?? 0,
+              total: last30Logs.length
+            },
+            m
+          )) }),
+          dominantMood && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-[oklch(0.75_0.12_284/0.08)] border border-[oklch(0.75_0.12_284/0.2)] rounded-xl p-3", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs font-semibold text-foreground", children: [
+              "Dominant mood: ",
+              MOOD_EMOJI[dominantMood],
+              " ",
+              MOOD_LABELS[dominantMood].split(" ")[0]
+            ] }),
+            bestPhase && worstPhase && /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground mt-1", children: [
+              "Your mood tends to be best during",
+              " ",
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium capitalize", children: bestPhase }),
+              " ",
+              "phase and lower during",
+              " ",
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium capitalize", children: worstPhase }),
+              " ",
+              "phase."
+            ] })
+          ] }),
+          worstPhase === "luteal" && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground italic", children: "💡 Mood Insight: Many women feel more anxious or irritable in the luteal phase — magnesium-rich foods like dark chocolate and spinach can help balance mood." })
+        ] })
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      Section,
+      {
+        emoji: "🔍",
+        title: "Symptom Patterns",
+        subtitle: "Your most frequent symptoms and how they are trending",
+        children: symptomFreq.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground text-center py-4", children: "No symptoms logged yet." }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-wrap gap-2", children: symptomFreq.map(([sym, cnt]) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+            SymptomChip,
+            {
+              symptom: sym,
+              count: cnt,
+              maxCount: maxSymFreq,
+              trend: symptomTrend
+            },
+            sym
+          )) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground italic", children: symptomTrend === "up" ? "⚠️ Your symptom frequency has been increasing lately. Consider discussing with a healthcare provider." : symptomTrend === "down" ? "✅ Your symptoms are improving over time — great progress!" : "→ Symptom patterns appear stable over recent cycles." })
+        ] })
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      Section,
+      {
+        emoji: "💊",
+        title: "Pain Analysis",
+        subtitle: "Your pain levels across time and cycle phases",
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-3xl font-display font-bold text-foreground", children: [
+                avgPain,
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-base text-muted-foreground font-normal", children: "/10" })
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "Average pain level" })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-right", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-medium text-foreground", children: avgPain <= 3 ? "Low 🟢" : avgPain <= 6 ? "Moderate 🟡" : "High 🔴" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "Pain category" })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex items-end gap-1 pt-2", children: painDist.map((cnt, i) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+            PainBar,
+            {
+              level: i + 1,
+              count: cnt,
+              maxCount: maxPainCount
+            },
+            `pain-${i + 1}`
+          )) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground italic mt-1", children: [
+            "💡 ",
+            painTip
+          ] })
+        ]
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      Section,
+      {
+        emoji: "🔮",
+        title: "Predictive Insights",
+        subtitle: "What to expect in your upcoming cycle based on your history",
+        children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 gap-3", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "div",
+            {
+              className: "bg-[oklch(0.72_0.18_0/0.07)] border border-[oklch(0.72_0.18_0/0.2)] rounded-xl p-4",
+              "data-ocid": "predictive-period",
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-1", children: "Next Period" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-base font-bold text-foreground", children: nextPeriod ? format(nextPeriod, "MMMM d, yyyy") : "Not enough data" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground mt-1", children: [
+                  "Confidence: ",
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-semibold", children: confidence })
+                ] })
+              ]
+            }
+          ),
+          ovulationWindow && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "div",
+            {
+              className: "bg-[oklch(0.82_0.15_136/0.07)] border border-[oklch(0.82_0.15_136/0.2)] rounded-xl p-4",
+              "data-ocid": "predictive-fertile",
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-1", children: "Fertile Window" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-base font-bold text-foreground", children: [
+                  format(ovulationWindow.start, "MMM d"),
+                  " –",
+                  " ",
+                  format(ovulationWindow.end, "MMM d")
+                ] }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground mt-1", children: [
+                  "Estimated ovulation:",
+                  " ",
+                  format(addDays(nextPeriod, -14), "MMM d")
+                ] })
+              ]
+            }
+          ),
+          dominantMood && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "div",
+            {
+              className: "bg-[oklch(0.75_0.12_284/0.07)] border border-[oklch(0.75_0.12_284/0.2)] rounded-xl p-4",
+              "data-ocid": "predictive-mood",
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-1", children: "Expected Mood Trend" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-sm text-foreground", children: [
+                  "Based on your history, you may feel",
+                  " ",
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-semibold", children: MOOD_LABELS[dominantMood].split(" ")[0] }),
+                  " ",
+                  "during your next follicular phase."
+                ] })
+              ]
+            }
+          ),
+          symptomFreq.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "div",
+            {
+              className: "bg-[oklch(0.68_0.14_80/0.07)] border border-[oklch(0.68_0.14_80/0.2)] rounded-xl p-4",
+              "data-ocid": "predictive-symptoms",
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-1", children: "Likely Symptoms" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-wrap gap-1.5 mt-1", children: symptomFreq.slice(0, 3).map(([sym]) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "span",
+                  {
+                    className: "text-xs bg-card border border-border px-2 py-0.5 rounded-full text-foreground",
+                    children: SYMPTOM_LABELS[sym]
+                  },
+                  sym
+                )) }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mt-2", children: "Based on your most frequent logged symptoms." })
+              ]
+            }
+          )
+        ] })
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      Section,
+      {
+        emoji: "🌸",
+        title: "Personalized Recommendations",
+        subtitle: "Actionable steps based on your actual health patterns",
+        children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "space-y-3", children: recommendations.map((rec) => /* @__PURE__ */ jsxRuntimeExports.jsx(RecCard, { rec }, rec.title)) })
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground text-center pb-2 italic", children: "CyraSense provides informational insights, not medical diagnosis. Always consult a healthcare provider for health concerns." })
+  ] }) });
 }
 function createContextScope$1(scopeName, createContextScopeDeps = []) {
   let defaultContexts = [];
@@ -39026,38 +39938,6 @@ const featureBundle = {
   ...layout
 };
 const motion = /* @__PURE__ */ createMotionProxy(featureBundle, createDomVisualElement);
-const LIFE_STAGE_LABELS = {
-  regular: "Regular Cycle Tracking",
-  ttc: "Trying to Conceive",
-  irregular: "Irregular Cycles",
-  awareness: "General Awareness"
-};
-const MOOD_LABELS = {
-  happy: "Happy 😊",
-  calm: "Calm 😌",
-  anxious: "Anxious 😰",
-  sad: "Sad 😢",
-  irritable: "Irritable 😤",
-  energetic: "Energetic ⚡"
-};
-const SYMPTOM_LABELS = {
-  cramping: "Cramping",
-  bloating: "Bloating",
-  fatigue: "Fatigue",
-  headache: "Headache",
-  backache: "Backache",
-  breast_tenderness: "Breast Tenderness",
-  spotting: "Spotting",
-  nausea: "Nausea",
-  clear_discharge: "Clear Discharge",
-  heavy_flow: "Heavy Flow"
-};
-const QUIZ_LEVEL_LABELS = {
-  beginner: "Beginner",
-  aware: "Aware",
-  informed: "Informed",
-  expert: "Expert"
-};
 const ALL_QUESTIONS = [
   // ── Cycle Health ──────────────────────────────────────────────────────────────
   {
@@ -42534,335 +43414,613 @@ function OnboardingPage() {
 }
 const PHASE_DATA = {
   menstrual: {
-    exercise: [
+    videos: [
       {
-        icon: "🚶",
-        title: "Gentle Walking",
-        description: "10–20 minutes of easy walking boosts mood without straining your body."
+        title: "Gentle Yoga for Period Pain",
+        embedUrl: "https://www.youtube.com/embed/ZSuqBjPHCVE?rel=0&modestbranding=1",
+        description: "Yoga with Adriene guides you through calming poses that ease cramps and tension. Perfect for low-energy days.",
+        duration: "~20 min"
       },
       {
-        icon: "🧘",
-        title: "Child's Pose Stretch",
-        description: "Child's pose, legs-up-the-wall, and gentle forward folds relieve cramps."
+        title: "Yin Yoga for Menstruation",
+        embedUrl: "https://www.youtube.com/embed/8jNSSeIFIAE?rel=0&modestbranding=1",
+        description: "Long-held passive poses targeting the hips and lower back to relieve menstrual discomfort.",
+        duration: "~30 min"
       },
       {
-        icon: "🌊",
-        title: "Light Yoga",
-        description: "Restorative yoga and slow flows support your body during recovery."
+        title: "Period Stretches for Cramp Relief",
+        embedUrl: "https://www.youtube.com/embed/nt_R8EcS-5E?rel=0&modestbranding=1",
+        description: "Simple stretches you can do in bed or on the floor to ease lower abdominal cramps instantly.",
+        duration: "~15 min"
+      }
+    ],
+    nutrition: [
+      {
+        emoji: "🥬",
+        name: "Spinach & Leafy Greens",
+        why: "Iron-rich — replenishes what you lose during menstruation",
+        type: "eat"
       },
       {
-        icon: "🛌",
-        title: "Restorative Poses",
-        description: "Supported bridge and savasana let your body fully rest and restore."
+        emoji: "🍫",
+        name: "Dark Chocolate (70%+)",
+        why: "Magnesium reduces cramps and boosts mood naturally",
+        type: "eat"
       },
       {
-        icon: "🌬️",
-        title: "Slow Deep Breathing",
-        description: "Box breathing and diaphragmatic breaths calm the nervous system and ease pain."
+        emoji: "🫚",
+        name: "Turmeric & Ginger",
+        why: "Powerful anti-inflammatory that calms prostaglandins causing cramps",
+        type: "eat"
+      },
+      {
+        emoji: "🍜",
+        name: "Warm Soups & Broths",
+        why: "Easy to digest and provide hydration + minerals",
+        type: "eat"
+      },
+      {
+        emoji: "🫘",
+        name: "Lentils & Legumes",
+        why: "Plant-based iron with fiber for digestive comfort",
+        type: "eat"
+      },
+      {
+        emoji: "☕",
+        name: "Caffeine & Alcohol",
+        why: "Worsen cramps, cause bloating and worsen mood swings",
+        type: "avoid"
       }
     ],
     hygiene: [
       {
-        icon: "🌸",
+        icon: "🔄",
         title: "Change Every 4–6 Hours",
-        description: "Change pads or tampons every 4–6 hours to prevent odor and irritation."
+        detail: "Even on light days — prevents bacterial buildup and odor regardless of flow level."
       },
       {
         icon: "🌿",
-        title: "Use Unscented Products",
-        description: "Avoid scented pads or wipes — they disrupt your natural pH balance."
+        title: "Fragrance-Free Products Only",
+        detail: "Scented pads, sprays, and wipes disrupt your natural pH. Stick to unscented options."
       },
       {
         icon: "🚿",
         title: "Rinse with Warm Water",
-        description: "Gentle warm water rinse keeps you fresh without disrupting flora."
-      }
-    ],
-    tips: [
-      {
-        icon: "🔥",
-        title: "Apply Heat Pack",
-        description: "A heating pad on your lower abdomen significantly reduces cramping."
-      },
-      {
-        icon: "🥬",
-        title: "Eat Iron-Rich Foods",
-        description: "Spinach, leafy greens, and lentils replenish iron lost during menstruation."
-      },
-      {
-        icon: "💧",
-        title: "Stay Hydrated",
-        description: "Drink warm water and herbal teas to reduce bloating and cramps."
-      },
-      {
-        icon: "😴",
-        title: "Rest as Needed",
-        description: "Your body is doing important work. Honor your need for extra rest."
-      }
-    ]
-  },
-  follicular: {
-    exercise: [
-      {
-        icon: "🚶",
-        title: "Brisk Walking",
-        description: "Pick up the pace — your energy is rising and walking supports it beautifully."
-      },
-      {
-        icon: "🚴",
-        title: "Cycling",
-        description: "Moderate cycling, indoors or outdoors, matches your increasing stamina."
-      },
-      {
-        icon: "🏃",
-        title: "Light Jogging",
-        description: "Jogging or a slow run gets your endorphins flowing as estrogen climbs."
-      },
-      {
-        icon: "💃",
-        title: "Dance",
-        description: "A dance class or freeform dancing is perfect for this playful, energetic phase."
-      },
-      {
-        icon: "🤸",
-        title: "Pilates",
-        description: "Core-focused Pilates builds strength as your energy and mood rise."
-      }
-    ],
-    hygiene: [
-      {
-        icon: "🛁",
-        title: "Maintain Daily Routine",
-        description: "Your regular cleansing routine is all you need — consistency is key."
+        detail: "Gentle warm water is the best cleanser during menstruation. No harsh soaps internally."
       },
       {
         icon: "👗",
-        title: "Breathable Cotton",
-        description: "Wear breathable cotton underwear to keep everything fresh and balanced."
+        title: "Cotton Underwear",
+        detail: "Breathable cotton reduces moisture buildup and irritation during your period."
+      }
+    ],
+    mental: [
+      {
+        emoji: "🛌",
+        title: "Permission to Rest",
+        body: "Your body is doing extraordinary work. Slowing down is not laziness — it's intelligence."
+      },
+      {
+        emoji: "✍️",
+        title: "Gentle Journaling",
+        body: "Write what you're feeling without judgment. This phase often brings emotional clarity worth capturing."
+      },
+      {
+        emoji: "🎵",
+        title: "Soothing Music + Heat",
+        body: "A heating pad with calming music is a powerful combo for both physical and emotional tension."
+      },
+      {
+        emoji: "🚫",
+        title: "Zero Guilt Rule",
+        body: "Cancel plans if needed. Your energy is precious. Protecting it during menstruation is self-respect."
+      }
+    ],
+    sleep: [
+      {
+        emoji: "⏰",
+        title: "Aim for 8–9 Hours",
+        body: "Your body recovers and repairs during menstruation. Extra sleep is genuinely needed."
+      },
+      {
+        emoji: "🔥",
+        title: "Heating Pad Before Bed",
+        body: "Apply gentle heat to your abdomen for 15 minutes before sleeping to reduce cramping."
+      },
+      {
+        emoji: "🌿",
+        title: "Chamomile Tea Ritual",
+        body: "A warm cup of chamomile 30 min before bed relaxes muscles and promotes deeper sleep."
+      },
+      {
+        emoji: "🤸",
+        title: "Fetal Position",
+        body: "Lying on your side in fetal position reduces pressure on abdominal muscles and eases cramps."
+      }
+    ],
+    skincare: [
+      {
+        step: 1,
+        emoji: "🧼",
+        product: "Gentle Milk Cleanser",
+        note: "Your skin is more sensitive now — no foaming or exfoliating cleansers."
+      },
+      {
+        step: 2,
+        emoji: "💧",
+        product: "Hydrating Toner",
+        note: "Alcohol-free toner to restore balance without stripping moisture."
+      },
+      {
+        step: 3,
+        emoji: "🌸",
+        product: "Soothing Serum (Centella/Aloe)",
+        note: "Calm inflammation and redness — skip retinol and acids this week."
+      },
+      {
+        step: 4,
+        emoji: "🧴",
+        product: "Rich Moisturizer",
+        note: "Generous hydration — your skin barrier needs extra support right now."
+      }
+    ]
+  },
+  follicular: {
+    videos: [
+      {
+        title: "Full Body Cardio Workout",
+        embedUrl: "https://www.youtube.com/embed/ml6cT4AZdqI?rel=0&modestbranding=1",
+        description: "A beginner-friendly cardio session that channels your rising energy into an effective full-body burn.",
+        duration: "~25 min"
+      },
+      {
+        title: "HIIT for Beginners – Energy Boost",
+        embedUrl: "https://www.youtube.com/embed/ml6cT4AZdqI?rel=0&modestbranding=1",
+        description: "POPSUGAR Fitness beginner HIIT that matches your growing stamina as estrogen climbs.",
+        duration: "~30 min"
+      },
+      {
+        title: "Strength Training for Women",
+        embedUrl: "https://www.youtube.com/embed/UItWltVZZmE?rel=0&modestbranding=1",
+        description: "Build lean muscle during your strongest recovery phase — muscles respond best to training now.",
+        duration: "~35 min"
+      }
+    ],
+    nutrition: [
+      {
+        emoji: "🥚",
+        name: "Eggs & Greek Yogurt",
+        why: "Light proteins fuel muscle building as your energy naturally rises",
+        type: "eat"
+      },
+      {
+        emoji: "🥗",
+        name: "Leafy Greens & Sprouts",
+        why: "Folate and B-vitamins support estrogen metabolism and cell renewal",
+        type: "eat"
+      },
+      {
+        emoji: "🫙",
+        name: "Fermented Foods (Kefir, Kimchi)",
+        why: "Probiotics support gut health and improve estrogen balance",
+        type: "eat"
+      },
+      {
+        emoji: "🍊",
+        name: "Citrus Fruits",
+        why: "Vitamin C boosts iron absorption and collagen production",
+        type: "eat"
+      },
+      {
+        emoji: "💧",
+        name: "Hydration — 2L+ Daily",
+        why: "Supports rising energy levels and flushes out menstrual byproducts",
+        type: "eat"
+      },
+      {
+        emoji: "🍟",
+        name: "Processed & Fried Foods",
+        why: "Inflammatory oils disrupt estrogen balance during this key phase",
+        type: "avoid"
+      }
+    ],
+    hygiene: [
+      {
+        icon: "🛁",
+        title: "Consistent Cleansing Routine",
+        detail: "Your regular routine is all you need — morning and evening face + body wash."
       },
       {
         icon: "🌺",
-        title: "pH-Balanced Products",
-        description: "Use mild, fragrance-free soaps. Avoid douching — it disrupts natural flora."
+        title: "pH-Balanced Feminine Wash",
+        detail: "A light, fragrance-free intimate wash keeps flora balanced as discharge normalizes."
+      },
+      {
+        icon: "🏃‍♀️",
+        title: "Post-Workout Freshness",
+        detail: "Shower within 30 minutes of working out to prevent bacterial growth in warm, sweaty clothes."
+      },
+      {
+        icon: "👗",
+        title: "Breathable Workout Gear",
+        detail: "Moisture-wicking fabrics during your more active follicular workouts keep you comfortable."
       }
     ],
-    tips: [
+    mental: [
       {
-        icon: "🥗",
-        title: "Experiment with New Foods",
-        description: "Load up on leafy greens, berries, and fermented foods for gut health."
+        emoji: "🎯",
+        title: "Set Bold New Goals",
+        body: "Your mental clarity is sharpest now. Write down what you want to achieve this cycle."
       },
       {
-        icon: "🤝",
-        title: "Socialize",
-        description: "You'll naturally feel more outgoing — plan meetups and social activities."
+        emoji: "🆕",
+        title: "Try Something New",
+        body: "Take a class, explore a new hobby, or reach out to someone new — you'll feel naturally receptive."
       },
       {
-        icon: "✨",
-        title: "Tap into Creative Energy",
-        description: "This phase supports new ideas and creative thinking. Lean into it."
+        emoji: "👯",
+        title: "Social Activities",
+        body: "Your social battery is recharging. Plan outings, lunches, or meaningful catch-ups."
       },
       {
-        icon: "📝",
-        title: "Start New Projects",
-        description: "Excellent time for planning, learning, and kicking off meaningful work."
+        emoji: "🎨",
+        title: "Creative Projects",
+        body: "Estrogen stimulates dopamine. Lean into creative work — painting, writing, designing."
+      }
+    ],
+    sleep: [
+      {
+        emoji: "⏰",
+        title: "7–8 Hours Is Ideal",
+        body: "No need for extra sleep — your body is in a more energetic, recovery-complete phase."
+      },
+      {
+        emoji: "🌅",
+        title: "Consistent Wake Time",
+        body: "A fixed wake time resets your circadian rhythm and amplifies natural follicular energy."
+      },
+      {
+        emoji: "☀️",
+        title: "Morning Sunlight",
+        body: "10 minutes of morning sun boosts serotonin and reinforces healthy sleep-wake cycles."
+      },
+      {
+        emoji: "📵",
+        title: "Limit Late-Night Screens",
+        body: "Even with rising energy, screens before bed reduce melatonin and sleep quality."
+      }
+    ],
+    skincare: [
+      {
+        step: 1,
+        emoji: "🧼",
+        product: "Gentle Foaming Cleanser",
+        note: "Your skin tolerates active ingredients better now. Start with a good clean base."
+      },
+      {
+        step: 2,
+        emoji: "🍊",
+        product: "Vitamin C Serum",
+        note: "Best phase to introduce Vitamin C — brightens and protects as skin renews."
+      },
+      {
+        step: 3,
+        emoji: "🔬",
+        product: "Retinol or AHA (Start Low)",
+        note: "Skin is more resilient now — introduce retinoids or acids with caution."
+      },
+      {
+        step: 4,
+        emoji: "☀️",
+        product: "Light SPF Moisturizer",
+        note: "Daily SPF 30+ is non-negotiable as actives increase photosensitivity."
       }
     ]
   },
   ovulation: {
-    exercise: [
+    videos: [
       {
-        icon: "🏋️",
-        title: "HIIT",
-        description: "High-intensity interval training; your body performs at its peak now."
+        title: "High Intensity HIIT Workout",
+        embedUrl: "https://www.youtube.com/embed/mmq5zZfmIws?rel=0&modestbranding=1",
+        description: "Push your peak performance with this high-intensity session — your body handles stress best now.",
+        duration: "~25 min"
       },
       {
-        icon: "💪",
-        title: "Strength Training",
-        description: "Push heavier weights — your muscles are primed to respond."
+        title: "Dance Cardio Full Body",
+        embedUrl: "https://www.youtube.com/embed/gjeGF2bSQHE?rel=0&modestbranding=1",
+        description: "Channel your peak confidence into a fun, expressive dance cardio routine that burns calories with joy.",
+        duration: "~30 min"
       },
       {
-        icon: "🏃",
-        title: "Running",
-        description: "Sprints, long runs, or tempo training all feel great this phase."
+        title: "Power Yoga Flow",
+        embedUrl: "https://www.youtube.com/embed/9kOCY0KNByw?rel=0&modestbranding=1",
+        description: "A powerful vinyasa flow that builds strength and flexibility during your most energized phase.",
+        duration: "~40 min"
+      }
+    ],
+    nutrition: [
+      {
+        emoji: "🫘",
+        name: "Fiber-Rich Foods",
+        why: "Supports estrogen clearance and keeps digestion optimal at peak hormone levels",
+        type: "eat"
       },
       {
-        icon: "🏊",
-        title: "Swimming",
-        description: "Full-body swimming channels your peak endurance and coordination."
+        emoji: "🎃",
+        name: "Pumpkin Seeds (Zinc)",
+        why: "Zinc supports ovulation and reproductive hormone balance",
+        type: "eat"
       },
       {
-        icon: "🎾",
-        title: "High-Energy Sports",
-        description: "Competitive sports, martial arts, or team activities thrive this phase."
+        emoji: "🫐",
+        name: "Berries (Antioxidants)",
+        why: "Protect eggs from oxidative stress during the ovulation window",
+        type: "eat"
+      },
+      {
+        emoji: "🌱",
+        name: "Flaxseeds",
+        why: "Lignans help modulate estrogen — especially important at ovulation peak",
+        type: "eat"
+      },
+      {
+        emoji: "🥑",
+        name: "Avocado & Healthy Fats",
+        why: "Supports hormone production and anti-inflammatory pathways",
+        type: "eat"
+      },
+      {
+        emoji: "🍔",
+        name: "Processed & Fast Foods",
+        why: "Trans fats disrupt ovulatory function and spike inflammation",
+        type: "avoid"
       }
     ],
     hygiene: [
       {
-        icon: "🌊",
-        title: "Use Panty Liners if Needed",
-        description: "Extra clear discharge is normal during ovulation — liners keep you comfortable."
+        icon: "👙",
+        title: "Fresh Cotton Underwear Daily",
+        detail: "Ovulation discharge is at its peak — daily changes keep you comfortable and fresh."
       },
       {
-        icon: "🧴",
-        title: "Stay Fresh",
-        description: "Shower after high-intensity workouts to maintain freshness."
-      },
-      {
-        icon: "🌿",
-        title: "Gentle Products",
-        description: "Your skin may be more sensitive — use gentle, non-comedogenic products."
-      }
-    ],
-    tips: [
-      {
-        icon: "💬",
-        title: "Communicate Boldly",
-        description: "This phase supports confident communication — tackle important conversations."
-      },
-      {
-        icon: "🎨",
-        title: "Work on Creative Projects",
-        description: "Creativity and expression peak; channel it into art, writing, or planning."
-      },
-      {
-        icon: "🌸",
-        title: "Peak Performance Window",
-        description: "Schedule your most demanding tasks, presentations, or workouts now."
-      },
-      {
-        icon: "🗓️",
-        title: "Plan Important Conversations",
-        description: "You're most magnetic and articulate — use this window intentionally."
-      }
-    ]
-  },
-  luteal: {
-    exercise: [
-      {
-        icon: "🧘",
-        title: "Yoga",
-        description: "Restorative yoga, deep stretching, and breathing exercises ease PMS."
-      },
-      {
-        icon: "🤸",
-        title: "Pilates",
-        description: "Gentle Pilates keeps your body active without overexertion."
-      },
-      {
-        icon: "🏊",
-        title: "Gentle Swimming",
-        description: "Water provides resistance without stress on joints or ligaments."
-      },
-      {
-        icon: "🚶",
-        title: "Meditative Walks",
-        description: "30-minute nature walks reduce cortisol and improve mood significantly."
+        icon: "🩹",
+        title: "Light Panty Liner if Needed",
+        detail: "A thin, breathable liner manages extra discharge without disrupting natural microbiome."
       },
       {
         icon: "🌬️",
-        title: "Stretching",
-        description: "Full-body stretches ease tension and prepare your body for menstruation."
+        title: "Breathable Fabrics",
+        detail: "Loose, natural fibers reduce heat and moisture buildup around sensitive areas."
+      },
+      {
+        icon: "🚿",
+        title: "Post-Workout Shower",
+        detail: "You're working out harder now — shower promptly after intense sessions."
+      }
+    ],
+    mental: [
+      {
+        emoji: "💬",
+        title: "Communicate Boldly",
+        body: "Oxytocin and estrogen peak now — tackle difficult conversations, negotiations, and pitches."
+      },
+      {
+        emoji: "🎤",
+        title: "Presentations & Interviews",
+        body: "Schedule your most important professional moments during this window. You're at your most magnetic."
+      },
+      {
+        emoji: "🌟",
+        title: "Bold Decisions",
+        body: "Confidence is highest. Don't second-guess yourself — trust your instincts now."
+      },
+      {
+        emoji: "🎉",
+        title: "High-Energy Socializing",
+        body: "Attend events, host gatherings, and deepen connections. You're naturally charming this phase."
+      }
+    ],
+    sleep: [
+      {
+        emoji: "⏰",
+        title: "7–8 Hours is Sufficient",
+        body: "Your recovery efficiency peaks now — you likely feel well-rested with less sleep."
+      },
+      {
+        emoji: "🏃‍♀️",
+        title: "Active Days = Better Sleep",
+        body: "High-intensity workouts during the day dramatically improve sleep depth at night."
+      },
+      {
+        emoji: "🌙",
+        title: "Consistent Bedtime",
+        body: "Lock in your bedtime even as energy peaks — prevention of hormonal disruption."
+      },
+      {
+        emoji: "🌡️",
+        title: "Cool Bedroom Temperature",
+        body: "Your basal body temperature is elevated — keep the room cool (18–20°C) for best sleep."
+      }
+    ],
+    skincare: [
+      {
+        step: 1,
+        emoji: "🧼",
+        product: "Gentle Cleanser",
+        note: "Your skin is practically glowing — a simple cleanser is all you need."
+      },
+      {
+        step: 2,
+        emoji: "✨",
+        product: "Glow-Enhancing Serum",
+        note: "Niacinamide or hyaluronic acid amplifies your natural ovulation glow."
+      },
+      {
+        step: 3,
+        emoji: "☀️",
+        product: "SPF 50 Sunscreen (Essential!)",
+        note: "Non-negotiable. Estrogen increases UV sensitivity — protect your skin always."
+      },
+      {
+        step: 4,
+        emoji: "💧",
+        product: "Light Hydrating Moisturizer",
+        note: "Keep it minimal — your skin is naturally radiant this week."
+      }
+    ]
+  },
+  luteal: {
+    videos: [
+      {
+        title: "Restorative Yoga for PMS",
+        embedUrl: "https://www.youtube.com/embed/v7AYKMP6rOE?rel=0&modestbranding=1",
+        description: "A gentle, supported yoga practice specifically for PMS symptoms — reduces anxiety, bloating, and irritability.",
+        duration: "~25 min"
+      },
+      {
+        title: "Gentle Pilates Flow",
+        embedUrl: "https://www.youtube.com/embed/g_tea8ZNk5A?rel=0&modestbranding=1",
+        description: "Core and glute-focused Pilates that keeps you active without overtaxing a body preparing for menstruation.",
+        duration: "~30 min"
+      },
+      {
+        title: "Relaxing Stretching Routine",
+        embedUrl: "https://www.youtube.com/embed/qULTwquOuT4?rel=0&modestbranding=1",
+        description: "Full-body stretches targeting the hips, back, and shoulders — classic tension spots during the luteal phase.",
+        duration: "~20 min"
+      }
+    ],
+    nutrition: [
+      {
+        emoji: "🍫",
+        name: "Dark Chocolate & Avocado",
+        why: "Magnesium reduces PMS symptoms, cramping, and mood fluctuations",
+        type: "eat"
+      },
+      {
+        emoji: "🍌",
+        name: "Bananas & Chickpeas",
+        why: "Vitamin B6 supports serotonin production and reduces bloating",
+        type: "eat"
+      },
+      {
+        emoji: "🥛",
+        name: "Calcium-Rich Dairy",
+        why: "Calcium reduces PMS mood symptoms by up to 50% (clinical studies support this)",
+        type: "eat"
+      },
+      {
+        emoji: "🌾",
+        name: "Complex Carbohydrates",
+        why: "Slow-release carbs stabilize blood sugar — key for managing luteal mood swings",
+        type: "eat"
+      },
+      {
+        emoji: "🥜",
+        name: "Nuts & Seeds",
+        why: "Healthy fats support progesterone production during the luteal dominance phase",
+        type: "eat"
+      },
+      {
+        emoji: "🧂",
+        name: "Salty & Sugary Snacks",
+        why: "Dramatically worsen bloating and intensify mood crashes in the luteal phase",
+        type: "avoid"
       }
     ],
     hygiene: [
       {
-        icon: "🌙",
-        title: "Increased Discharge is Normal",
-        description: "Luteal discharge is a healthy sign — wear comfortable, breathable fabrics."
+        icon: "🌿",
+        title: "Mild Intimate Wash",
+        detail: "Progesterone-dominant phase can alter discharge consistency — use a gentle, pH-balanced wash."
       },
       {
-        icon: "🧸",
-        title: "Wear Comfortable Fabrics",
-        description: "Soft cotton and loose fits reduce physical irritation as your body changes."
+        icon: "💦",
+        title: "Extra Skin Hydration",
+        detail: "Skin tends to get drier as progesterone rises. Apply body lotion after every shower."
       },
       {
         icon: "🛁",
-        title: "Warm Soaks",
-        description: "Epsom salt baths reduce bloating and deeply relax tense muscles."
+        title: "Epsom Salt Bath",
+        detail: "Magnesium absorbed through the skin reduces pre-menstrual muscle tension and cramps."
+      },
+      {
+        icon: "👘",
+        title: "Loose, Comfortable Clothing",
+        detail: "Soft fabrics without tight waistbands ease bloating discomfort throughout the day."
       }
     ],
-    tips: [
+    mental: [
       {
-        icon: "✍️",
-        title: "Journal Your Feelings",
-        description: "Write down emotions — this phase can intensify feelings. Externalizing helps."
+        emoji: "🏠",
+        title: "Nesting & Quiet Time",
+        body: "Honor the natural inward pull. Cozy spaces, candles, and comfort activities are genuinely supportive."
       },
       {
-        icon: "🍫",
-        title: "Eat Magnesium-Rich Foods",
-        description: "Dark chocolate, nuts, and leafy greens naturally reduce PMS symptoms."
+        emoji: "📉",
+        title: "Limit Social Commitments",
+        body: "Saying no is healthy this phase. Reserve energy for what matters — no explanation needed."
       },
       {
-        icon: "☕",
-        title: "Reduce Caffeine",
-        description: "Cut back on coffee and alcohol — both worsen mood swings and bloating."
+        emoji: "💕",
+        title: "Self-Compassion Practice",
+        body: "Irritability and sensitivity are biological — not personal flaws. Treat yourself as you'd treat a dear friend."
       },
       {
-        icon: "😴",
-        title: "Prioritize Sleep",
-        description: "Your body craves more rest. Consistent sleep schedules ease PMS."
+        emoji: "📔",
+        title: "Mood Journaling",
+        body: "Track what triggers your PMS — patterns often reveal manageable lifestyle adjustments."
+      }
+    ],
+    sleep: [
+      {
+        emoji: "⏰",
+        title: "Aim for 8–9 Hours",
+        body: "Progesterone is a natural sleep promoter, but PMS can disrupt sleep quality. Prioritize quantity."
+      },
+      {
+        emoji: "📱",
+        title: "No Screens 1hr Before Bed",
+        body: "Blue light suppresses melatonin — especially disruptive when hormones already affect sleep."
+      },
+      {
+        emoji: "🧴",
+        title: "Magnesium Supplement",
+        body: "A magnesium glycinate supplement before bed significantly improves sleep quality during PMS."
+      },
+      {
+        emoji: "❄️",
+        title: "Cooler Room Temperature",
+        body: "Your body temperature is slightly elevated pre-menstrually. A cool room (18°C) aids sleep onset."
+      }
+    ],
+    skincare: [
+      {
+        step: 1,
+        emoji: "🧼",
+        product: "Gentle Hydrating Cleanser",
+        note: "Hormonal acne can spike now. Avoid harsh stripping cleansers that trigger more oil production."
+      },
+      {
+        step: 2,
+        emoji: "🌿",
+        product: "Niacinamide Toner",
+        note: "Niacinamide reduces pore appearance and calms the sebum overproduction of luteal phase."
+      },
+      {
+        step: 3,
+        emoji: "🎭",
+        product: "Calming Face Mask (2x/week)",
+        note: "Clay or centella masks tackle congestion and redness — ideal for luteal breakout prevention."
+      },
+      {
+        step: 4,
+        emoji: "🧴",
+        product: "Rich Moisturizer + Spot Treatment",
+        note: "Generous moisture barrier prevents dryness while targeted benzoyl peroxide treats active spots gently."
       }
     ]
   }
-};
-const PHASE_LABELS = {
-  menstrual: "Menstrual",
-  follicular: "Follicular",
-  ovulation: "Ovulation",
-  luteal: "Luteal"
-};
-const PHASE_EMOJIS = {
-  menstrual: "🌧️",
-  follicular: "🌱",
-  ovulation: "🌸",
-  luteal: "🍂"
-};
-const PHASE_DESCRIPTIONS = {
-  menstrual: "Prioritize rest, warmth, and gentle nourishment. Your body is working hard.",
-  follicular: "Energy is rising. Embrace creativity, new beginnings, and social connection.",
-  ovulation: "Peak vitality and confidence. Channel it into your boldest goals.",
-  luteal: "A time for reflection, comfort, and preparing gently for renewal."
-};
-const PHASE_COLORS = {
-  menstrual: {
-    bg: "oklch(0.55 0.22 25)",
-    text: "oklch(0.99 0 0)",
-    border: "oklch(0.55 0.22 25 / 0.4)",
-    headerBg: "linear-gradient(135deg, oklch(0.96 0.04 25), oklch(0.93 0.06 12))",
-    sectionBg: "oklch(0.55 0.22 25 / 0.07)"
-  },
-  follicular: {
-    bg: "oklch(0.55 0.17 142)",
-    text: "oklch(0.99 0 0)",
-    border: "oklch(0.55 0.17 142 / 0.4)",
-    headerBg: "linear-gradient(135deg, oklch(0.96 0.06 142), oklch(0.93 0.05 150))",
-    sectionBg: "oklch(0.55 0.17 142 / 0.07)"
-  },
-  ovulation: {
-    bg: "oklch(0.58 0.18 284)",
-    text: "oklch(0.99 0 0)",
-    border: "oklch(0.58 0.18 284 / 0.4)",
-    headerBg: "linear-gradient(135deg, oklch(0.95 0.06 284), oklch(0.93 0.05 295))",
-    sectionBg: "oklch(0.58 0.18 284 / 0.07)"
-  },
-  luteal: {
-    bg: "oklch(0.62 0.15 60)",
-    text: "oklch(0.99 0 0)",
-    border: "oklch(0.62 0.15 60 / 0.4)",
-    headerBg: "linear-gradient(135deg, oklch(0.96 0.06 60), oklch(0.94 0.05 48))",
-    sectionBg: "oklch(0.62 0.15 60 / 0.07)"
-  }
-};
-const SECTION_ICONS = {
-  exercise: "🏃‍♀️",
-  hygiene: "🌿",
-  tips: "💡"
-};
-const SECTION_TITLES = {
-  exercise: "Exercise & Movement",
-  hygiene: "Hygiene & Body Care",
-  tips: "Daily Wellness Tips"
 };
 const ALL_PHASES = [
   "menstrual",
@@ -42870,54 +44028,199 @@ const ALL_PHASES = [
   "ovulation",
   "luteal"
 ];
-function SelfCareSection({
-  sectionKey,
-  items,
+const PHASE_META = {
+  menstrual: {
+    label: "Menstrual",
+    emoji: "🌹",
+    tagline: "Rest, warmth, and deep nourishment",
+    gradient: "linear-gradient(135deg, oklch(0.97 0.04 12) 0%, oklch(0.94 0.07 5) 100%)",
+    pill: "oklch(0.55 0.22 25)"
+  },
+  follicular: {
+    label: "Follicular",
+    emoji: "🌸",
+    tagline: "Rising energy, new beginnings",
+    gradient: "linear-gradient(135deg, oklch(0.96 0.05 142) 0%, oklch(0.93 0.07 150) 100%)",
+    pill: "oklch(0.52 0.17 142)"
+  },
+  ovulation: {
+    label: "Ovulation",
+    emoji: "💫",
+    tagline: "Peak vitality and confidence",
+    gradient: "linear-gradient(135deg, oklch(0.94 0.07 280) 0%, oklch(0.91 0.09 295) 100%)",
+    pill: "oklch(0.55 0.18 284)"
+  },
+  luteal: {
+    label: "Luteal",
+    emoji: "🍂",
+    tagline: "Reflection, comfort, and renewal",
+    gradient: "linear-gradient(135deg, oklch(0.96 0.07 60) 0%, oklch(0.94 0.08 48) 100%)",
+    pill: "oklch(0.56 0.15 60)"
+  }
+};
+const CATEGORIES$1 = [
+  { key: "videos", emoji: "▶️", label: "Exercise Videos" },
+  { key: "nutrition", emoji: "🥗", label: "Nutrition" },
+  { key: "hygiene", emoji: "🌿", label: "Hygiene" },
+  { key: "mental", emoji: "🧠", label: "Mental" },
+  { key: "sleep", emoji: "🌙", label: "Sleep" },
+  { key: "skincare", emoji: "✨", label: "Skincare" }
+];
+function VideoCard({
+  video,
   phaseColor
 }) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-3", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-base", children: SECTION_ICONS[sectionKey] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-sm font-semibold text-foreground uppercase tracking-wide", children: SECTION_TITLES[sectionKey] })
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    "div",
+    {
+      className: "rounded-2xl overflow-hidden border border-border/50 card-elevated bg-card",
+      "data-ocid": "video-card",
+      children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "div",
+          {
+            className: "relative w-full overflow-hidden rounded-t-2xl",
+            style: { aspectRatio: "16/9" },
+            children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "iframe",
+              {
+                src: video.embedUrl,
+                title: video.title,
+                width: "100%",
+                height: "100%",
+                className: "absolute inset-0 w-full h-full",
+                allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
+                allowFullScreen: true,
+                loading: "lazy",
+                style: { border: "none" }
+              }
+            )
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-4", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start justify-between gap-2 mb-1", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { className: "text-sm font-semibold text-foreground leading-snug", children: video.title }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "span",
+              {
+                className: "shrink-0 text-xs font-medium px-2 py-0.5 rounded-full text-white",
+                style: { background: phaseColor },
+                children: video.duration
+              }
+            )
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed", children: video.description })
+        ] })
+      ]
+    }
+  );
+}
+function NutritionCard({ item }) {
+  const isAvoid = item.type === "avoid";
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    "div",
+    {
+      className: `rounded-2xl p-4 flex gap-3 border card-elevated ${isAvoid ? "bg-destructive/5 border-destructive/20" : "bg-card border-border/50"}`,
+      children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-2xl shrink-0", children: item.emoji }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 mb-0.5", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-semibold text-foreground", children: item.name }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "span",
+              {
+                className: `text-xs px-1.5 py-0.5 rounded-full font-medium ${isAvoid ? "bg-destructive/15 text-destructive" : "bg-primary/15 text-primary"}`,
+                children: isAvoid ? "Avoid" : "Eat"
+              }
+            )
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed", children: item.why })
+        ] })
+      ]
+    }
+  );
+}
+function HygieneCard({ item }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rounded-2xl p-4 flex gap-3 bg-card border border-border/50 card-elevated", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-base", children: item.icon }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-semibold text-foreground mb-0.5", children: item.title }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed", children: item.detail })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-col gap-2", children: items.map((item) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "shrink-0 ml-auto", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-5 h-5 rounded-full border-2 border-primary/40 bg-primary/10 flex items-center justify-center", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "svg",
+      {
+        className: "w-3 h-3 text-primary",
+        fill: "currentColor",
+        viewBox: "0 0 12 12",
+        "aria-label": "Checked",
+        role: "img",
+        children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "path",
+          {
+            d: "M10 3L5 8.5 2 5.5",
+            stroke: "currentColor",
+            strokeWidth: "1.5",
+            strokeLinecap: "round",
+            strokeLinejoin: "round",
+            fill: "none"
+          }
+        )
+      }
+    ) }) })
+  ] });
+}
+function TipCard({ item }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rounded-2xl p-4 bg-card border border-border/50 card-elevated", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 mb-1.5", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-2xl", children: item.emoji }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-semibold text-foreground", children: item.title })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed pl-9", children: item.body })
+  ] });
+}
+function SkincareStepCard({ step }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rounded-2xl p-4 bg-card border border-border/50 card-elevated flex gap-3", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
       "div",
       {
-        className: "rounded-2xl p-3.5 flex gap-3 border border-border/60 card-elevated",
-        style: { background: phaseColor },
-        children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xl shrink-0 mt-0.5", children: item.icon }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-semibold text-foreground", children: item.title }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mt-0.5 leading-relaxed", children: item.description })
-          ] })
-        ]
-      },
-      item.title
-    )) })
+        className: "w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-white text-xs font-bold",
+        style: { background: "oklch(0.72 0.18 0)" },
+        children: step.step
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1.5 mb-0.5", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-base", children: step.emoji }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-semibold text-foreground", children: step.product })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed", children: step.note })
+    ] })
   ] });
 }
 function SelfCarePage() {
   const [activePhase, setActivePhase] = reactExports.useState("follicular");
+  const [activeCategory, setActiveCategory] = reactExports.useState("videos");
   reactExports.useEffect(() => {
     const cycles = getCycles();
     const info = getCurrentPhaseInfo(cycles);
     if (info) setActivePhase(info.phase);
   }, []);
-  const data = PHASE_DATA[activePhase];
-  const colors = PHASE_COLORS[activePhase];
+  const phaseData = PHASE_DATA[activePhase];
+  const phaseMeta = PHASE_META[activePhase];
   return /* @__PURE__ */ jsxRuntimeExports.jsx(Layout, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-5 animate-fade-in-up", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pt-2", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-2xl font-bold text-foreground font-display", children: "Self-Care" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground mt-0.5", children: "Personalized phase-based wellness recommendations" })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-2xl font-bold text-foreground font-display", children: "Self-Care Hub" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground mt-0.5", children: "Your phase-personalized wellness guide" })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(
       "div",
       {
         className: "grid grid-cols-2 gap-2",
         role: "tablist",
-        "aria-label": "Cycle phases",
+        "aria-label": "Select cycle phase",
         children: ALL_PHASES.map((phase) => {
+          const meta = PHASE_META[phase];
           const isActive = activePhase === phase;
           return /* @__PURE__ */ jsxRuntimeExports.jsxs(
             "button",
@@ -42925,18 +44228,19 @@ function SelfCarePage() {
               type: "button",
               role: "tab",
               "aria-selected": isActive,
-              onClick: () => setActivePhase(phase),
+              onClick: () => {
+                setActivePhase(phase);
+                setActiveCategory("videos");
+              },
               "data-ocid": `phase-tab-${phase}`,
-              className: `py-3 px-3 rounded-xl text-xs font-semibold transition-smooth flex items-center gap-2 border ${!isActive ? "bg-card text-muted-foreground border-border" : ""}`,
+              className: `py-3 px-3 rounded-xl text-xs font-semibold transition-smooth flex items-center gap-2 border ${isActive ? "text-white shadow-md" : "bg-card text-muted-foreground border-border hover:border-primary/30 hover:bg-primary/5"}`,
               style: isActive ? {
-                background: PHASE_COLORS[phase].bg,
-                color: PHASE_COLORS[phase].text,
-                borderColor: PHASE_COLORS[phase].bg,
-                boxShadow: `0 4px 12px ${PHASE_COLORS[phase].bg.replace("oklch(", "oklch(").replace(")", " / 0.35)")}`
+                background: meta.pill,
+                borderColor: meta.pill
               } : void 0,
               children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-base", children: PHASE_EMOJIS[phase] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: PHASE_LABELS[phase] })
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-base", children: meta.emoji }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: meta.label })
               ]
             },
             phase
@@ -42948,47 +44252,161 @@ function SelfCarePage() {
       "div",
       {
         className: "rounded-3xl p-5 border border-border/40",
-        style: { background: colors.headerBg },
-        "data-ocid": "phase-header",
+        style: { background: phaseMeta.gradient },
+        "data-ocid": "phase-banner",
         children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start gap-3", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-3xl", children: PHASE_EMOJIS[activePhase] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-4xl", children: phaseMeta.emoji }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-medium uppercase tracking-widest text-muted-foreground mb-0.5", children: "Self-Care for Your" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("h2", { className: "text-xl font-bold text-foreground font-display leading-tight", children: [
-              PHASE_LABELS[activePhase],
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-0.5", children: "Currently in your" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("h2", { className: "text-xl font-bold text-foreground font-display", children: [
+              phaseMeta.label,
               " Phase"
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground mt-1.5 leading-relaxed", children: PHASE_DESCRIPTIONS[activePhase] })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground mt-1 leading-relaxed", children: phaseMeta.tagline }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex gap-2 mt-3 flex-wrap", children: CATEGORIES$1.map((cat) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+              "button",
+              {
+                type: "button",
+                onClick: () => setActiveCategory(cat.key),
+                className: "text-xs px-2 py-0.5 rounded-full border transition-smooth",
+                style: activeCategory === cat.key ? {
+                  background: phaseMeta.pill,
+                  borderColor: phaseMeta.pill,
+                  color: "white"
+                } : {
+                  background: "oklch(1 0 0 / 0.6)",
+                  borderColor: "oklch(0 0 0 / 0.15)",
+                  color: "oklch(0.3 0.02 20)"
+                },
+                children: [
+                  cat.emoji,
+                  " ",
+                  cat.label
+                ]
+              },
+              cat.key
+            )) })
           ] })
         ] })
       }
     ),
     /* @__PURE__ */ jsxRuntimeExports.jsx(
-      SelfCareSection,
+      "div",
       {
-        sectionKey: "exercise",
-        items: data.exercise,
-        phaseColor: colors.sectionBg
+        className: "grid grid-cols-6 gap-1 bg-card rounded-2xl p-1.5 border border-border/50 card-elevated",
+        role: "tablist",
+        "aria-label": "Self-care categories",
+        children: CATEGORIES$1.map((cat) => {
+          const isActive = activeCategory === cat.key;
+          return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "button",
+            {
+              type: "button",
+              role: "tab",
+              "aria-selected": isActive,
+              onClick: () => setActiveCategory(cat.key),
+              "data-ocid": `category-tab-${cat.key}`,
+              className: `flex flex-col items-center gap-0.5 py-2 px-1 rounded-xl text-center transition-smooth ${isActive ? "text-white shadow-sm" : "text-muted-foreground hover:text-foreground hover:bg-muted/50"}`,
+              style: isActive ? { background: phaseMeta.pill } : void 0,
+              title: cat.label,
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-base leading-none", children: cat.emoji }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[9px] font-medium leading-tight truncate w-full text-center", children: cat.label.split(" ")[0] })
+              ]
+            },
+            cat.key
+          );
+        })
       }
     ),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(
-      SelfCareSection,
-      {
-        sectionKey: "hygiene",
-        items: data.hygiene,
-        phaseColor: colors.sectionBg
-      }
-    ),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(
-      SelfCareSection,
-      {
-        sectionKey: "tips",
-        items: data.tips,
-        phaseColor: colors.sectionBg
-      }
-    ),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "rounded-2xl p-4 bg-muted/40 border border-border/40 text-center", children: /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed", children: "These recommendations support your well-being based on your cycle phase. Always listen to your body — it knows best. 💕" }) })
+    activeCategory === "videos" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-4 animate-fade-in", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        SectionHeader,
+        {
+          emoji: "▶️",
+          title: "Exercise Videos",
+          tagline: `Guided workouts for your ${phaseMeta.label.toLowerCase()} phase`
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-4", children: phaseData.videos.map((video) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+        VideoCard,
+        {
+          video,
+          phaseColor: phaseMeta.pill
+        },
+        video.title
+      )) })
+    ] }),
+    activeCategory === "nutrition" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-4 animate-fade-in", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        SectionHeader,
+        {
+          emoji: "🥗",
+          title: "Nutrition Guide",
+          tagline: `What to eat (and avoid) during your ${phaseMeta.label.toLowerCase()} phase`
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-1 gap-3", children: phaseData.nutrition.map((item) => /* @__PURE__ */ jsxRuntimeExports.jsx(NutritionCard, { item }, item.name)) })
+    ] }),
+    activeCategory === "hygiene" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-4 animate-fade-in", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        SectionHeader,
+        {
+          emoji: "🌿",
+          title: "Hygiene & Body Care",
+          tagline: `Body care essentials for the ${phaseMeta.label.toLowerCase()} phase`
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-col gap-3", children: phaseData.hygiene.map((item) => /* @__PURE__ */ jsxRuntimeExports.jsx(HygieneCard, { item }, item.title)) })
+    ] }),
+    activeCategory === "mental" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-4 animate-fade-in", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        SectionHeader,
+        {
+          emoji: "🧠",
+          title: "Mental Wellness",
+          tagline: `Emotional and mental support for the ${phaseMeta.label.toLowerCase()} phase`
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3", children: phaseData.mental.map((item) => /* @__PURE__ */ jsxRuntimeExports.jsx(TipCard, { item }, item.title)) })
+    ] }),
+    activeCategory === "sleep" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-4 animate-fade-in", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        SectionHeader,
+        {
+          emoji: "🌙",
+          title: "Sleep Optimization",
+          tagline: `Rest and recovery for the ${phaseMeta.label.toLowerCase()} phase`
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3", children: phaseData.sleep.map((item) => /* @__PURE__ */ jsxRuntimeExports.jsx(TipCard, { item }, item.title)) })
+    ] }),
+    activeCategory === "skincare" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-4 animate-fade-in", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        SectionHeader,
+        {
+          emoji: "✨",
+          title: "Skincare Routine",
+          tagline: `Skin-synced routine for the ${phaseMeta.label.toLowerCase()} phase`
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-col gap-3", children: phaseData.skincare.map((step) => /* @__PURE__ */ jsxRuntimeExports.jsx(SkincareStepCard, { step }, step.step)) })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "rounded-2xl p-4 bg-muted/40 border border-border/40 text-center", children: /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed", children: "These recommendations are personalized to your cycle phase to support your well-being. Always listen to your body — it knows best. 💕" }) })
   ] }) });
+}
+function SectionHeader({
+  emoji,
+  title,
+  tagline
+}) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start gap-3", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-2xl", children: emoji }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-base font-bold text-foreground font-display", children: title }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mt-0.5", children: tagline })
+    ] })
+  ] });
 }
 var SWITCH_NAME = "Switch";
 var [createSwitchContext] = createContextScope(SWITCH_NAME);
@@ -43914,18 +45332,18 @@ function Badge({
 const PRODUCTS = [
   {
     id: "p1",
-    name: "Ultra-Soft Overnight Pads",
-    description: "Extra-long coverage for overnight protection. Breathable top layer for comfort.",
+    name: "Organic Cotton Pads",
+    description: "Ultra-soft, breathable organic cotton. Extra-long overnight coverage with leak-proof backing.",
     price: 299,
-    emoji: "🩹",
+    image: "https://images.unsplash.com/photo-1628348068343-c6a848d2b6dd?w=400&q=80",
     category: "Pads"
   },
   {
     id: "p2",
-    name: "Organic Cotton Tampons",
-    description: "Hypoallergenic, unscented, 100% organic cotton. Regular absorbency.",
+    name: "Organic Tampons",
+    description: "Hypoallergenic, unscented, 100% organic cotton. Regular absorbency. Chemical-free.",
     price: 350,
-    emoji: "🌿",
+    image: "https://images.unsplash.com/photo-1559563362-c667ba5f5480?w=400&q=80",
     category: "Tampons"
   },
   {
@@ -43933,7 +45351,7 @@ const PRODUCTS = [
     name: "Menstrual Cup (Small)",
     description: "Reusable, eco-friendly silicone cup. Lasts up to 12 hours. Zero leakage.",
     price: 799,
-    emoji: "🥤",
+    image: "https://images.unsplash.com/photo-1607619056574-7b8d3ee536b2?w=400&q=80",
     category: "Menstrual Cup"
   },
   {
@@ -43941,7 +45359,7 @@ const PRODUCTS = [
     name: "Portable Heating Pad",
     description: "USB-rechargeable wrap pad for soothing cramp relief. Auto-shutoff in 2 hours.",
     price: 1199,
-    emoji: "🔥",
+    image: "https://images.unsplash.com/photo-1587556630854-7de94f2fda5b?w=400&q=80",
     category: "Heating Pad"
   },
   {
@@ -43949,48 +45367,48 @@ const PRODUCTS = [
     name: "Iron & Folate Supplement",
     description: "60 tablets. Supports energy levels during menstruation. Vegan formula.",
     price: 599,
-    emoji: "💊",
+    image: "https://images.unsplash.com/photo-1550572017-edd951aa8f72?w=400&q=80",
     category: "Supplements"
   },
   {
     id: "p6",
-    name: "Feminine Hygiene Wash",
-    description: "pH-balanced, gentle foam cleanser. Dermatologically tested. 200ml.",
+    name: "Lavender Essential Oil",
+    description: "Pure therapeutic-grade lavender oil. Soothes tension, promotes relaxation and better sleep.",
     price: 449,
-    emoji: "🧴",
-    category: "Hygiene"
+    image: "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=400&q=80",
+    category: "Aromatherapy"
   },
   {
     id: "p7",
-    name: "Period Underwear (M)",
-    description: "Absorbent, leak-proof underwear. Washable and reusable.",
+    name: "Evening Primrose Oil",
+    description: "Cold-pressed, rich in GLA. Supports hormonal balance and skin health. 60 softgels.",
     price: 999,
-    emoji: "👙",
-    category: "Period Underwear"
-  },
-  {
-    id: "p8",
-    name: "Magnesium Supplement",
-    description: "90 capsules. Reduces PMS cramps and supports mood balance.",
-    price: 699,
-    emoji: "✨",
+    image: "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=400&q=80",
     category: "Supplements"
   },
   {
+    id: "p8",
+    name: "Hydrating Face Sheet Mask",
+    description: "Infused with hyaluronic acid and rose water. Deep hydration for cycle-sensitive skin.",
+    price: 699,
+    image: "https://images.unsplash.com/photo-1596755389378-c31d21fd1273?w=400&q=80",
+    category: "Skincare"
+  },
+  {
     id: "p9",
-    name: "Organic Panty Liners",
-    description: "30 liners per pack. Light daily protection. Chemical-free.",
+    name: "Magnesium Supplement",
+    description: "90 capsules. Reduces PMS cramps, supports mood balance, and improves sleep quality.",
     price: 199,
-    emoji: "🌸",
-    category: "Liners"
+    image: "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?w=400&q=80",
+    category: "Supplements"
   },
   {
     id: "p10",
-    name: "Complete Hygiene Kit",
-    description: "Curated kit: wash, liners, cotton wipes, and travel bag. Period-ready essentials.",
+    name: "Herbal Wellness Tea",
+    description: "Calming blend of chamomile, raspberry leaf, and ginger. Soothes cramps and bloating.",
     price: 1499,
-    emoji: "🎀",
-    category: "Hygiene Kit"
+    image: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=400&q=80",
+    category: "Wellness"
   }
 ];
 const CATEGORIES = [
@@ -44000,28 +45418,41 @@ const CATEGORIES = [
   "Menstrual Cup",
   "Heating Pad",
   "Supplements",
-  "Hygiene",
-  "Period Underwear",
-  "Liners",
-  "Hygiene Kit"
+  "Aromatherapy",
+  "Skincare",
+  "Wellness"
 ];
+const CATEGORY_GRADIENTS = {
+  Pads: "linear-gradient(135deg, oklch(0.95 0.04 355) 0%, oklch(0.92 0.06 340) 100%)",
+  Tampons: "linear-gradient(135deg, oklch(0.94 0.05 355) 0%, oklch(0.91 0.07 330) 100%)",
+  "Menstrual Cup": "linear-gradient(135deg, oklch(0.94 0.05 290) 0%, oklch(0.91 0.07 310) 100%)",
+  "Heating Pad": "linear-gradient(135deg, oklch(0.95 0.06 30) 0%, oklch(0.92 0.07 20) 100%)",
+  Supplements: "linear-gradient(135deg, oklch(0.94 0.05 140) 0%, oklch(0.91 0.07 160) 100%)",
+  Aromatherapy: "linear-gradient(135deg, oklch(0.94 0.05 290) 0%, oklch(0.91 0.06 280) 100%)",
+  Skincare: "linear-gradient(135deg, oklch(0.95 0.04 355) 0%, oklch(0.92 0.05 345) 100%)",
+  Wellness: "linear-gradient(135deg, oklch(0.94 0.05 140) 0%, oklch(0.91 0.06 150) 100%)"
+};
 function StorePage() {
   const [cartCount, setCartCount] = reactExports.useState(0);
   const [cartIds, setCartIds] = reactExports.useState(/* @__PURE__ */ new Set());
   const [activeCategory, setActiveCategory] = reactExports.useState("All");
   const [addedIds, setAddedIds] = reactExports.useState(/* @__PURE__ */ new Set());
+  const [failedImages, setFailedImages] = reactExports.useState(/* @__PURE__ */ new Set());
   reactExports.useEffect(() => {
     const cart = getCart();
     setCartCount(cart.reduce((sum, item) => sum + item.quantity, 0));
     setCartIds(new Set(cart.map((item) => item.id)));
   }, []);
+  function handleImageError(productId) {
+    setFailedImages((prev) => new Set(prev).add(productId));
+  }
   function handleAdd(product) {
     if (cartIds.has(product.id)) return;
     addToCart({
       id: product.id,
       name: product.name,
       price: product.price,
-      image: product.emoji,
+      image: product.image,
       description: product.description,
       category: product.category
     });
@@ -44063,34 +45494,52 @@ function StorePage() {
     /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3", children: filtered.map((product) => {
       const isInCart = cartIds.has(product.id);
       const justAdded = addedIds.has(product.id);
+      const imgFailed = failedImages.has(product.id);
+      const fallbackGradient = CATEGORY_GRADIENTS[product.category] || "linear-gradient(135deg, oklch(0.96 0.04 355) 0%, oklch(0.94 0.05 290) 100%)";
       return /* @__PURE__ */ jsxRuntimeExports.jsxs(
         "div",
         {
-          className: "bg-card rounded-2xl border border-border/50 overflow-hidden flex flex-col transition-smooth hover:shadow-md",
+          className: "bg-card rounded-2xl border border-border/50 overflow-hidden flex flex-col transition-smooth hover:shadow-md hover:-translate-y-0.5",
           style: {
             boxShadow: "0 2px 8px oklch(0.18 0.04 15 / 0.07), 0 1px 2px oklch(0.18 0.04 15 / 0.04)"
           },
           "data-ocid": `product-${product.id}`,
           children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
+            /* @__PURE__ */ jsxRuntimeExports.jsxs(
               "div",
               {
-                className: "w-full aspect-[4/3] flex items-center justify-center text-5xl",
-                style: {
-                  background: "linear-gradient(135deg, oklch(0.96 0.04 355) 0%, oklch(0.94 0.05 290) 100%)"
-                },
-                children: product.emoji
+                className: "w-full h-40 relative overflow-hidden",
+                style: imgFailed ? { background: fallbackGradient } : void 0,
+                children: [
+                  imgFailed ? /* @__PURE__ */ jsxRuntimeExports.jsx(
+                    "div",
+                    {
+                      className: "w-full h-full flex items-center justify-center",
+                      style: { background: fallbackGradient },
+                      children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-4xl opacity-60", children: "🌸" })
+                    }
+                  ) : /* @__PURE__ */ jsxRuntimeExports.jsx(
+                    "img",
+                    {
+                      src: product.image,
+                      alt: product.name,
+                      className: "w-full h-full object-cover transition-transform duration-300 hover:scale-105",
+                      onError: () => handleImageError(product.id),
+                      loading: "lazy"
+                    }
+                  ),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "absolute top-2 left-2", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+                    Badge,
+                    {
+                      variant: "outline",
+                      className: "text-[9px] px-1.5 py-0 h-4 font-medium bg-card/90 backdrop-blur-sm border-border/60",
+                      children: product.category
+                    }
+                  ) })
+                ]
               }
             ),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-3 flex flex-col flex-1 gap-1.5", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(
-                Badge,
-                {
-                  variant: "outline",
-                  className: "self-start text-[9px] px-1.5 py-0 h-4 font-medium",
-                  children: product.category
-                }
-              ),
               /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold text-sm text-foreground leading-tight line-clamp-2", children: product.name }),
               /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[11px] text-muted-foreground leading-relaxed line-clamp-2 flex-1", children: product.description }),
               /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between mt-1", children: [
@@ -44715,6 +46164,11 @@ const summaryRoute = createRoute({
   path: "/summary",
   component: SummaryPage
 });
+const insightsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/insights",
+  component: InsightsPage
+});
 const settingsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/settings",
@@ -44734,7 +46188,8 @@ const routeTree = rootRoute.addChildren([
   supportRoute,
   normalRoute,
   summaryRoute,
-  settingsRoute
+  settingsRoute,
+  insightsRoute
 ]);
 const router = createRouter({ routeTree });
 function App() {

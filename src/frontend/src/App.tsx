@@ -10,6 +10,7 @@ import CalendarPage from "./pages/CalendarPage";
 import CartPage from "./pages/CartPage";
 import ChatbotPage from "./pages/ChatbotPage";
 import DashboardPage from "./pages/DashboardPage";
+import InsightsPage from "./pages/InsightsPage";
 import LearnPage from "./pages/LearnPage";
 import LogPage from "./pages/LogPage";
 import NormalPage from "./pages/NormalPage";
@@ -106,6 +107,12 @@ const summaryRoute = createRoute({
   component: SummaryPage,
 });
 
+const insightsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/insights",
+  component: InsightsPage,
+});
+
 const settingsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/settings",
@@ -127,6 +134,7 @@ const routeTree = rootRoute.addChildren([
   normalRoute,
   summaryRoute,
   settingsRoute,
+  insightsRoute,
 ]);
 
 const router = createRouter({ routeTree });

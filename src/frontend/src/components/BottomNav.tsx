@@ -5,6 +5,7 @@ import {
   Grid2X2,
   MoreHorizontal,
   PenLine,
+  Sparkles,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
@@ -19,6 +20,7 @@ const PRIMARY_ITEMS: NavItem[] = [
   { to: "/dashboard", icon: <Grid2X2 size={20} />, label: "Home" },
   { to: "/calendar", icon: <CalendarDays size={20} />, label: "Calendar" },
   { to: "/log", icon: <PenLine size={20} />, label: "Log" },
+  { to: "/insights", icon: <Sparkles size={20} />, label: "Insights" },
   { to: "/learn", icon: <BookOpen size={20} />, label: "Learn" },
 ];
 

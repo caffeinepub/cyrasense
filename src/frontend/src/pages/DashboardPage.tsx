@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { format } from "date-fns";
 import {
   BarChart2,
+  Brain,
   Calendar,
   GraduationCap,
   Heart,
@@ -64,6 +65,14 @@ interface QuickCard {
 }
 
 const QUICK_CARDS: QuickCard[] = [
+  {
+    id: "insights",
+    label: "AI Insights",
+    description: "Smart analytics & predictions",
+    icon: <Brain className="w-5 h-5" />,
+    route: "/insights",
+    accent: "bg-[oklch(0.55_0.22_25/0.1)] text-[oklch(0.5_0.2_25)]",
+  },
   {
     id: "calendar",
     label: "Calendar",
