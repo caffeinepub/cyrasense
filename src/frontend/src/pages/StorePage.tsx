@@ -1,344 +1,455 @@
 import { Badge } from "@/components/ui/badge";
-import { Link } from "@tanstack/react-router";
-import { ShoppingCart } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { useNavigate } from "@tanstack/react-router";
+import { Check, ShoppingCart } from "lucide-react";
+import { useCallback, useState } from "react";
 import { Layout } from "../components/Layout";
 import { addToCart, getCart } from "../lib/storage";
+import type { CartItem } from "../types";
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+type ProductCategory =
+  | "Period Care"
+  | "Comfort"
+  | "Supplements"
+  | "Skincare"
+  | "Wellness";
+
+type FilterCategory = "All" | ProductCategory;
 
 interface Product {
   id: string;
   name: string;
-  description: string;
   price: number;
-  image: string;
-  category: string;
+  imageUrl: string;
+  category: ProductCategory;
+  badge?: string;
 }
+
+// ── Product Catalog (20 items) ────────────────────────────────────────────────
 
 const PRODUCTS: Product[] = [
   {
     id: "p1",
     name: "Organic Cotton Pads",
-    description:
-      "Ultra-soft, breathable organic cotton. Extra-long overnight coverage with leak-proof backing.",
-    price: 299,
-    image:
-      "https://images.unsplash.com/photo-1628348068343-c6a848d2b6dd?w=400&q=80",
-    category: "Pads",
+    price: 349,
+    imageUrl:
+      "https://images.unsplash.com/photo-1588776814546-ec7e868cd317?w=400&h=400&fit=crop",
+    category: "Period Care",
+    badge: "Eco",
   },
   {
     id: "p2",
-    name: "Organic Tampons",
-    description:
-      "Hypoallergenic, unscented, 100% organic cotton. Regular absorbency. Chemical-free.",
-    price: 350,
-    image:
-      "https://images.unsplash.com/photo-1559563362-c667ba5f5480?w=400&q=80",
-    category: "Tampons",
+    name: "Menstrual Cup (Silicone)",
+    price: 899,
+    imageUrl:
+      "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=400&fit=crop",
+    category: "Period Care",
+    badge: "Reusable",
   },
   {
     id: "p3",
-    name: "Menstrual Cup (Small)",
-    description:
-      "Reusable, eco-friendly silicone cup. Lasts up to 12 hours. Zero leakage.",
+    name: "Period Panties",
     price: 799,
-    image:
-      "https://images.unsplash.com/photo-1607619056574-7b8d3ee536b2?w=400&q=80",
-    category: "Menstrual Cup",
+    imageUrl:
+      "https://images.unsplash.com/photo-1584736286279-4a82c2afc8a0?w=400&h=400&fit=crop",
+    category: "Period Care",
   },
   {
     id: "p4",
-    name: "Portable Heating Pad",
-    description:
-      "USB-rechargeable wrap pad for soothing cramp relief. Auto-shutoff in 2 hours.",
-    price: 1199,
-    image:
-      "https://images.unsplash.com/photo-1587556630854-7de94f2fda5b?w=400&q=80",
-    category: "Heating Pad",
+    name: "Organic Tampons (16pk)",
+    price: 299,
+    imageUrl:
+      "https://images.unsplash.com/photo-1607619056574-7b8d3ee536b2?w=400&h=400&fit=crop",
+    category: "Period Care",
+    badge: "Organic",
   },
   {
     id: "p5",
-    name: "Iron & Folate Supplement",
-    description:
-      "60 tablets. Supports energy levels during menstruation. Vegan formula.",
-    price: 599,
-    image:
-      "https://images.unsplash.com/photo-1550572017-edd951aa8f72?w=400&q=80",
-    category: "Supplements",
+    name: "Heating Pad",
+    price: 1299,
+    imageUrl:
+      "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&h=400&fit=crop",
+    category: "Comfort",
+    badge: "Best Seller",
   },
   {
     id: "p6",
-    name: "Lavender Essential Oil",
-    description:
-      "Pure therapeutic-grade lavender oil. Soothes tension, promotes relaxation and better sleep.",
-    price: 449,
-    image:
-      "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=400&q=80",
-    category: "Aromatherapy",
+    name: "Essential Oil Blend (Lavender)",
+    price: 549,
+    imageUrl:
+      "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=400&h=400&fit=crop",
+    category: "Comfort",
   },
   {
     id: "p7",
-    name: "Evening Primrose Oil",
-    description:
-      "Cold-pressed, rich in GLA. Supports hormonal balance and skin health. 60 softgels.",
-    price: 999,
-    image:
-      "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=400&q=80",
-    category: "Supplements",
+    name: "Castor Oil Pack",
+    price: 749,
+    imageUrl:
+      "https://images.unsplash.com/photo-1617971823000-f2b8c04e3a74?w=400&h=400&fit=crop",
+    category: "Comfort",
   },
   {
     id: "p8",
-    name: "Hydrating Face Sheet Mask",
-    description:
-      "Infused with hyaluronic acid and rose water. Deep hydration for cycle-sensitive skin.",
-    price: 699,
-    image:
-      "https://images.unsplash.com/photo-1596755389378-c31d21fd1273?w=400&q=80",
-    category: "Skincare",
+    name: "Hot Water Bottle",
+    price: 599,
+    imageUrl:
+      "https://images.unsplash.com/photo-1585435557343-3b092031a831?w=400&h=400&fit=crop",
+    category: "Comfort",
   },
   {
     id: "p9",
-    name: "Magnesium Supplement",
-    description:
-      "90 capsules. Reduces PMS cramps, supports mood balance, and improves sleep quality.",
-    price: 199,
-    image:
-      "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?w=400&q=80",
+    name: "Iron + Folic Acid Capsules",
+    price: 449,
+    imageUrl:
+      "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&h=400&fit=crop",
     category: "Supplements",
   },
   {
     id: "p10",
-    name: "Herbal Wellness Tea",
-    description:
-      "Calming blend of chamomile, raspberry leaf, and ginger. Soothes cramps and bloating.",
-    price: 1499,
-    image:
-      "https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=400&q=80",
+    name: "Magnesium Glycinate (60 tabs)",
+    price: 699,
+    imageUrl:
+      "https://images.unsplash.com/photo-1550572017-4fcdbb59cc32?w=400&h=400&fit=crop",
+    category: "Supplements",
+    badge: "Popular",
+  },
+  {
+    id: "p11",
+    name: "Evening Primrose Oil",
+    price: 599,
+    imageUrl:
+      "https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?w=400&h=400&fit=crop",
+    category: "Supplements",
+  },
+  {
+    id: "p12",
+    name: "Vitamin D3 + K2",
+    price: 499,
+    imageUrl:
+      "https://images.unsplash.com/photo-1559757175-5700dde675bc?w=400&h=400&fit=crop",
+    category: "Supplements",
+  },
+  {
+    id: "p13",
+    name: "Ashwagandha Capsules",
+    price: 549,
+    imageUrl:
+      "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&h=400&fit=crop",
+    category: "Supplements",
+    badge: "Adaptogen",
+  },
+  {
+    id: "p14",
+    name: "Rosehip Face Oil",
+    price: 849,
+    imageUrl:
+      "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=400&h=400&fit=crop",
+    category: "Skincare",
+  },
+  {
+    id: "p15",
+    name: "Niacinamide Serum",
+    price: 699,
+    imageUrl:
+      "https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=400&h=400&fit=crop",
+    category: "Skincare",
+    badge: "Top Rated",
+  },
+  {
+    id: "p16",
+    name: "Gentle Foaming Cleanser",
+    price: 449,
+    imageUrl:
+      "https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?w=400&h=400&fit=crop",
+    category: "Skincare",
+  },
+  {
+    id: "p17",
+    name: "Yoga Mat (Eco)",
+    price: 1799,
+    imageUrl:
+      "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&h=400&fit=crop",
+    category: "Wellness",
+    badge: "Eco-Friendly",
+  },
+  {
+    id: "p18",
+    name: "Sleep Mask",
+    price: 399,
+    imageUrl:
+      "https://images.unsplash.com/photo-1631729371254-42c2892f0e6e?w=400&h=400&fit=crop",
+    category: "Wellness",
+  },
+  {
+    id: "p19",
+    name: "Herbal Period Tea",
+    price: 349,
+    imageUrl:
+      "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&h=400&fit=crop",
+    category: "Wellness",
+  },
+  {
+    id: "p20",
+    name: "Journal & Planner",
+    price: 499,
+    imageUrl:
+      "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&h=400&fit=crop",
     category: "Wellness",
   },
 ];
 
-const CATEGORIES = [
+const FILTER_TABS: FilterCategory[] = [
   "All",
-  "Pads",
-  "Tampons",
-  "Menstrual Cup",
-  "Heating Pad",
+  "Period Care",
   "Supplements",
-  "Aromatherapy",
+  "Comfort",
   "Skincare",
   "Wellness",
 ];
 
-// Gradient fallback per category
-const CATEGORY_GRADIENTS: Record<string, string> = {
-  Pads: "linear-gradient(135deg, oklch(0.95 0.04 355) 0%, oklch(0.92 0.06 340) 100%)",
-  Tampons:
-    "linear-gradient(135deg, oklch(0.94 0.05 355) 0%, oklch(0.91 0.07 330) 100%)",
-  "Menstrual Cup":
-    "linear-gradient(135deg, oklch(0.94 0.05 290) 0%, oklch(0.91 0.07 310) 100%)",
-  "Heating Pad":
-    "linear-gradient(135deg, oklch(0.95 0.06 30) 0%, oklch(0.92 0.07 20) 100%)",
-  Supplements:
-    "linear-gradient(135deg, oklch(0.94 0.05 140) 0%, oklch(0.91 0.07 160) 100%)",
-  Aromatherapy:
-    "linear-gradient(135deg, oklch(0.94 0.05 290) 0%, oklch(0.91 0.06 280) 100%)",
-  Skincare:
-    "linear-gradient(135deg, oklch(0.95 0.04 355) 0%, oklch(0.92 0.05 345) 100%)",
-  Wellness:
-    "linear-gradient(135deg, oklch(0.94 0.05 140) 0%, oklch(0.91 0.06 150) 100%)",
+const CATEGORY_STYLE: Record<ProductCategory, string> = {
+  "Period Care": "bg-rose-100 text-rose-700",
+  Comfort: "bg-orange-100 text-orange-700",
+  Supplements: "bg-emerald-100 text-emerald-700",
+  Skincare: "bg-purple-100 text-purple-700",
+  Wellness: "bg-blue-100 text-blue-700",
 };
 
+// ── Product Card Component ────────────────────────────────────────────────────
+
+function ProductCard({
+  product,
+  cartQty,
+  onAdd,
+}: {
+  product: Product;
+  cartQty: number;
+  onAdd: (p: Product) => void;
+}) {
+  const [justAdded, setJustAdded] = useState(false);
+
+  const handleAdd = () => {
+    onAdd(product);
+    setJustAdded(true);
+    setTimeout(() => setJustAdded(false), 1200);
+  };
+
+  return (
+    <div
+      className="bg-card rounded-2xl overflow-hidden flex flex-col transition-smooth hover:shadow-md hover:-translate-y-0.5 card-elevated"
+      data-ocid={`product-card-${product.id}`}
+    >
+      {/* Image */}
+      <div className="relative aspect-square overflow-hidden bg-secondary/30">
+        <img
+          src={product.imageUrl}
+          alt={product.name}
+          className="w-full h-full object-cover transition-smooth hover:scale-105"
+          loading="lazy"
+          onError={(e) => {
+            const el = e.currentTarget as HTMLImageElement;
+            el.src =
+              "https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=400&h=400&fit=crop";
+          }}
+        />
+        {/* Category badge */}
+        <span
+          className={`absolute top-2 left-2 text-[9px] font-bold px-2 py-0.5 rounded-full shadow-sm ${CATEGORY_STYLE[product.category]}`}
+        >
+          {product.category}
+        </span>
+        {/* Special badge */}
+        {product.badge && (
+          <span className="absolute top-2 right-2 text-[9px] font-bold px-2 py-0.5 rounded-full bg-primary text-primary-foreground shadow-sm">
+            {product.badge}
+          </span>
+        )}
+        {/* Cart quantity bubble */}
+        {cartQty > 0 && (
+          <span className="absolute bottom-2 right-2 w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center shadow-md border-2 border-card">
+            {cartQty}
+          </span>
+        )}
+      </div>
+
+      {/* Info */}
+      <div className="p-3 flex flex-col gap-2 flex-1">
+        <p className="text-xs font-semibold text-foreground leading-snug line-clamp-2 min-h-[2.4rem]">
+          {product.name}
+        </p>
+        <p className="text-sm font-bold text-primary">
+          ₹{product.price.toLocaleString("en-IN")}
+        </p>
+        <button
+          type="button"
+          onClick={handleAdd}
+          data-ocid={`add-to-cart-${product.id}`}
+          aria-label={`Add ${product.name} to cart`}
+          className={`w-full mt-auto py-2 rounded-xl text-xs font-semibold transition-smooth flex items-center justify-center gap-1 ${
+            justAdded
+              ? "bg-emerald-100 text-emerald-700"
+              : cartQty > 0
+                ? "bg-secondary text-foreground hover:bg-primary/10"
+                : "bg-primary text-primary-foreground hover:opacity-90"
+          }`}
+        >
+          {justAdded ? (
+            <>
+              <Check className="w-3 h-3" /> Added!
+            </>
+          ) : cartQty > 0 ? (
+            "Add More"
+          ) : (
+            "Add to Cart"
+          )}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ── StorePage ─────────────────────────────────────────────────────────────────
+
 export default function StorePage() {
-  const [cartCount, setCartCount] = useState(0);
-  const [cartIds, setCartIds] = useState<Set<string>>(new Set());
-  const [activeCategory, setActiveCategory] = useState("All");
-  const [addedIds, setAddedIds] = useState<Set<string>>(new Set());
-  const [failedImages, setFailedImages] = useState<Set<string>>(new Set());
+  const navigate = useNavigate();
+  const [activeCategory, setActiveCategory] = useState<FilterCategory>("All");
+  const [cart, setCart] = useState<CartItem[]>(() => getCart());
 
-  useEffect(() => {
-    const cart = getCart();
-    setCartCount(cart.reduce((sum, item) => sum + item.quantity, 0));
-    setCartIds(new Set(cart.map((item) => item.id)));
-  }, []);
+  const cartCount = cart.reduce(
+    (sum, item) => sum + (item.qty ?? item.quantity ?? 1),
+    0,
+  );
 
-  function handleImageError(productId: string) {
-    setFailedImages((prev) => new Set(prev).add(productId));
-  }
-
-  function handleAdd(product: Product) {
-    if (cartIds.has(product.id)) return;
-    addToCart({
-      id: product.id,
-      name: product.name,
-      price: product.price,
-      image: product.image,
-      description: product.description,
-      category: product.category,
-    });
-    const cart = getCart();
-    setCartCount(cart.reduce((sum, item) => sum + item.quantity, 0));
-    setCartIds(new Set(cart.map((item) => item.id)));
-    setAddedIds((prev) => new Set(prev).add(product.id));
-    setTimeout(() => {
-      setAddedIds((prev) => {
-        const next = new Set(prev);
-        next.delete(product.id);
-        return next;
-      });
-    }, 2000);
-  }
-
-  const filtered =
+  const filteredProducts =
     activeCategory === "All"
       ? PRODUCTS
       : PRODUCTS.filter((p) => p.category === activeCategory);
 
+  const getCartQty = useCallback(
+    (productId: string) => {
+      const item = cart.find(
+        (c) => c.productId === productId || c.id === productId,
+      );
+      return item ? (item.qty ?? item.quantity ?? 1) : 0;
+    },
+    [cart],
+  );
+
+  const handleAddToCart = (product: Product) => {
+    const cartItem: Omit<CartItem, "qty"> = {
+      productId: product.id,
+      name: product.name,
+      price: product.price,
+      imageUrl: product.imageUrl,
+      category: product.category,
+    };
+    addToCart(cartItem);
+    setCart(getCart());
+  };
+
   return (
     <Layout>
-      <div className="flex flex-col gap-5 animate-fade-in-up">
-        {/* Header */}
-        <div className="flex items-center justify-between pt-2">
-          <div>
-            <h1 className="text-2xl font-bold text-foreground font-display">
-              Wellness Store
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Curated products for your health
-            </p>
-          </div>
-          <Link to="/cart" data-ocid="cart-link">
-            <div className="relative p-2.5 bg-card rounded-xl shadow-card border border-border/50 transition-smooth hover:shadow-md">
-              <ShoppingCart size={20} className="text-foreground" />
-              {cartCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 flex items-center justify-center text-[10px] font-bold text-primary-foreground bg-primary rounded-full">
-                  {cartCount > 9 ? "9+" : cartCount}
-                </span>
-              )}
-            </div>
-          </Link>
+      {/* Sticky Header */}
+      <div className="sticky top-0 z-10 -mx-4 px-4 py-3 bg-card/95 backdrop-blur-sm border-b border-border shadow-sm flex items-center justify-between mb-4">
+        <div>
+          <h1 className="text-xl font-display font-bold text-foreground">
+            Wellness Store
+          </h1>
+          <p className="text-xs text-muted-foreground">
+            Curated for your health journey
+          </p>
         </div>
-
-        {/* Category filter */}
-        <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-none">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setActiveCategory(cat)}
-              data-ocid={`cat-filter-${cat.toLowerCase().replace(/\s+/g, "-")}`}
-              className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-smooth ${
-                activeCategory === cat
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "bg-card border border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-
-        {/* Products grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {filtered.map((product) => {
-            const isInCart = cartIds.has(product.id);
-            const justAdded = addedIds.has(product.id);
-            const imgFailed = failedImages.has(product.id);
-            const fallbackGradient =
-              CATEGORY_GRADIENTS[product.category] ||
-              "linear-gradient(135deg, oklch(0.96 0.04 355) 0%, oklch(0.94 0.05 290) 100%)";
-
-            return (
-              <div
-                key={product.id}
-                className="bg-card rounded-2xl border border-border/50 overflow-hidden flex flex-col transition-smooth hover:shadow-md hover:-translate-y-0.5"
-                style={{
-                  boxShadow:
-                    "0 2px 8px oklch(0.18 0.04 15 / 0.07), 0 1px 2px oklch(0.18 0.04 15 / 0.04)",
-                }}
-                data-ocid={`product-${product.id}`}
-              >
-                {/* Product image */}
-                <div
-                  className="w-full h-40 relative overflow-hidden"
-                  style={
-                    imgFailed ? { background: fallbackGradient } : undefined
-                  }
-                >
-                  {imgFailed ? (
-                    <div
-                      className="w-full h-full flex items-center justify-center"
-                      style={{ background: fallbackGradient }}
-                    >
-                      <span className="text-4xl opacity-60">🌸</span>
-                    </div>
-                  ) : (
-                    <img
-                      src={product.image}
-                      alt={product.name}
-                      className="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
-                      onError={() => handleImageError(product.id)}
-                      loading="lazy"
-                    />
-                  )}
-                  {/* Category badge overlay */}
-                  <div className="absolute top-2 left-2">
-                    <Badge
-                      variant="outline"
-                      className="text-[9px] px-1.5 py-0 h-4 font-medium bg-card/90 backdrop-blur-sm border-border/60"
-                    >
-                      {product.category}
-                    </Badge>
-                  </div>
-                </div>
-
-                {/* Content */}
-                <div className="p-3 flex flex-col flex-1 gap-1.5">
-                  <p className="font-semibold text-sm text-foreground leading-tight line-clamp-2">
-                    {product.name}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground leading-relaxed line-clamp-2 flex-1">
-                    {product.description}
-                  </p>
-                  <div className="flex items-center justify-between mt-1">
-                    <p className="font-bold text-primary text-sm">
-                      ₹{product.price.toLocaleString("en-IN")}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => handleAdd(product)}
-                      disabled={isInCart}
-                      data-ocid={`add-to-cart-${product.id}`}
-                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-smooth ${
-                        isInCart
-                          ? "bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default"
-                          : justAdded
-                            ? "bg-emerald-100 text-emerald-700 border border-emerald-300"
-                            : "bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground border border-transparent"
-                      }`}
-                    >
-                      {isInCart
-                        ? "In Cart ✓"
-                        : justAdded
-                          ? "Added! ✓"
-                          : "+ Cart"}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {filtered.length === 0 && (
-          <div
-            className="text-center py-12 text-muted-foreground"
-            data-ocid="store-empty"
-          >
-            <p className="text-4xl mb-3">🛍️</p>
-            <p className="font-semibold">No products in this category</p>
-          </div>
-        )}
+        <button
+          type="button"
+          className="relative p-2.5 rounded-xl bg-secondary hover:bg-secondary/70 transition-smooth"
+          onClick={() => navigate({ to: "/cart" })}
+          data-ocid="cart-icon-btn"
+          aria-label={`View cart, ${cartCount} items`}
+        >
+          <ShoppingCart className="w-5 h-5 text-foreground" />
+          {cartCount > 0 && (
+            <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center">
+              {cartCount > 99 ? "99+" : cartCount}
+            </span>
+          )}
+        </button>
       </div>
+
+      {/* Category Filter Tabs */}
+      <div
+        className="flex gap-2 overflow-x-auto pb-2 mb-4 -mx-4 px-4 scrollbar-none"
+        data-ocid="category-filter-tabs"
+      >
+        {FILTER_TABS.map((cat) => (
+          <button
+            key={cat}
+            type="button"
+            onClick={() => setActiveCategory(cat)}
+            data-ocid={`cat-tab-${cat.toLowerCase().replace(/\s+/g, "-")}`}
+            className={`flex-none text-xs font-semibold px-3.5 py-2 rounded-full transition-smooth whitespace-nowrap ${
+              activeCategory === cat
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "bg-card border border-border/60 text-muted-foreground hover:border-primary/40 hover:text-foreground"
+            }`}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      {/* Section header */}
+      <div className="flex items-center justify-between mb-3">
+        <span className="text-sm font-semibold text-foreground">
+          {activeCategory === "All" ? "All Products" : activeCategory}
+        </span>
+        <Badge variant="secondary" className="text-xs font-medium">
+          {filteredProducts.length}{" "}
+          {filteredProducts.length === 1 ? "item" : "items"}
+        </Badge>
+      </div>
+
+      {/* Product Grid */}
+      <div className="grid grid-cols-2 gap-3 pb-4">
+        {filteredProducts.map((product) => (
+          <ProductCard
+            key={product.id}
+            product={product}
+            cartQty={getCartQty(product.id)}
+            onAdd={handleAddToCart}
+          />
+        ))}
+      </div>
+
+      {filteredProducts.length === 0 && (
+        <div
+          className="flex flex-col items-center py-16 gap-3 text-center"
+          data-ocid="store-empty"
+        >
+          <span className="text-4xl">🛍️</span>
+          <p className="font-semibold text-foreground">
+            No products in this category
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Check back soon for new arrivals
+          </p>
+        </div>
+      )}
+
+      {/* Floating view cart CTA */}
+      {cartCount > 0 && (
+        <div className="fixed bottom-24 inset-x-0 flex justify-center px-8 z-20 pointer-events-none">
+          <Button
+            className="pointer-events-auto w-full max-w-xs gradient-rose text-primary-foreground shadow-lg rounded-2xl py-3 font-semibold transition-smooth"
+            onClick={() => navigate({ to: "/cart" })}
+            data-ocid="view-cart-cta"
+          >
+            <ShoppingCart className="w-4 h-4 mr-2" />
+            View Cart ({cartCount} {cartCount === 1 ? "item" : "items"})
+          </Button>
+        </div>
+      )}
     </Layout>
   );
 }

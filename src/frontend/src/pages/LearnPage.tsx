@@ -768,8 +768,8 @@ export default function LearnPage() {
     const p = getQuizProgress();
     setProgressState(p);
     if (p?.lastQuizDate === today) {
-      setSessionScore(p.todayScore);
-      setSessionPoints(p.todayScore * POINTS_PER_CORRECT);
+      setSessionScore(p.todayScore ?? 0);
+      setSessionPoints((p.todayScore ?? 0) * POINTS_PER_CORRECT);
       setQuizState("already_done");
     } else {
       const dailyPool = seededShuffle(ALL_QUESTIONS, today).slice(

@@ -719,17 +719,17 @@ const SHA512_IV = /* @__PURE__ */ Uint32Array.from([
 ]);
 const U32_MASK64 = /* @__PURE__ */ BigInt(2 ** 32 - 1);
 const _32n = /* @__PURE__ */ BigInt(32);
-function fromBig(n, le2 = false) {
-  if (le2)
+function fromBig(n, le = false) {
+  if (le)
     return { h: Number(n & U32_MASK64), l: Number(n >> _32n & U32_MASK64) };
   return { h: Number(n >> _32n & U32_MASK64) | 0, l: Number(n & U32_MASK64) | 0 };
 }
-function split(lst, le2 = false) {
+function split(lst, le = false) {
   const len = lst.length;
   let Ah = new Uint32Array(len);
   let Al = new Uint32Array(len);
   for (let i = 0; i < len; i++) {
-    const { h, l } = fromBig(lst[i], le2);
+    const { h, l } = fromBig(lst[i], le);
     [Ah[i], Al[i]] = [h, l];
   }
   return [Ah, Al];
@@ -1446,10 +1446,10 @@ class PipeArrayBuffer {
       throw new Error("Amount must be a positive integer");
     }
     const b = new Uint8Array((this._buffer.byteLength + amount) * 1.2 | 0);
-    const v2 = new Uint8Array(b.buffer, 0, this._view.byteLength + amount);
-    v2.set(this._view);
+    const v = new Uint8Array(b.buffer, 0, this._view.byteLength + amount);
+    v.set(this._view);
     this._buffer = b;
-    this._view = v2;
+    this._view = v;
   }
 }
 function uint8FromBufLike$1(bufLike) {
@@ -1712,8 +1712,8 @@ function _validateObject(object, fields, optFields = {}) {
     if (current !== expectedType || val === null)
       throw new Error(`param "${fieldName}" is invalid: expected ${expectedType}, got ${current}`);
   }
-  Object.entries(fields).forEach(([k, v2]) => checkField(k, v2, false));
-  Object.entries(optFields).forEach(([k, v2]) => checkField(k, v2, true));
+  Object.entries(fields).forEach(([k, v]) => checkField(k, v, false));
+  Object.entries(optFields).forEach(([k, v]) => checkField(k, v, true));
 }
 function memoized(fn) {
   const map = /* @__PURE__ */ new WeakMap();
@@ -1774,9 +1774,9 @@ function sqrt3mod4(Fp2, n) {
 function sqrt5mod8(Fp2, n) {
   const p5div8 = (Fp2.ORDER - _5n$1) / _8n$2;
   const n2 = Fp2.mul(n, _2n$2);
-  const v2 = Fp2.pow(n2, p5div8);
-  const nv = Fp2.mul(n, v2);
-  const i = Fp2.mul(Fp2.mul(nv, _2n$2), v2);
+  const v = Fp2.pow(n2, p5div8);
+  const nv = Fp2.mul(n, v);
+  const i = Fp2.mul(Fp2.mul(nv, _2n$2), v);
   const root2 = Fp2.mul(nv, Fp2.sub(i, Fp2.ONE));
   assertIsSquare(Fp2, root2, n);
   return root2;
@@ -1827,7 +1827,7 @@ function tonelliShanks(P) {
       return n;
     if (FpLegendre(Fp2, n) !== 1)
       throw new Error("Cannot find square root");
-    let M2 = S;
+    let M = S;
     let c = Fp2.mul(Fp2.ONE, cc);
     let t = Fp2.pow(n, Q);
     let R = Fp2.pow(n, Q1div2);
@@ -1839,12 +1839,12 @@ function tonelliShanks(P) {
       while (!Fp2.eql(t_tmp, Fp2.ONE)) {
         i++;
         t_tmp = Fp2.sqr(t_tmp);
-        if (i === M2)
+        if (i === M)
           throw new Error("Cannot find square root");
       }
-      const exponent = _1n$3 << BigInt(M2 - i - 1);
+      const exponent = _1n$3 << BigInt(M - i - 1);
       const b = Fp2.pow(c, exponent);
-      M2 = i;
+      M = i;
       c = Fp2.sqr(b);
       t = Fp2.mul(t, c);
       R = Fp2.mul(R, b);
@@ -2322,9 +2322,9 @@ function edwards(params, extraOpts = {}) {
   _validateObject(extraOpts, {}, { uvRatio: "function" });
   const MASK = _2n$1 << BigInt(Fn.BYTES * 8) - _1n$1;
   const modP = (n) => Fp2.create(n);
-  const uvRatio2 = extraOpts.uvRatio || ((u, v2) => {
+  const uvRatio2 = extraOpts.uvRatio || ((u, v) => {
     try {
-      return { isValid: true, value: Fp2.sqrt(Fp2.div(u, v2)) };
+      return { isValid: true, value: Fp2.sqrt(Fp2.div(u, v)) };
     } catch (e) {
       return { isValid: false, value: _0n };
     }
@@ -2341,11 +2341,11 @@ function edwards(params, extraOpts = {}) {
       throw new Error("ExtendedPoint expected");
   }
   const toAffineMemo = memoized((p, iz) => {
-    const { X, Y, Z } = p;
+    const { X: X2, Y, Z } = p;
     const is0 = p.is0();
     if (iz == null)
       iz = is0 ? _8n$1 : Fp2.inv(Z);
-    const x = modP(X * iz);
+    const x = modP(X2 * iz);
     const y = modP(Y * iz);
     const zz = Fp2.mul(Z, iz);
     if (is0)
@@ -2358,25 +2358,25 @@ function edwards(params, extraOpts = {}) {
     const { a, d } = CURVE;
     if (p.is0())
       throw new Error("bad point: ZERO");
-    const { X, Y, Z, T } = p;
-    const X2 = modP(X * X);
+    const { X: X2, Y, Z, T } = p;
+    const X22 = modP(X2 * X2);
     const Y2 = modP(Y * Y);
     const Z2 = modP(Z * Z);
     const Z4 = modP(Z2 * Z2);
-    const aX2 = modP(X2 * a);
+    const aX2 = modP(X22 * a);
     const left = modP(Z2 * modP(aX2 + Y2));
-    const right = modP(Z4 + modP(d * modP(X2 * Y2)));
+    const right = modP(Z4 + modP(d * modP(X22 * Y2)));
     if (left !== right)
       throw new Error("bad point: equation left != right (1)");
-    const XY = modP(X * Y);
+    const XY = modP(X2 * Y);
     const ZT = modP(Z * T);
     if (XY !== ZT)
       throw new Error("bad point: equation left != right (2)");
     return true;
   });
   class Point {
-    constructor(X, Y, Z, T) {
-      this.X = acoord("x", X);
+    constructor(X2, Y, Z, T) {
+      this.X = acoord("x", X2);
       this.Y = acoord("y", Y);
       this.Z = acoord("z", Z, true);
       this.T = acoord("t", T);
@@ -2407,8 +2407,8 @@ function edwards(params, extraOpts = {}) {
       aInRange("point.y", y, _0n, max);
       const y2 = modP(y * y);
       const u = modP(y2 - _1n$1);
-      const v2 = modP(d * y2 - a);
-      let { isValid: isValid2, value: x } = uvRatio2(u, v2);
+      const v = modP(d * y2 - a);
+      let { isValid: isValid2, value: x } = uvRatio2(u, v);
       if (!isValid2)
         throw new Error("bad point: invalid y coordinate");
       const isXOdd = (x & _1n$1) === _1n$1;
@@ -2823,13 +2823,13 @@ function adjustScalarBytes(bytes) {
   return bytes;
 }
 const ED25519_SQRT_M1 = /* @__PURE__ */ BigInt("19681161376707505956807079304988542015446066515923890162744021073123829784752");
-function uvRatio(u, v2) {
+function uvRatio(u, v) {
   const P = ed25519_CURVE_p;
-  const v3 = mod(v2 * v2 * v2, P);
-  const v7 = mod(v3 * v3 * v2, P);
+  const v3 = mod(v * v * v, P);
+  const v7 = mod(v3 * v3 * v, P);
   const pow = ed25519_pow_2_252_3(u * v7).pow_p_5_8;
   let x = mod(u * v3 * pow, P);
-  const vx2 = mod(v2 * x * x, P);
+  const vx2 = mod(v * x * x, P);
   const root1 = x;
   const root2 = mod(x * ED25519_SQRT_M1, P);
   const useRoot1 = vx2 === u;
@@ -3303,9 +3303,9 @@ function replaceEqualDeep$1(a, b, depth = 0) {
       copy[key] = bItem;
       continue;
     }
-    const v2 = replaceEqualDeep$1(aItem, bItem, depth + 1);
-    copy[key] = v2;
-    if (v2 === aItem) equalItems++;
+    const v = replaceEqualDeep$1(aItem, bItem, depth + 1);
+    copy[key] = v;
+    if (v === aItem) equalItems++;
   }
   return aSize === bSize && equalItems === aSize ? a : copy;
 }
@@ -7344,7 +7344,6 @@ function checkDCE$1() {
   reactDom.exports = reactDom_production;
 }
 var reactDomExports = reactDom.exports;
-const vt = /* @__PURE__ */ getDefaultExportFromCjs(reactDomExports);
 /**
  * @license React
  * react-dom-client.production.js
@@ -19112,9 +19111,9 @@ function replaceEqualDeep(prev, _next) {
       copy[key] = n;
       continue;
     }
-    const v2 = replaceEqualDeep(p, n);
-    copy[key] = v2;
-    if (v2 === p) equalItems++;
+    const v = replaceEqualDeep(p, n);
+    copy[key] = v;
+    if (v === p) equalItems++;
   }
   return prevSize === nextSize && equalItems === prevSize ? prev : copy;
 }
@@ -22496,15 +22495,15 @@ function shallow(objA, objB) {
   }
   if (objA instanceof Map && objB instanceof Map) {
     if (objA.size !== objB.size) return false;
-    for (const [k, v2] of objA) {
-      if (!objB.has(k) || !Object.is(v2, objB.get(k))) return false;
+    for (const [k, v] of objA) {
+      if (!objB.has(k) || !Object.is(v, objB.get(k))) return false;
     }
     return true;
   }
   if (objA instanceof Set && objB instanceof Set) {
     if (objA.size !== objB.size) return false;
-    for (const v2 of objA) {
-      if (!objB.has(v2)) return false;
+    for (const v of objA) {
+      if (!objB.has(v)) return false;
     }
     return true;
   }
@@ -23313,8 +23312,8 @@ function ScriptOnce({
 function ScrollRestoration() {
   const router2 = useRouter();
   const getKey = router2.options.getScrollRestorationKey || defaultGetScrollRestorationKey;
-  const userKey = getKey(router2.latestLocation);
-  const resolvedKey = userKey !== defaultGetScrollRestorationKey(router2.latestLocation) ? userKey : void 0;
+  const userKey2 = getKey(router2.latestLocation);
+  const resolvedKey = userKey2 !== defaultGetScrollRestorationKey(router2.latestLocation) ? userKey2 : void 0;
   if (!router2.isScrollRestoring || !router2.isServer) {
     return null;
   }
@@ -23637,13 +23636,29 @@ function useLocation(opts) {
     select: (state) => state.location
   });
 }
-const KEYS = {
-  PROFILE: "cyrasense_profile",
-  CYCLES: "cyrasense_cycles",
-  DAILY_LOGS: "cyrasense_daily_logs",
-  QUIZ_PROGRESS: "cyrasense_quiz_progress",
-  CART: "cyrasense_cart"
-};
+const SESSION_KEY = "cyrasense_current_user";
+function getCurrentUserId() {
+  return localStorage.getItem(SESSION_KEY);
+}
+function setCurrentUserId(id2) {
+  localStorage.setItem(SESSION_KEY, id2);
+}
+function getAllUserIds() {
+  try {
+    const raw = localStorage.getItem("cyrasense_user_ids");
+    if (!raw) return [];
+    return JSON.parse(raw);
+  } catch {
+    return [];
+  }
+}
+function registerUserId(id2) {
+  const ids = getAllUserIds();
+  if (!ids.includes(id2)) {
+    ids.push(id2);
+    localStorage.setItem("cyrasense_user_ids", JSON.stringify(ids));
+  }
+}
 function safeGet(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -23659,17 +23674,28 @@ function safeSet(key, value) {
   } catch {
   }
 }
-function getProfile() {
-  return safeGet(KEYS.PROFILE, null);
+function userKey(userId, suffix2) {
+  return `cyrasense_${suffix2}_${userId}`;
+}
+function getProfile(userId) {
+  const id2 = userId ?? getCurrentUserId();
+  if (!id2) return null;
+  return safeGet(userKey(id2, "profile"), null);
 }
 function setProfile(profile) {
-  safeSet(KEYS.PROFILE, profile);
+  safeSet(userKey(profile.id, "profile"), profile);
+  registerUserId(profile.id);
+  setCurrentUserId(profile.id);
 }
-function getCycles() {
-  return safeGet(KEYS.CYCLES, []);
+function getCycles(userId) {
+  const id2 = userId ?? getCurrentUserId();
+  if (!id2) return [];
+  return safeGet(userKey(id2, "cycles"), []);
 }
-function addCycle(entry) {
-  const cycles = getCycles();
+function addCycle(entry, userId) {
+  const id2 = getCurrentUserId();
+  if (!id2) return;
+  const cycles = getCycles(id2);
   const existing = cycles.findIndex((c) => c.id === entry.id);
   if (existing >= 0) {
     cycles[existing] = entry;
@@ -23687,21 +23713,26 @@ function addCycle(entry) {
     }
     cycles.push(entry);
   }
-  safeSet(KEYS.CYCLES, cycles);
+  safeSet(userKey(id2, "cycles"), cycles);
 }
-function deleteCycle(id2) {
-  const cycles = getCycles().filter((c) => c.id !== id2);
-  safeSet(KEYS.CYCLES, cycles);
+function deleteCycle(cycleId, userId) {
+  const id2 = getCurrentUserId();
+  if (!id2) return;
+  const cycles = getCycles(id2).filter((c) => c.id !== cycleId);
+  safeSet(userKey(id2, "cycles"), cycles);
 }
-function getDailyLogs() {
-  return safeGet(KEYS.DAILY_LOGS, []);
+function getDailyLogs(userId) {
+  const id2 = userId ?? getCurrentUserId();
+  if (!id2) return [];
+  return safeGet(userKey(id2, "daily_logs"), []);
 }
-function getDailyLogByDate(date) {
-  const logs = getDailyLogs();
-  return logs.find((l) => l.date === date) ?? null;
+function getDailyLogByDate(date, userId) {
+  return getDailyLogs(userId).find((l) => l.date === date) ?? null;
 }
-function addDailyLog(log2) {
-  const logs = getDailyLogs();
+function addDailyLog(log2, userId) {
+  const id2 = getCurrentUserId();
+  if (!id2) return;
+  const logs = getDailyLogs(id2);
   const existing = logs.findIndex(
     (l) => l.id === log2.id || l.date === log2.date
   );
@@ -23710,49 +23741,85 @@ function addDailyLog(log2) {
   } else {
     logs.push(log2);
   }
-  safeSet(KEYS.DAILY_LOGS, logs);
+  safeSet(userKey(id2, "daily_logs"), logs);
 }
-function getQuizProgress() {
-  return safeGet(KEYS.QUIZ_PROGRESS, null);
+function getQuizProgress(userId) {
+  const id2 = userId ?? getCurrentUserId();
+  if (!id2) return null;
+  return safeGet(userKey(id2, "quiz"), null);
 }
-function setQuizProgress(progress2) {
-  safeSet(KEYS.QUIZ_PROGRESS, progress2);
+function setQuizProgress(progress2, userId) {
+  const id2 = getCurrentUserId();
+  if (!id2) return;
+  safeSet(userKey(id2, "quiz"), progress2);
 }
-function getCart() {
-  return safeGet(KEYS.CART, []);
+function getCart(userId) {
+  const id2 = userId ?? getCurrentUserId();
+  if (!id2) return [];
+  return safeGet(userKey(id2, "cart"), []);
 }
-function setCart(cart) {
-  safeSet(KEYS.CART, cart);
+function setCart(cart, userId) {
+  const id2 = getCurrentUserId();
+  if (!id2) return;
+  safeSet(userKey(id2, "cart"), cart);
 }
-function addToCart(item) {
-  const cart = getCart();
-  const existing = cart.findIndex((c) => c.id === item.id);
+function addToCart(item, userId) {
+  const cart = getCart(userId);
+  const existing = cart.findIndex((c) => c.productId === item.productId);
   if (existing >= 0) {
-    cart[existing].quantity += 1;
+    cart[existing].qty = (cart[existing].qty ?? 1) + 1;
   } else {
-    cart.push({ ...item, quantity: 1 });
+    cart.push({ ...item, qty: 1 });
   }
   setCart(cart);
 }
-function updateCartQty(id2, quantity) {
-  const cart = getCart();
-  const idx = cart.findIndex((c) => c.id === id2);
+function updateCartQty(productId, qty, userId) {
+  const cart = getCart(userId);
+  const idx = cart.findIndex((c) => c.productId === productId);
   if (idx >= 0) {
-    if (quantity <= 0) {
+    if (qty <= 0) {
       cart.splice(idx, 1);
     } else {
-      cart[idx].quantity = quantity;
+      cart[idx].qty = qty;
     }
     setCart(cart);
   }
 }
-function removeFromCart(id2) {
-  setCart(getCart().filter((c) => c.id !== id2));
+function removeFromCart(productId, userId) {
+  setCart(
+    getCart(userId).filter((c) => c.productId !== productId)
+  );
 }
-function clearAll() {
-  for (const k of Object.values(KEYS)) {
-    localStorage.removeItem(k);
+function clearCart(userId) {
+  setCart([]);
+}
+function getGameProgress(userId) {
+  const id2 = userId ?? getCurrentUserId();
+  if (!id2) return null;
+  return safeGet(userKey(id2, "game"), null);
+}
+function clearUserData(userId) {
+  const id2 = getCurrentUserId();
+  if (!id2) return;
+  const suffixes = ["profile", "cycles", "daily_logs", "quiz", "cart", "game"];
+  for (const suffix2 of suffixes) {
+    localStorage.removeItem(userKey(id2, suffix2));
   }
+  const ids = getAllUserIds().filter((uid) => uid !== id2);
+  localStorage.setItem("cyrasense_user_ids", JSON.stringify(ids));
+  localStorage.removeItem(SESSION_KEY);
+}
+function getAllData(userId) {
+  const id2 = getCurrentUserId();
+  if (!id2) return {};
+  return {
+    profile: getProfile(id2),
+    cycles: getCycles(id2),
+    dailyLogs: getDailyLogs(id2),
+    quizProgress: getQuizProgress(id2),
+    cart: getCart(id2),
+    gameProgress: getGameProgress(id2)
+  };
 }
 function toDate(argument) {
   const argStr = Object.prototype.toString.call(argument);
@@ -25574,18 +25641,18 @@ const createLucideIcon = (iconName, iconNode) => {
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$G = [
+const __iconNode$J = [
   ["path", { d: "m12 19-7-7 7-7", key: "1l729n" }],
   ["path", { d: "M19 12H5", key: "x3x0zl" }]
 ];
-const ArrowLeft = createLucideIcon("arrow-left", __iconNode$G);
+const ArrowLeft = createLucideIcon("arrow-left", __iconNode$J);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$F = [
+const __iconNode$I = [
   ["path", { d: "M10.268 21a2 2 0 0 0 3.464 0", key: "vwvbt9" }],
   ["path", { d: "M22 8c0-2.3-.8-4.3-2-6", key: "5bb3ad" }],
   [
@@ -25597,14 +25664,14 @@ const __iconNode$F = [
   ],
   ["path", { d: "M4 2C2.8 3.7 2 5.7 2 8", key: "tap9e0" }]
 ];
-const BellRing = createLucideIcon("bell-ring", __iconNode$F);
+const BellRing = createLucideIcon("bell-ring", __iconNode$I);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$E = [
+const __iconNode$H = [
   ["path", { d: "M10.268 21a2 2 0 0 0 3.464 0", key: "vwvbt9" }],
   [
     "path",
@@ -25614,14 +25681,14 @@ const __iconNode$E = [
     }
   ]
 ];
-const Bell = createLucideIcon("bell", __iconNode$E);
+const Bell = createLucideIcon("bell", __iconNode$H);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$D = [
+const __iconNode$G = [
   ["path", { d: "M12 7v14", key: "1akyts" }],
   [
     "path",
@@ -25631,14 +25698,14 @@ const __iconNode$D = [
     }
   ]
 ];
-const BookOpen = createLucideIcon("book-open", __iconNode$D);
+const BookOpen = createLucideIcon("book-open", __iconNode$G);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$C = [
+const __iconNode$F = [
   [
     "path",
     {
@@ -25661,14 +25728,14 @@ const __iconNode$C = [
   ["path", { d: "M6 18a4 4 0 0 1-1.967-.516", key: "2e4loj" }],
   ["path", { d: "M19.967 17.484A4 4 0 0 1 18 18", key: "159ez6" }]
 ];
-const Brain = createLucideIcon("brain", __iconNode$C);
+const Brain = createLucideIcon("brain", __iconNode$F);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$B = [
+const __iconNode$E = [
   ["path", { d: "M8 2v4", key: "1cmpym" }],
   ["path", { d: "M16 2v4", key: "4m81vk" }],
   ["rect", { width: "18", height: "18", x: "3", y: "4", rx: "2", key: "1hopcy" }],
@@ -25680,72 +25747,115 @@ const __iconNode$B = [
   ["path", { d: "M12 18h.01", key: "mhygvu" }],
   ["path", { d: "M16 18h.01", key: "kzsmim" }]
 ];
-const CalendarDays = createLucideIcon("calendar-days", __iconNode$B);
+const CalendarDays = createLucideIcon("calendar-days", __iconNode$E);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$A = [
-  ["path", { d: "M8 2v4", key: "1cmpym" }],
-  ["path", { d: "M16 2v4", key: "4m81vk" }],
-  ["rect", { width: "18", height: "18", x: "3", y: "4", rx: "2", key: "1hopcy" }],
-  ["path", { d: "M3 10h18", key: "8toen8" }]
-];
-const Calendar = createLucideIcon("calendar", __iconNode$A);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$z = [
+const __iconNode$D = [
   ["line", { x1: "18", x2: "18", y1: "20", y2: "10", key: "1xfpm4" }],
   ["line", { x1: "12", x2: "12", y1: "20", y2: "4", key: "be30l9" }],
   ["line", { x1: "6", x2: "6", y1: "20", y2: "14", key: "1r4le6" }]
 ];
-const ChartNoAxesColumn = createLucideIcon("chart-no-axes-column", __iconNode$z);
+const ChartNoAxesColumn = createLucideIcon("chart-no-axes-column", __iconNode$D);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$y = [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]];
-const Check = createLucideIcon("check", __iconNode$y);
+const __iconNode$C = [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]];
+const Check = createLucideIcon("check", __iconNode$C);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$x = [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]];
-const ChevronDown = createLucideIcon("chevron-down", __iconNode$x);
+const __iconNode$B = [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]];
+const ChevronDown = createLucideIcon("chevron-down", __iconNode$B);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$w = [["path", { d: "m15 18-6-6 6-6", key: "1wnfg3" }]];
-const ChevronLeft = createLucideIcon("chevron-left", __iconNode$w);
+const __iconNode$A = [["path", { d: "m15 18-6-6 6-6", key: "1wnfg3" }]];
+const ChevronLeft = createLucideIcon("chevron-left", __iconNode$A);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$v = [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]];
-const ChevronRight = createLucideIcon("chevron-right", __iconNode$v);
+const __iconNode$z = [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]];
+const ChevronRight = createLucideIcon("chevron-right", __iconNode$z);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$u = [["path", { d: "m18 15-6-6-6 6", key: "153udz" }]];
-const ChevronUp = createLucideIcon("chevron-up", __iconNode$u);
+const __iconNode$y = [["path", { d: "m18 15-6-6-6 6", key: "153udz" }]];
+const ChevronUp = createLucideIcon("chevron-up", __iconNode$y);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$x = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["line", { x1: "12", x2: "12", y1: "8", y2: "12", key: "1pkeuh" }],
+  ["line", { x1: "12", x2: "12.01", y1: "16", y2: "16", key: "4dfq90" }]
+];
+const CircleAlert = createLucideIcon("circle-alert", __iconNode$x);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$w = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
+];
+const CircleCheck = createLucideIcon("circle-check", __iconNode$w);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$v = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3", key: "1u773s" }],
+  ["path", { d: "M12 17h.01", key: "p32p05" }]
+];
+const CircleHelp = createLucideIcon("circle-help", __iconNode$v);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$u = [
+  ["rect", { width: "8", height: "4", x: "8", y: "2", rx: "1", ry: "1", key: "tgr4d6" }],
+  [
+    "path",
+    {
+      d: "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2",
+      key: "116196"
+    }
+  ],
+  ["path", { d: "M12 11h4", key: "1jrz19" }],
+  ["path", { d: "M12 16h4", key: "n85exb" }],
+  ["path", { d: "M8 11h.01", key: "1dfujw" }],
+  ["path", { d: "M8 16h.01", key: "18s6g9" }]
+];
+const ClipboardList = createLucideIcon("clipboard-list", __iconNode$u);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25754,10 +25864,9 @@ const ChevronUp = createLucideIcon("chevron-up", __iconNode$u);
  */
 const __iconNode$t = [
   ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["line", { x1: "12", x2: "12", y1: "8", y2: "12", key: "1pkeuh" }],
-  ["line", { x1: "12", x2: "12.01", y1: "16", y2: "16", key: "4dfq90" }]
+  ["polyline", { points: "12 6 12 12 16 14", key: "68esgv" }]
 ];
-const CircleAlert = createLucideIcon("circle-alert", __iconNode$t);
+const Clock = createLucideIcon("clock", __iconNode$t);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25765,10 +25874,11 @@ const CircleAlert = createLucideIcon("circle-alert", __iconNode$t);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$s = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
+  ["path", { d: "M12 15V3", key: "m9g1x1" }],
+  ["path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", key: "ih7n3h" }],
+  ["path", { d: "m7 10 5 5 5-5", key: "brsn70" }]
 ];
-const CircleCheck = createLucideIcon("circle-check", __iconNode$s);
+const Download = createLucideIcon("download", __iconNode$s);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25776,10 +25886,11 @@ const CircleCheck = createLucideIcon("circle-check", __iconNode$s);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$r = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["polyline", { points: "12 6 12 12 16 14", key: "68esgv" }]
+  ["circle", { cx: "12", cy: "12", r: "1", key: "41hilf" }],
+  ["circle", { cx: "19", cy: "12", r: "1", key: "1wjl8i" }],
+  ["circle", { cx: "5", cy: "12", r: "1", key: "1pcz8c" }]
 ];
-const Clock = createLucideIcon("clock", __iconNode$r);
+const Ellipsis = createLucideIcon("ellipsis", __iconNode$r);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25787,11 +25898,11 @@ const Clock = createLucideIcon("clock", __iconNode$r);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$q = [
-  ["circle", { cx: "12", cy: "12", r: "1", key: "41hilf" }],
-  ["circle", { cx: "19", cy: "12", r: "1", key: "1wjl8i" }],
-  ["circle", { cx: "5", cy: "12", r: "1", key: "1pcz8c" }]
+  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
+  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
+  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
 ];
-const Ellipsis = createLucideIcon("ellipsis", __iconNode$q);
+const ExternalLink = createLucideIcon("external-link", __iconNode$q);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25799,11 +25910,19 @@ const Ellipsis = createLucideIcon("ellipsis", __iconNode$q);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$p = [
-  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
-  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
-  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
+  [
+    "path",
+    {
+      d: "M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1",
+      key: "3pnvol"
+    }
+  ],
+  ["circle", { cx: "12", cy: "8", r: "2", key: "1822b1" }],
+  ["path", { d: "M12 10v12", key: "6ubwww" }],
+  ["path", { d: "M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z", key: "9hd38g" }],
+  ["path", { d: "M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z", key: "ufn41s" }]
 ];
-const ExternalLink = createLucideIcon("external-link", __iconNode$p);
+const Flower2 = createLucideIcon("flower-2", __iconNode$p);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25811,17 +25930,11 @@ const ExternalLink = createLucideIcon("external-link", __iconNode$p);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$o = [
-  [
-    "path",
-    {
-      d: "M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z",
-      key: "j76jl0"
-    }
-  ],
-  ["path", { d: "M22 10v6", key: "1lu8f3" }],
-  ["path", { d: "M6 12.5V16a6 3 0 0 0 12 0v-3.5", key: "1r8lef" }]
+  ["path", { d: "M12 3v18", key: "108xh3" }],
+  ["path", { d: "M3 12h18", key: "1i2n21" }],
+  ["rect", { x: "3", y: "3", width: "18", height: "18", rx: "2", key: "h1oib" }]
 ];
-const GraduationCap = createLucideIcon("graduation-cap", __iconNode$o);
+const Grid2x2 = createLucideIcon("grid-2x2", __iconNode$o);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25829,18 +25942,6 @@ const GraduationCap = createLucideIcon("graduation-cap", __iconNode$o);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$n = [
-  ["path", { d: "M12 3v18", key: "108xh3" }],
-  ["path", { d: "M3 12h18", key: "1i2n21" }],
-  ["rect", { x: "3", y: "3", width: "18", height: "18", rx: "2", key: "h1oib" }]
-];
-const Grid2x2 = createLucideIcon("grid-2x2", __iconNode$n);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$m = [
   [
     "path",
     {
@@ -25849,7 +25950,19 @@ const __iconNode$m = [
     }
   ]
 ];
-const Heart = createLucideIcon("heart", __iconNode$m);
+const Heart = createLucideIcon("heart", __iconNode$n);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$m = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "M12 16v-4", key: "1dtifu" }],
+  ["path", { d: "M12 8h.01", key: "e9boi3" }]
+];
+const Info = createLucideIcon("info", __iconNode$m);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25857,11 +25970,10 @@ const Heart = createLucideIcon("heart", __iconNode$m);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$l = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "M12 16v-4", key: "1dtifu" }],
-  ["path", { d: "M12 8h.01", key: "e9boi3" }]
+  ["rect", { width: "18", height: "11", x: "3", y: "11", rx: "2", ry: "2", key: "1w4ew1" }],
+  ["path", { d: "M7 11V7a5 5 0 0 1 10 0v4", key: "fwvmzm" }]
 ];
-const Info = createLucideIcon("info", __iconNode$l);
+const Lock = createLucideIcon("lock", __iconNode$l);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25869,16 +25981,11 @@ const Info = createLucideIcon("info", __iconNode$l);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$k = [
-  [
-    "path",
-    {
-      d: "M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z",
-      key: "nnexq3"
-    }
-  ],
-  ["path", { d: "M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12", key: "mt58a7" }]
+  ["path", { d: "m16 17 5-5-5-5", key: "1bji2h" }],
+  ["path", { d: "M21 12H9", key: "dn1m92" }],
+  ["path", { d: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", key: "1uf3rs" }]
 ];
-const Leaf = createLucideIcon("leaf", __iconNode$k);
+const LogOut = createLucideIcon("log-out", __iconNode$k);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25886,29 +25993,6 @@ const Leaf = createLucideIcon("leaf", __iconNode$k);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$j = [
-  ["rect", { width: "18", height: "11", x: "3", y: "11", rx: "2", ry: "2", key: "1w4ew1" }],
-  ["path", { d: "M7 11V7a5 5 0 0 1 10 0v4", key: "fwvmzm" }]
-];
-const Lock = createLucideIcon("lock", __iconNode$j);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$i = [
-  ["path", { d: "m16 17 5-5-5-5", key: "1bji2h" }],
-  ["path", { d: "M21 12H9", key: "dn1m92" }],
-  ["path", { d: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", key: "1uf3rs" }]
-];
-const LogOut = createLucideIcon("log-out", __iconNode$i);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$h = [
   [
     "path",
     {
@@ -25918,7 +26002,25 @@ const __iconNode$h = [
   ],
   ["circle", { cx: "12", cy: "10", r: "3", key: "ilqhr7" }]
 ];
-const MapPin = createLucideIcon("map-pin", __iconNode$h);
+const MapPin = createLucideIcon("map-pin", __iconNode$j);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$i = [
+  ["path", { d: "M7.9 20A9 9 0 1 0 4 16.1L2 22Z", key: "vv11sd" }]
+];
+const MessageCircle = createLucideIcon("message-circle", __iconNode$i);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$h = [["path", { d: "M5 12h14", key: "1ays0h" }]];
+const Minus = createLucideIcon("minus", __iconNode$h);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25926,17 +26028,25 @@ const MapPin = createLucideIcon("map-pin", __iconNode$h);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$g = [
-  ["path", { d: "M7.9 20A9 9 0 1 0 4 16.1L2 22Z", key: "vv11sd" }]
+  ["path", { d: "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z", key: "a7tn18" }]
 ];
-const MessageCircle = createLucideIcon("message-circle", __iconNode$g);
+const Moon = createLucideIcon("moon", __iconNode$g);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$f = [["path", { d: "M5 12h14", key: "1ays0h" }]];
-const Minus = createLucideIcon("minus", __iconNode$f);
+const __iconNode$f = [
+  [
+    "path",
+    {
+      d: "M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384",
+      key: "9njp5v"
+    }
+  ]
+];
+const Phone = createLucideIcon("phone", __iconNode$f);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25944,16 +26054,10 @@ const Minus = createLucideIcon("minus", __iconNode$f);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$e = [
-  ["path", { d: "M12 20h9", key: "t2du7b" }],
-  [
-    "path",
-    {
-      d: "M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z",
-      key: "1ykcvy"
-    }
-  ]
+  ["path", { d: "M5 12h14", key: "1ays0h" }],
+  ["path", { d: "M12 5v14", key: "s699le" }]
 ];
-const PenLine = createLucideIcon("pen-line", __iconNode$e);
+const Plus = createLucideIcon("plus", __iconNode$e);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25961,16 +26065,10 @@ const PenLine = createLucideIcon("pen-line", __iconNode$e);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$d = [
-  [
-    "path",
-    {
-      d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
-      key: "1a8usu"
-    }
-  ],
-  ["path", { d: "m15 5 4 4", key: "1mk7zo" }]
+  ["path", { d: "m21 21-4.34-4.34", key: "14j7rj" }],
+  ["circle", { cx: "11", cy: "11", r: "8", key: "4ej97u" }]
 ];
-const Pencil = createLucideIcon("pencil", __iconNode$d);
+const Search = createLucideIcon("search", __iconNode$d);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25981,12 +26079,13 @@ const __iconNode$c = [
   [
     "path",
     {
-      d: "M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384",
-      key: "9njp5v"
+      d: "M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z",
+      key: "1qme2f"
     }
-  ]
+  ],
+  ["circle", { cx: "12", cy: "12", r: "3", key: "1v7zrd" }]
 ];
-const Phone = createLucideIcon("phone", __iconNode$c);
+const Settings = createLucideIcon("settings", __iconNode$c);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25994,28 +26093,6 @@ const Phone = createLucideIcon("phone", __iconNode$c);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$b = [
-  ["path", { d: "M5 12h14", key: "1ays0h" }],
-  ["path", { d: "M12 5v14", key: "s699le" }]
-];
-const Plus = createLucideIcon("plus", __iconNode$b);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$a = [
-  ["path", { d: "m21 21-4.34-4.34", key: "14j7rj" }],
-  ["circle", { cx: "11", cy: "11", r: "8", key: "4ej97u" }]
-];
-const Search = createLucideIcon("search", __iconNode$a);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$9 = [
   [
     "path",
     {
@@ -26024,26 +26101,26 @@ const __iconNode$9 = [
     }
   ]
 ];
-const Shield = createLucideIcon("shield", __iconNode$9);
+const Shield = createLucideIcon("shield", __iconNode$b);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$8 = [
+const __iconNode$a = [
   ["path", { d: "M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z", key: "hou9p0" }],
   ["path", { d: "M3 6h18", key: "d0wm0j" }],
   ["path", { d: "M16 10a4 4 0 0 1-8 0", key: "1ltviw" }]
 ];
-const ShoppingBag = createLucideIcon("shopping-bag", __iconNode$8);
+const ShoppingBag = createLucideIcon("shopping-bag", __iconNode$a);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$7 = [
+const __iconNode$9 = [
   ["circle", { cx: "8", cy: "21", r: "1", key: "jimo8o" }],
   ["circle", { cx: "19", cy: "21", r: "1", key: "13723u" }],
   [
@@ -26054,14 +26131,14 @@ const __iconNode$7 = [
     }
   ]
 ];
-const ShoppingCart = createLucideIcon("shopping-cart", __iconNode$7);
+const ShoppingCart = createLucideIcon("shopping-cart", __iconNode$9);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$6 = [
+const __iconNode$8 = [
   ["line", { x1: "4", x2: "4", y1: "21", y2: "14", key: "1p332r" }],
   ["line", { x1: "4", x2: "4", y1: "10", y2: "3", key: "gb41h5" }],
   ["line", { x1: "12", x2: "12", y1: "21", y2: "12", key: "hf2csr" }],
@@ -26072,14 +26149,14 @@ const __iconNode$6 = [
   ["line", { x1: "10", x2: "14", y1: "8", y2: "8", key: "1yglbp" }],
   ["line", { x1: "18", x2: "22", y1: "16", y2: "16", key: "1jxqpz" }]
 ];
-const SlidersVertical = createLucideIcon("sliders-vertical", __iconNode$6);
+const SlidersVertical = createLucideIcon("sliders-vertical", __iconNode$8);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$5 = [
+const __iconNode$7 = [
   [
     "path",
     {
@@ -26092,7 +26169,38 @@ const __iconNode$5 = [
   ["path", { d: "M4 17v2", key: "vumght" }],
   ["path", { d: "M5 18H3", key: "zchphs" }]
 ];
-const Sparkles = createLucideIcon("sparkles", __iconNode$5);
+const Sparkles = createLucideIcon("sparkles", __iconNode$7);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$6 = [
+  ["path", { d: "M11 2v2", key: "1539x4" }],
+  ["path", { d: "M5 2v2", key: "1yf1q8" }],
+  ["path", { d: "M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1", key: "rb5t3r" }],
+  ["path", { d: "M8 15a6 6 0 0 0 12 0v-3", key: "x18d4x" }],
+  ["circle", { cx: "20", cy: "10", r: "2", key: "ts1r5v" }]
+];
+const Stethoscope = createLucideIcon("stethoscope", __iconNode$6);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$5 = [
+  [
+    "path",
+    {
+      d: "M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z",
+      key: "vktsd0"
+    }
+  ],
+  ["circle", { cx: "7.5", cy: "7.5", r: ".5", fill: "currentColor", key: "kqv944" }]
+];
+const Tag = createLucideIcon("tag", __iconNode$5);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -26100,13 +26208,13 @@ const Sparkles = createLucideIcon("sparkles", __iconNode$5);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$4 = [
-  ["path", { d: "M11 2v2", key: "1539x4" }],
-  ["path", { d: "M5 2v2", key: "1yf1q8" }],
-  ["path", { d: "M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1", key: "rb5t3r" }],
-  ["path", { d: "M8 15a6 6 0 0 0 12 0v-3", key: "x18d4x" }],
-  ["circle", { cx: "20", cy: "10", r: "2", key: "ts1r5v" }]
+  ["path", { d: "M3 6h18", key: "d0wm0j" }],
+  ["path", { d: "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6", key: "4alrt4" }],
+  ["path", { d: "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2", key: "v07s0e" }],
+  ["line", { x1: "10", x2: "10", y1: "11", y2: "17", key: "1uufr5" }],
+  ["line", { x1: "14", x2: "14", y1: "11", y2: "17", key: "xtxkd" }]
 ];
-const Stethoscope = createLucideIcon("stethoscope", __iconNode$4);
+const Trash2 = createLucideIcon("trash-2", __iconNode$4);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -26114,13 +26222,17 @@ const Stethoscope = createLucideIcon("stethoscope", __iconNode$4);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$3 = [
-  ["path", { d: "M3 6h18", key: "d0wm0j" }],
-  ["path", { d: "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6", key: "4alrt4" }],
-  ["path", { d: "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2", key: "v07s0e" }],
-  ["line", { x1: "10", x2: "10", y1: "11", y2: "17", key: "1uufr5" }],
-  ["line", { x1: "14", x2: "14", y1: "11", y2: "17", key: "xtxkd" }]
+  [
+    "path",
+    {
+      d: "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3",
+      key: "wmoenq"
+    }
+  ],
+  ["path", { d: "M12 9v4", key: "juzpu7" }],
+  ["path", { d: "M12 17h.01", key: "p32p05" }]
 ];
-const Trash2 = createLucideIcon("trash-2", __iconNode$3);
+const TriangleAlert = createLucideIcon("triangle-alert", __iconNode$3);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -26128,10 +26240,14 @@ const Trash2 = createLucideIcon("trash-2", __iconNode$3);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$2 = [
-  ["path", { d: "M16 17h6v-6", key: "t6n2it" }],
-  ["path", { d: "m22 17-8.5-8.5-5 5L2 7", key: "x473p" }]
+  ["path", { d: "M6 9H4.5a2.5 2.5 0 0 1 0-5H6", key: "17hqa7" }],
+  ["path", { d: "M18 9h1.5a2.5 2.5 0 0 0 0-5H18", key: "lmptdp" }],
+  ["path", { d: "M4 22h16", key: "57wxv0" }],
+  ["path", { d: "M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22", key: "1nw9bq" }],
+  ["path", { d: "M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22", key: "1np0yb" }],
+  ["path", { d: "M18 2H6v7a6 6 0 0 0 12 0V2Z", key: "u46fv3" }]
 ];
-const TrendingDown = createLucideIcon("trending-down", __iconNode$2);
+const Trophy = createLucideIcon("trophy", __iconNode$2);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -26139,10 +26255,10 @@ const TrendingDown = createLucideIcon("trending-down", __iconNode$2);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1 = [
-  ["path", { d: "M16 7h6v6", key: "box55l" }],
-  ["path", { d: "m22 7-8.5 8.5-5-5L2 17", key: "1t1m79" }]
+  ["path", { d: "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2", key: "975kel" }],
+  ["circle", { cx: "12", cy: "7", r: "4", key: "17ys0d" }]
 ];
-const TrendingUp = createLucideIcon("trending-up", __iconNode$1);
+const User = createLucideIcon("user", __iconNode$1);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -26150,24 +26266,24 @@ const TrendingUp = createLucideIcon("trending-up", __iconNode$1);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode = [
-  ["path", { d: "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2", key: "975kel" }],
-  ["circle", { cx: "12", cy: "7", r: "4", key: "17ys0d" }]
+  ["path", { d: "M18 6 6 18", key: "1bl5f8" }],
+  ["path", { d: "m6 6 12 12", key: "d8bk6v" }]
 ];
-const User = createLucideIcon("user", __iconNode);
+const X = createLucideIcon("x", __iconNode);
 const PRIMARY_ITEMS = [
   { to: "/dashboard", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Grid2x2, { size: 20 }), label: "Home" },
   { to: "/calendar", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(CalendarDays, { size: 20 }), label: "Calendar" },
-  { to: "/log", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(PenLine, { size: 20 }), label: "Log" },
-  { to: "/insights", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, { size: 20 }), label: "Insights" },
-  { to: "/learn", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(BookOpen, { size: 20 }), label: "Learn" }
+  { to: "/log", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(ClipboardList, { size: 20 }), label: "Log" },
+  { to: "/selfcare", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Heart, { size: 20 }), label: "Self-Care" },
+  { to: "/games", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Trophy, { size: 20 }), label: "Games" }
 ];
 const MORE_ITEMS = [
-  { to: "/selfcare", icon: null, label: "Self-Care" },
-  { to: "/chatbot", icon: null, label: "Chatbot" },
-  { to: "/store", icon: null, label: "Store" },
-  { to: "/support", icon: null, label: "Support" },
-  { to: "/summary", icon: null, label: "Summary" },
-  { to: "/settings", icon: null, label: "Settings" }
+  { to: "/chatbot", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(MessageCircle, { size: 16 }), label: "Chat" },
+  { to: "/store", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(ShoppingBag, { size: 16 }), label: "Store" },
+  { to: "/insights", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Brain, { size: 16 }), label: "Insights" },
+  { to: "/summary", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(BookOpen, { size: 16 }), label: "Summary" },
+  { to: "/settings", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { size: 16 }), label: "Settings" },
+  { to: "/support", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Heart, { size: 16 }), label: "Support" }
 ];
 function BottomNav() {
   const { pathname } = useLocation();
@@ -26186,34 +26302,49 @@ function BottomNav() {
         "data-ocid": "more-overlay"
       }
     ),
-    showMore && /* @__PURE__ */ jsxRuntimeExports.jsx(
+    showMore && /* @__PURE__ */ jsxRuntimeExports.jsxs(
       "div",
       {
-        className: "fixed bottom-24 left-4 right-4 z-50 bg-card rounded-2xl shadow-rose border border-border/50 p-2 animate-fade-in-up",
+        className: "fixed bottom-24 left-4 right-4 z-50 bg-card rounded-2xl border border-border/50 p-3 animate-fade-in-up",
+        style: {
+          boxShadow: "0 8px 24px oklch(0.18 0.04 15 / 0.15), 0 2px 6px oklch(0.18 0.04 15 / 0.08)"
+        },
         "data-ocid": "more-menu",
-        children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-3 gap-1", children: MORE_ITEMS.map((item) => /* @__PURE__ */ jsxRuntimeExports.jsx(
-          Link,
-          {
-            to: item.to,
-            onClick: () => setShowMore(false),
-            className: `flex flex-col items-center gap-1 p-3 rounded-xl text-xs font-medium transition-smooth ${pathname.startsWith(item.to) ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`,
-            children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: item.label })
-          },
-          item.to
-        )) })
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[10px] font-semibold uppercase tracking-widest text-muted-foreground px-2 mb-2", children: "More Features" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-3 gap-1", children: MORE_ITEMS.map((item) => {
+            const active = pathname.startsWith(item.to);
+            return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+              Link,
+              {
+                to: item.to,
+                onClick: () => setShowMore(false),
+                "data-ocid": `nav-more-${item.label.toLowerCase()}`,
+                className: `flex flex-col items-center gap-1.5 p-3 rounded-xl text-xs font-medium transition-smooth ${active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`,
+                children: [
+                  item.icon,
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: item.label })
+                ]
+              },
+              item.to
+            );
+          }) })
+        ]
       }
     ),
     /* @__PURE__ */ jsxRuntimeExports.jsx(
       "nav",
       {
         className: "fixed bottom-0 left-0 right-0 z-40 bottom-nav-blur",
+        "aria-label": "Main navigation",
         "data-ocid": "bottom-nav",
         children: /* @__PURE__ */ jsxRuntimeExports.jsx(
           "div",
           {
-            className: "mx-3 mb-3 rounded-2xl border border-border/40 shadow-rose",
+            className: "mx-3 mb-3 rounded-2xl border border-border/40",
             style: {
-              background: "oklch(1.0 0 0 / 0.92)"
+              background: "oklch(1.0 0 0 / 0.92)",
+              boxShadow: "0 4px 16px oklch(0.18 0.04 15 / 0.12), 0 1px 3px oklch(0.18 0.04 15 / 0.06)"
             },
             children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-around px-2 py-2", children: [
               PRIMARY_ITEMS.map((item) => {
@@ -26222,7 +26353,7 @@ function BottomNav() {
                   Link,
                   {
                     to: item.to,
-                    "data-ocid": `nav-${item.label.toLowerCase()}`,
+                    "data-ocid": `nav-${item.label.toLowerCase().replace(/[\s-]/g, "-")}`,
                     className: `flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl transition-smooth min-w-0 ${active ? "text-primary" : "text-muted-foreground hover:text-foreground"}`,
                     children: [
                       /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -26244,6 +26375,8 @@ function BottomNav() {
                   type: "button",
                   onClick: () => setShowMore((p) => !p),
                   "data-ocid": "nav-more",
+                  "aria-label": "More navigation options",
+                  "aria-expanded": showMore,
                   className: `flex flex-col items-center gap-0.5 px-3 py-2 rounded-xl transition-smooth ${isMoreActive || showMore ? "text-primary" : "text-muted-foreground hover:text-foreground"}`,
                   children: [
                     /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -26266,33 +26399,36 @@ function BottomNav() {
 }
 function Layout({
   children,
+  showNav = true,
   hideNav = false,
   className = ""
 }) {
+  const navVisible = showNav && !hideNav;
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-h-screen flex flex-col", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(
       "main",
       {
-        className: `flex-1 w-full max-w-lg mx-auto px-4 pt-4 ${hideNav ? "pb-4" : "pb-28"} ${className}`,
+        className: `flex-1 w-full max-w-lg mx-auto px-4 pt-4 ${navVisible ? "pb-28" : "pb-4"} ${className}`,
         children
       }
     ),
-    !hideNav && /* @__PURE__ */ jsxRuntimeExports.jsx(BottomNav, {})
+    navVisible && /* @__PURE__ */ jsxRuntimeExports.jsx(BottomNav, {})
   ] });
 }
 const DEFAULT_CYCLE_LENGTH = 28;
 const DEFAULT_PERIOD_DURATION = 5;
-function getCyclePhase(dayInCycle, _cycleLength = DEFAULT_CYCLE_LENGTH) {
-  if (dayInCycle <= 5) return "menstrual";
-  if (dayInCycle <= 13) return "follicular";
-  if (dayInCycle <= 16) return "ovulation";
+function getCyclePhase(dayOfCycle, cycleLength = DEFAULT_CYCLE_LENGTH) {
+  const ovulationDay = cycleLength - 14;
+  if (dayOfCycle <= 5) return "menstrual";
+  if (dayOfCycle <= ovulationDay - 2) return "follicular";
+  if (dayOfCycle <= ovulationDay + 2) return "ovulation";
   return "luteal";
 }
 const PHASE_MESSAGES = {
-  menstrual: "Your body is in a recovery phase today. Focus on rest and hydration.",
-  follicular: "Your energy is rising. It's a great time for new beginnings and light activity.",
-  ovulation: "You're at peak vitality. Lean into communication, creativity, and movement.",
-  luteal: "Your body is winding down. Nourish yourself with calm, warmth, and self-care."
+  menstrual: "Your body is in a recovery phase. Rest, stay hydrated, and be gentle with yourself.",
+  follicular: "Your energy is rising! A wonderful time for new beginnings and light movement.",
+  ovulation: "You're at your peak vitality. Embrace creativity, social connection, and movement.",
+  luteal: "Your body is winding down. Nourish yourself with warmth, calm, and mindful self-care."
 };
 const PHASE_LABELS = {
   menstrual: "Menstrual Phase",
@@ -26301,10 +26437,22 @@ const PHASE_LABELS = {
   luteal: "Luteal Phase"
 };
 const PHASE_COLORS = {
-  menstrual: "oklch(0.55 0.18 15)",
-  follicular: "oklch(0.7 0.1 355)",
-  ovulation: "oklch(0.6 0.12 290)",
-  luteal: "oklch(0.65 0.1 145)"
+  menstrual: "oklch(0.55 0.22 28)",
+  follicular: "oklch(0.72 0.18 5)",
+  ovulation: "oklch(0.60 0.14 284)",
+  luteal: "oklch(0.65 0.14 82)"
+};
+const PHASE_BG_COLORS = {
+  menstrual: "oklch(0.55 0.22 28 / 0.1)",
+  follicular: "oklch(0.72 0.18 5 / 0.1)",
+  ovulation: "oklch(0.60 0.14 284 / 0.1)",
+  luteal: "oklch(0.65 0.14 82 / 0.1)"
+};
+const PHASE_EMOJIS = {
+  menstrual: "🌙",
+  follicular: "🌱",
+  ovulation: "✨",
+  luteal: "🍂"
 };
 function getCurrentPhaseInfo(cycles) {
   if (cycles.length === 0) return null;
@@ -26314,18 +26462,25 @@ function getCurrentPhaseInfo(cycles) {
   const latest = sorted[0];
   const today = /* @__PURE__ */ new Date();
   const cycleStart = parseISO(latest.startDate);
-  const dayInCycle = differenceInDays(today, cycleStart) + 1;
+  const dayOfCycle = differenceInDays(today, cycleStart) + 1;
   const avgLength = getAverageCycleLength(cycles);
-  const phase = getCyclePhase(dayInCycle, avgLength);
+  const phase = getCyclePhase(dayOfCycle, avgLength);
   const nextPeriod = getPredictedNextPeriod(cycles);
-  const daysUntilNext = nextPeriod ? differenceInDays(nextPeriod, today) : avgLength - dayInCycle;
+  const daysUntilNextPeriod = nextPeriod ? differenceInDays(nextPeriod, today) : avgLength - dayOfCycle;
   return {
     phase,
-    dayInCycle,
-    daysUntilNext: Math.max(0, daysUntilNext),
+    dayOfCycle,
+    dayInCycle: dayOfCycle,
+    // legacy alias
+    daysUntilNextPeriod: Math.max(0, daysUntilNextPeriod),
+    daysUntilNext: Math.max(0, daysUntilNextPeriod),
+    // legacy alias
     label: PHASE_LABELS[phase],
+    // legacy alias
     message: PHASE_MESSAGES[phase],
-    color: PHASE_COLORS[phase]
+    color: PHASE_COLORS[phase],
+    bgColor: PHASE_BG_COLORS[phase],
+    emoji: PHASE_EMOJIS[phase]
   };
 }
 function getPredictedNextPeriod(cycles) {
@@ -26346,6 +26501,21 @@ function getAverageCycleLength(cycles) {
   );
   return Math.round(sum / known.length);
 }
+function getAveragePain(logs) {
+  if (logs.length === 0) return 0;
+  const withPain = logs.filter(
+    (l) => (l.pain ?? 0) > 0 || (l.painLevel ?? 0) > 0
+  );
+  if (withPain.length === 0) return 0;
+  return withPain.reduce((acc, l) => acc + (l.pain ?? l.painLevel ?? 0), 0) / withPain.length;
+}
+function getCycleDelayDays(cycles) {
+  const nextPeriod = getPredictedNextPeriod(cycles);
+  if (!nextPeriod) return 0;
+  const today = /* @__PURE__ */ new Date();
+  const diff = differenceInDays(today, nextPeriod);
+  return Math.max(0, diff);
+}
 function getCalendarDayInfo(date, cycles) {
   if (cycles.length === 0) return { type: "none" };
   const sorted = [...cycles].sort(
@@ -26355,42 +26525,40 @@ function getCalendarDayInfo(date, cycles) {
   for (const cycle of sorted) {
     const start = parseISO(cycle.startDate);
     const duration = cycle.periodDuration || DEFAULT_PERIOD_DURATION;
-    const end = addDays(start, duration - 1);
-    if (isWithinInterval(date, { start, end })) {
-      return { type: "period", label: "Period" };
+    const periodEnd = addDays(start, duration - 1);
+    if (isWithinInterval(date, { start, end: periodEnd })) {
+      return { type: "period", label: "Period", cycleEntry: cycle };
     }
     const fertileStart = addDays(start, 9);
     const fertileEnd = addDays(start, 16);
     const ovulationDay = addDays(start, 13);
     if (format(date, "yyyy-MM-dd") === format(ovulationDay, "yyyy-MM-dd")) {
-      return { type: "ovulation", label: "Ovulation" };
+      return { type: "ovulation", label: "Ovulation", cycleEntry: cycle };
     }
     if (isWithinInterval(date, { start: fertileStart, end: fertileEnd })) {
-      return { type: "fertile", label: "Fertile Window" };
+      return { type: "fertile", label: "Fertile Window", cycleEntry: cycle };
     }
   }
   const nextPeriod = getPredictedNextPeriod(cycles);
   if (nextPeriod) {
-    const predictedEnd = addDays(nextPeriod, DEFAULT_PERIOD_DURATION - 1);
-    if (isWithinInterval(date, { start: nextPeriod, end: predictedEnd })) {
-      return { type: "predicted", label: "Expected Period" };
-    }
-    const predictedFertileStart = addDays(nextPeriod, -18);
-    const predictedFertileEnd = addDays(nextPeriod, -11);
-    const predictedOvulation = addDays(nextPeriod, -14);
-    if (format(date, "yyyy-MM-dd") === format(predictedOvulation, "yyyy-MM-dd")) {
-      return { type: "ovulation", label: "Ovulation" };
-    }
-    if (isWithinInterval(date, {
-      start: predictedFertileStart,
-      end: predictedFertileEnd
-    })) {
-      return { type: "fertile", label: "Fertile Window" };
-    }
-    const nextNextPeriod = addDays(nextPeriod, avgLength);
-    const nextNextEnd = addDays(nextNextPeriod, DEFAULT_PERIOD_DURATION - 1);
-    if (isWithinInterval(date, { start: nextNextPeriod, end: nextNextEnd })) {
-      return { type: "predicted", label: "Expected Period" };
+    for (let offset = 0; offset < 3; offset++) {
+      const predictedStart = addDays(nextPeriod, offset * avgLength);
+      const predictedEnd = addDays(predictedStart, DEFAULT_PERIOD_DURATION - 1);
+      if (isWithinInterval(date, { start: predictedStart, end: predictedEnd })) {
+        return { type: "predicted", label: "Expected Period" };
+      }
+      const predictedFertileStart = addDays(predictedStart, 9);
+      const predictedFertileEnd = addDays(predictedStart, 16);
+      const predictedOvulation = addDays(predictedStart, 13);
+      if (format(date, "yyyy-MM-dd") === format(predictedOvulation, "yyyy-MM-dd")) {
+        return { type: "ovulation", label: "Ovulation" };
+      }
+      if (isWithinInterval(date, {
+        start: predictedFertileStart,
+        end: predictedFertileEnd
+      })) {
+        return { type: "fertile", label: "Fertile Window" };
+      }
     }
   }
   return { type: "none" };
@@ -26405,38 +26573,40 @@ function detectAnomalies(cycles, logs) {
       anomalies.push({
         type: "delayed_cycle",
         severity: daysOverdue > 14 ? "high" : "moderate",
-        message: `Your cycle appears to be ${daysOverdue} days delayed. This can happen due to stress, hormonal changes, or other factors.`,
-        recommendation: daysOverdue > 14 ? "professional_consultation" : "continue_monitoring"
+        message: `Your cycle appears to be ${daysOverdue} days delayed. This can happen due to stress, lifestyle changes, or hormonal shifts.`,
+        recommendation: daysOverdue > 14 ? "Consider speaking with a gynecologist if the delay persists." : "Continue monitoring and note any changes."
       });
     }
   }
   const cycleLengths = cycles.filter((c) => c.cycleLength).map((c) => c.cycleLength);
   if (cycleLengths.length >= 2) {
-    const irregular = cycleLengths.filter((l) => l < 21 || l > 35).length;
-    if (irregular >= 2) {
+    const irregularCount = cycleLengths.filter((l) => l < 21 || l > 35).length;
+    if (irregularCount >= 2) {
       anomalies.push({
-        type: "consecutive_irregular",
+        type: "irregular_pattern",
         severity: "moderate",
-        message: `Your cycle has been irregular across ${irregular} entries. This may fall within common variation.`,
-        recommendation: "lifestyle_adjustments"
+        message: `Your cycle has shown irregular timing across ${irregularCount} entries. Some variation is normal, but a pattern warrants attention.`,
+        recommendation: "Tracking consistently and considering lifestyle adjustments may help."
       });
     }
   }
   const recentLogs = logs.slice(-14);
-  const severePainLogs = recentLogs.filter((l) => l.painLevel >= 7);
+  const severePainLogs = recentLogs.filter(
+    (l) => (l.pain ?? l.painLevel ?? 0) >= 7
+  );
   if (severePainLogs.length >= 3) {
     anomalies.push({
       type: "severe_pain",
       severity: "high",
-      message: `You've logged high pain levels (${severePainLogs.length} times recently). While this can be normal for some, it's worth discussing with a healthcare provider.`,
-      recommendation: "professional_consultation"
+      message: `You've logged high discomfort levels ${severePainLogs.length} times recently. While some discomfort is common, recurring high pain is worth discussing with a professional.`,
+      recommendation: "Reaching out to a gynecologist or healthcare provider is a good next step."
     });
   } else if (severePainLogs.length >= 2) {
     anomalies.push({
       type: "severe_pain",
       severity: "moderate",
-      message: `You've logged elevated pain levels multiple times. Monitor this pattern closely.`,
-      recommendation: "lifestyle_adjustments"
+      message: "Elevated discomfort has been noted a few times. Monitor this pattern and note any triggers.",
+      recommendation: "Gentle lifestyle adjustments and self-care may help."
     });
   }
   const spottingLogs = recentLogs.filter(
@@ -26445,12 +26615,161 @@ function detectAnomalies(cycles, logs) {
   if (spottingLogs.length >= 2) {
     anomalies.push({
       type: "repeated_spotting",
-      severity: "moderate",
-      message: `You've reported spotting on multiple days recently. Occasional spotting can be normal, but recurring patterns are worth monitoring.`,
-      recommendation: spottingLogs.length >= 4 ? "professional_consultation" : "lifestyle_adjustments"
+      severity: spottingLogs.length >= 4 ? "high" : "moderate",
+      message: "Spotting has been noted on multiple days recently. Occasional spotting can be normal, but recurring patterns deserve attention.",
+      recommendation: spottingLogs.length >= 4 ? "A consultation with a gynecologist would be advisable." : "Monitor the pattern and note the cycle day when it occurs."
     });
   }
   return anomalies;
+}
+function getWellnessScore(cycles, logs) {
+  let regularity = 25;
+  const cycleLengths = cycles.filter((c) => c.cycleLength).map((c) => c.cycleLength);
+  if (cycleLengths.length >= 2) {
+    const avg = cycleLengths.reduce((a, b) => a + b, 0) / cycleLengths.length;
+    const variance = cycleLengths.reduce((acc, l) => acc + Math.abs(l - avg), 0) / cycleLengths.length;
+    regularity = Math.max(0, Math.round(25 - variance * 2));
+  } else if (cycles.length === 0) {
+    regularity = 0;
+  }
+  const positiveMoods = ["happy", "calm", "energetic"];
+  const recentLogs = logs.slice(-14);
+  const moodLogs = recentLogs.filter((l) => l.mood !== null);
+  let moodScore = 12;
+  if (moodLogs.length > 0) {
+    const positiveCount = moodLogs.filter(
+      (l) => l.mood && positiveMoods.includes(l.mood)
+    ).length;
+    moodScore = Math.round(positiveCount / moodLogs.length * 25);
+  }
+  const avgPain = getAveragePain(recentLogs);
+  const painScore = Math.round(Math.max(0, 25 - avgPain * 2.5));
+  const thirtyDaysAgo = /* @__PURE__ */ new Date();
+  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+  const recentCount = logs.filter(
+    (l) => new Date(l.date) >= thirtyDaysAgo
+  ).length;
+  const consistency = Math.min(25, Math.round(recentCount * 0.83));
+  const total = Math.min(100, regularity + moodScore + painScore + consistency);
+  return { total, regularity, moodScore, painScore, consistency };
+}
+function getPatternInsights(cycles, logs) {
+  const insights = [];
+  const avgLength = getAverageCycleLength(cycles);
+  const avgPain = getAveragePain(logs);
+  if (cycles.length >= 2) {
+    const cycleLengths = cycles.filter((c) => c.cycleLength).map((c) => c.cycleLength);
+    if (cycleLengths.length >= 2) {
+      const deviation = cycleLengths.reduce((acc, l) => acc + Math.abs(l - avgLength), 0) / cycleLengths.length;
+      if (deviation < 3) {
+        insights.push({
+          title: "Consistent Cycle Pattern",
+          description: `Your cycles average ${avgLength} days with minimal variation. This is a healthy sign of hormonal balance.`,
+          severity: "info",
+          recommendation: "Continue your current routine — it's working well!",
+          why: "Your cycle lengths vary by less than 3 days on average, indicating hormonal consistency."
+        });
+      } else if (deviation < 6) {
+        insights.push({
+          title: "Slight Cycle Variation",
+          description: `Your cycles average ${avgLength} days but show some variation. This is common and often related to lifestyle factors.`,
+          severity: "mild",
+          recommendation: "Stress management and consistent sleep patterns can help stabilize your cycle.",
+          why: `Your cycle lengths vary by ${Math.round(deviation)} days on average. Mild variation (3–7 days) is quite common.`
+        });
+      }
+    }
+  } else if (cycles.length === 0) {
+    insights.push({
+      title: "Start Tracking Your Cycle",
+      description: "Log your first period to unlock personalized cycle insights and predictions.",
+      severity: "info",
+      recommendation: "Head to the Calendar to log your first cycle.",
+      why: "Insights are generated from your personal cycle data."
+    });
+  }
+  if (logs.length >= 3) {
+    if (avgPain >= 7) {
+      insights.push({
+        title: "Elevated Discomfort Noted",
+        description: `Your average discomfort level is ${avgPain.toFixed(1)}/10. Recurring high discomfort is worth discussing with a healthcare provider.`,
+        severity: "high",
+        recommendation: "Consider consulting a gynecologist for a thorough evaluation.",
+        why: `Your logged pain average (${avgPain.toFixed(1)}) is above 7, which may indicate a pattern worth professional attention.`
+      });
+    } else if (avgPain >= 5) {
+      insights.push({
+        title: "Moderate Discomfort Pattern",
+        description: `You're experiencing moderate discomfort (avg ${avgPain.toFixed(1)}/10). Targeted self-care can help manage this.`,
+        severity: "moderate",
+        recommendation: "Heat therapy, gentle movement, and anti-inflammatory foods may provide relief.",
+        why: `Your average logged pain is ${avgPain.toFixed(1)}/10, suggesting regular moderate discomfort.`
+      });
+    } else if (avgPain <= 2 && avgPain > 0) {
+      insights.push({
+        title: "Low Discomfort Levels",
+        description: "You've been experiencing minimal discomfort — that's wonderful! Keep up the healthy habits.",
+        severity: "info",
+        recommendation: "Maintain your current lifestyle and wellness routine.",
+        why: `Your average pain level is ${avgPain.toFixed(1)}/10, which is very low.`
+      });
+    }
+  }
+  if (logs.length >= 5) {
+    const moodFreq = getMoodFrequency(logs);
+    const topMood = Object.entries(moodFreq).sort(
+      (a, b) => b[1] - a[1]
+    )[0];
+    if (topMood && topMood[1] > 0) {
+      const negativeMoods = ["sad", "anxious", "irritable"];
+      const isNegative = negativeMoods.includes(topMood[0]);
+      insights.push({
+        title: isNegative ? "Emotional Wellbeing Check" : "Positive Emotional Patterns",
+        description: isNegative ? `Your most frequent mood has been "${topMood[0]}". Emotional wellbeing is deeply connected to hormonal health.` : `Your most frequent mood has been "${topMood[0]}" — a great sign of emotional balance!`,
+        severity: isNegative ? "moderate" : "info",
+        recommendation: isNegative ? "Mindfulness, gentle movement, and social connection can support emotional balance." : "Keep nurturing the habits contributing to your positive mood.",
+        why: `Based on your recent log entries, "${topMood[0]}" appears most frequently.`
+      });
+    }
+  }
+  const delayDays = getCycleDelayFromCycles(cycles);
+  if (delayDays > 5) {
+    insights.push({
+      title: delayDays > 14 ? "Significant Cycle Delay" : "Cycle Appears Delayed",
+      description: delayDays > 14 ? `Your cycle is approximately ${delayDays} days later than expected. This can happen for many reasons including stress, weight changes, or hormonal shifts.` : `Your cycle is about ${delayDays} days later than expected. Minor delays are quite common.`,
+      severity: delayDays > 14 ? "high" : "mild",
+      recommendation: delayDays > 14 ? "If you haven't recently experienced significant life changes, speaking with a gynecologist is a thoughtful next step." : "Rest, reduce stress, and continue monitoring.",
+      why: `Your predicted period was expected approximately ${delayDays} days ago based on your cycle history.`
+    });
+  }
+  return insights;
+}
+function getMoodFrequency(logs) {
+  const freq = {
+    happy: 0,
+    sad: 0,
+    anxious: 0,
+    calm: 0,
+    irritable: 0,
+    energetic: 0,
+    tired: 0,
+    neutral: 0
+  };
+  for (const log2 of logs) {
+    if (log2.mood && log2.mood in freq) {
+      freq[log2.mood] += 1;
+    }
+  }
+  return freq;
+}
+function getSymptomFrequency(logs) {
+  const freq = {};
+  for (const log2 of logs) {
+    for (const symptom of log2.symptoms) {
+      freq[symptom] = (freq[symptom] ?? 0) + 1;
+    }
+  }
+  return freq;
 }
 function getCycleComparisonInsight(cycles) {
   const known = cycles.filter((c) => c.cycleLength);
@@ -26463,50 +26782,182 @@ function getCycleComparisonInsight(cycles) {
     return `Your last ${known.length} cycles averaged ${avg} days. This cycle is right on track.`;
   }
   if (diff > 0) {
-    return `Compared to your usual pattern, this cycle is ${diff} days longer than average (${avg} days).`;
+    return `This cycle is ${diff} days longer than your average of ${avg} days.`;
   }
-  return `Compared to your usual pattern, this cycle is ${Math.abs(diff)} days shorter than average (${avg} days).`;
+  return `This cycle is ${Math.abs(diff)} days shorter than your average of ${avg} days.`;
 }
-function getCycleDelayDays(cycles) {
+function getCycleDelayFromCycles(cycles) {
   const nextPeriod = getPredictedNextPeriod(cycles);
   if (!nextPeriod) return 0;
   const today = /* @__PURE__ */ new Date();
   const diff = differenceInDays(today, nextPeriod);
   return Math.max(0, diff);
 }
+const DAILY_MESSAGES = [
+  {
+    thought: "Your body is wise — trust its signals.",
+    tip: "Drink at least 8 glasses of water today to support hormonal balance."
+  },
+  {
+    thought: "Every day is a chance to show up for yourself.",
+    tip: "A 10-minute walk can reduce cramp severity and lift your mood."
+  },
+  {
+    thought: "Healing happens when you listen to your body.",
+    tip: "Iron-rich foods like leafy greens and legumes support energy during your period."
+  },
+  {
+    thought: "You are resilient, capable, and worthy of care.",
+    tip: "Magnesium-rich foods like nuts and dark chocolate may help ease PMS symptoms."
+  },
+  {
+    thought: "Rest is not laziness — it is a form of strength.",
+    tip: "Heat therapy can significantly reduce menstrual cramp intensity."
+  },
+  {
+    thought: "Small consistent steps lead to lasting wellbeing.",
+    tip: "Reducing caffeine before your period may help with breast tenderness."
+  },
+  {
+    thought: "Your cycle is a superpower, not a weakness.",
+    tip: "Tracking your cycle builds self-awareness — keep going!"
+  },
+  {
+    thought: "Self-compassion is the foundation of all wellness.",
+    tip: "Gentle yoga or stretching can ease bloating and improve circulation."
+  },
+  {
+    thought: "You deserve to feel good in your body every single day.",
+    tip: "Omega-3 fatty acids from flaxseeds and walnuts support hormonal health."
+  },
+  {
+    thought: "There is power in understanding your own rhythms.",
+    tip: "Good sleep (7–9 hours) is one of the most effective hormonal regulators."
+  },
+  {
+    thought: "Nourish yourself the way you would care for someone you love.",
+    tip: "Zinc-rich foods like pumpkin seeds support immune function and cycle health."
+  },
+  {
+    thought: "Progress, not perfection, is what matters.",
+    tip: "Mindful breathing for 5 minutes can reduce cortisol and ease anxiety."
+  },
+  {
+    thought: "Your feelings are valid, your needs are valid.",
+    tip: "Vitamin D supports mood regulation — get 15 minutes of sunlight when possible."
+  },
+  {
+    thought: "Kindness toward yourself creates space for growth.",
+    tip: "Ginger tea can help soothe nausea and digestive discomfort during your period."
+  },
+  {
+    thought: "Listening to your body is an act of radical self-love.",
+    tip: "A consistent sleep schedule helps regulate your hormonal cycle."
+  },
+  {
+    thought: "Today is a good day to prioritize your wellbeing.",
+    tip: "Reducing sugar intake before your period can help stabilize mood swings."
+  },
+  {
+    thought: "Your health journey is uniquely yours — honor it.",
+    tip: "Chamomile tea has anti-inflammatory properties that may ease period pain."
+  },
+  {
+    thought: "Strength shows up in many ways — including asking for support.",
+    tip: "Light exercise during the follicular phase boosts energy and motivation."
+  },
+  {
+    thought: "You are not alone in what you're experiencing.",
+    tip: "Probiotics from yogurt and fermented foods support gut and hormonal health."
+  },
+  {
+    thought: "Celebrate every small act of self-care.",
+    tip: "Lavender essential oil may help reduce anxiety and support better sleep."
+  },
+  {
+    thought: "Your body is doing incredible things — appreciate it.",
+    tip: "B6 vitamins found in bananas and poultry can help with PMS mood symptoms."
+  },
+  {
+    thought: "Peace begins with being present in your own body.",
+    tip: "Avoid skipping meals — blood sugar stability supports emotional balance."
+  },
+  {
+    thought: "Growth often comes disguised as discomfort.",
+    tip: "Staying connected with friends and loved ones supports emotional wellness."
+  },
+  {
+    thought: "You don't have to fix everything — just show up.",
+    tip: "Evening primrose oil is used by many women to ease cycle-related symptoms."
+  },
+  {
+    thought: "Rest when you need to. Rise when you're ready.",
+    tip: "Limit alcohol during your luteal phase — it can worsen PMS symptoms."
+  },
+  {
+    thought: "You are the expert of your own experience.",
+    tip: "Consistent tracking builds powerful insights about your unique cycle patterns."
+  },
+  {
+    thought: "Being well is a journey, not a destination.",
+    tip: "Cold water exposure (like a cool shower) can reduce inflammation and pain."
+  },
+  {
+    thought: "Every version of you deserves compassion.",
+    tip: "Turmeric has natural anti-inflammatory properties — add it to meals or tea."
+  },
+  {
+    thought: "Your needs matter. Speak them with confidence.",
+    tip: "Regular movement (even gentle walks) supports lymphatic drainage and reduces bloating."
+  },
+  {
+    thought: "Today, choose to be on your own side.",
+    tip: "Journaling emotions during your cycle can reveal patterns and reduce stress."
+  }
+];
+function getDailyMessage() {
+  const dayOfYear = Math.floor(
+    (Date.now() - new Date((/* @__PURE__ */ new Date()).getFullYear(), 0, 0).getTime()) / (1e3 * 60 * 60 * 24)
+  );
+  return DAILY_MESSAGES[dayOfYear % DAILY_MESSAGES.length];
+}
 const DAY_HEADERS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 const DAY_STYLES = {
   period: {
     bg: "rgba(225,29,72,0.18)",
     text: "#be123c",
-    dotColor: "#e11d48",
-    ringClass: ""
+    dotColor: "#e11d48"
   },
   fertile: {
     bg: "rgba(134,239,172,0.22)",
     text: "#15803d",
-    dotColor: "#22c55e",
-    ringClass: ""
+    dotColor: "#22c55e"
   },
   ovulation: {
     bg: "rgba(196,181,253,0.28)",
     text: "#6d28d9",
-    dotColor: "#8b5cf6",
-    ringClass: ""
+    dotColor: "#8b5cf6"
   },
   predicted: {
-    bg: "rgba(225,29,72,0.08)",
+    bg: "rgba(225,29,72,0.06)",
     text: "#fb7185",
     dotColor: "#fda4af",
-    ringClass: "ring-1 ring-dashed"
+    border: "1.5px dashed #fda4af"
   }
 };
 const LEGEND_ITEMS = [
   { color: "#e11d48", label: "Period", bg: "rgba(225,29,72,0.18)" },
   { color: "#22c55e", label: "Fertile Window", bg: "rgba(134,239,172,0.22)" },
   { color: "#8b5cf6", label: "Ovulation", bg: "rgba(196,181,253,0.28)" },
-  { color: "#fb7185", label: "Expected", bg: "rgba(225,29,72,0.08)" }
+  {
+    color: "#fda4af",
+    label: "Expected",
+    bg: "rgba(225,29,72,0.06)",
+    dashed: true
+  }
 ];
+const PERIOD_DURATION_OPTIONS = [3, 4, 5, 6, 7, 8, 9, 10];
+const CYCLE_LENGTH_OPTIONS = [21, 24, 26, 28, 30, 32, 35, 40];
 function CalendarPage() {
   const navigate = useNavigate();
   const [currentMonth, setCurrentMonth] = reactExports.useState(/* @__PURE__ */ new Date());
@@ -26515,6 +26966,8 @@ function CalendarPage() {
   const [modalMode, setModalMode] = reactExports.useState("add");
   const [showModal, setShowModal] = reactExports.useState(false);
   const [periodDuration, setPeriodDuration] = reactExports.useState(5);
+  const [cycleLength, setCycleLength] = reactExports.useState(28);
+  const [modalNotes, setModalNotes] = reactExports.useState("");
   const [existingCycleId, setExistingCycleId] = reactExports.useState(null);
   reactExports.useEffect(() => {
     setCycles(getCycles());
@@ -26540,29 +26993,27 @@ function CalendarPage() {
       setModalMode("edit");
       setExistingCycleId(existing.id);
       setPeriodDuration(existing.periodDuration);
+      setCycleLength(existing.cycleLength ?? 28);
+      setModalNotes(existing.notes ?? "");
     } else {
       setModalMode("add");
       setExistingCycleId(null);
       setPeriodDuration(5);
+      setCycleLength(28);
+      setModalNotes("");
     }
     setShowModal(true);
   }
   function handleConfirm() {
     if (!selectedDate) return;
-    if (modalMode === "add") {
-      const entry = {
-        id: crypto.randomUUID(),
-        startDate: format(selectedDate, "yyyy-MM-dd"),
-        periodDuration
-      };
-      addCycle(entry);
-    } else if (modalMode === "edit" && existingCycleId) {
-      addCycle({
-        id: existingCycleId,
-        startDate: format(selectedDate, "yyyy-MM-dd"),
-        periodDuration
-      });
-    }
+    const entry = {
+      id: existingCycleId ?? crypto.randomUUID(),
+      startDate: format(selectedDate, "yyyy-MM-dd"),
+      periodDuration,
+      cycleLength: cycleLength > 0 ? cycleLength : void 0,
+      notes: modalNotes.trim() || void 0
+    };
+    addCycle(entry);
     setCycles(getCycles());
     setShowModal(false);
     setSelectedDate(null);
@@ -26574,16 +27025,47 @@ function CalendarPage() {
     setShowModal(false);
     setSelectedDate(null);
   }
+  function closeModal() {
+    setShowModal(false);
+    setSelectedDate(null);
+  }
   const nextPeriod = getPredictedNextPeriod(cycles);
   const comparisonInsight = getCycleComparisonInsight(cycles);
   const today = /* @__PURE__ */ new Date();
   const delayDays = nextPeriod ? Math.max(0, differenceInDays(today, nextPeriod)) : 0;
+  const showDelayBanner = delayDays > 5;
+  const sortedCycles = [...cycles].sort(
+    (a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime()
+  );
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(Layout, { children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-5 animate-fade-in-up pb-4", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pt-2", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-2xl font-bold font-display text-foreground", children: "Cycle Calendar" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground mt-0.5", children: "Tap any date to mark Day 1 of your cycle" })
       ] }),
+      showDelayBanner && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "div",
+        {
+          className: "bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3 animate-fade-in",
+          "data-ocid": "delay-alert-banner",
+          role: "alert",
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center flex-shrink-0 mt-0.5", children: /* @__PURE__ */ jsxRuntimeExports.jsx(TriangleAlert, { className: "w-4 h-4 text-amber-600" }) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-semibold text-amber-800 mb-0.5", children: "Your cycle appears delayed" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-amber-700 leading-relaxed", children: [
+                "Your period is about ",
+                delayDays,
+                " day",
+                delayDays !== 1 ? "s" : "",
+                " ",
+                "later than expected. Stress, lifestyle changes, and other factors can affect timing — this is quite common."
+              ] }),
+              delayDays > 14 && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-amber-800 font-medium mt-1.5", children: "If this pattern continues, speaking with a gynecologist in your city is a thoughtful next step." })
+            ] })
+          ]
+        }
+      ),
       /* @__PURE__ */ jsxRuntimeExports.jsx(
         "div",
         {
@@ -26593,10 +27075,10 @@ function CalendarPage() {
             /* @__PURE__ */ jsxRuntimeExports.jsx(
               "span",
               {
-                className: "w-3 h-3 rounded-full flex-shrink-0",
+                className: "w-3.5 h-3.5 rounded-sm flex-shrink-0",
                 style: {
                   background: item.bg,
-                  border: `1.5px solid ${item.color}`
+                  border: item.dashed ? `1.5px dashed ${item.color}` : `1.5px solid ${item.color}`
                 },
                 "aria-hidden": "true"
               }
@@ -26660,15 +27142,19 @@ function CalendarPage() {
                 "min-h-[40px] text-xs font-medium transition-smooth active:scale-95",
                 inMonth ? "" : "opacity-30",
                 isDateToday ? "ring-2 ring-primary font-bold" : "",
-                !style2 ? "hover:bg-muted" : ""
+                !style2 ? "hover:bg-muted/60" : "hover:opacity-90"
               ].filter(Boolean).join(" "),
-              style: style2 ? { background: style2.bg, color: style2.text } : void 0,
+              style: style2 ? {
+                background: style2.bg,
+                color: style2.text,
+                border: style2.border ?? void 0
+              } : void 0,
               children: [
                 /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: format(date, "d") }),
                 info.type !== "none" && /* @__PURE__ */ jsxRuntimeExports.jsx(
                   "span",
                   {
-                    className: "absolute bottom-1 w-1 h-1 rounded-full",
+                    className: "absolute bottom-0.5 w-1 h-1 rounded-full",
                     style: { background: style2 == null ? void 0 : style2.dotColor },
                     "aria-hidden": "true"
                   }
@@ -26721,7 +27207,7 @@ function CalendarPage() {
                   Math.max(0, differenceInDays(nextPeriod, today)),
                   " days"
                 ] }),
-                delayDays > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                delayDays > 0 && !showDelayBanner && /* @__PURE__ */ jsxRuntimeExports.jsxs(
                   "p",
                   {
                     className: "text-xs font-medium mt-0.5",
@@ -26761,52 +27247,62 @@ function CalendarPage() {
         }
       ),
       cycles.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { "data-ocid": "cycle-history", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2 px-1", children: "Recent Cycles" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-col gap-2", children: [...cycles].sort(
-          (a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime()
-        ).slice(0, 4).map((c) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
-          "div",
-          {
-            className: "bg-card rounded-2xl border border-border/40 p-3 flex items-center justify-between card-elevated",
-            "data-ocid": `cycle-entry-${c.id}`,
-            children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx(
-                  "span",
-                  {
-                    className: "w-2 h-6 rounded-full flex-shrink-0",
-                    style: { background: "rgba(225,29,72,0.5)" },
-                    "aria-hidden": "true"
-                  }
-                ),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-semibold text-foreground", children: format(parseISO(c.startDate), "MMM d, yyyy") }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground", children: [
-                    "Period: ",
-                    c.periodDuration,
-                    "d",
-                    c.cycleLength ? ` · Cycle: ${c.cycleLength}d` : ""
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { className: "text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2 px-1", children: [
+          "Logged Cycles (",
+          sortedCycles.length,
+          ")"
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-col gap-2", children: sortedCycles.map((c, idx) => {
+          const nextInList = sortedCycles[idx + 1];
+          const durationDisplay = nextInList ? differenceInDays(
+            parseISO(c.startDate),
+            parseISO(nextInList.startDate)
+          ) : null;
+          return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "div",
+            {
+              className: "bg-card rounded-2xl border border-border/40 p-3 flex items-center justify-between card-elevated",
+              "data-ocid": `cycle-entry-${c.id}`,
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(
+                    "span",
+                    {
+                      className: "w-2 h-7 rounded-full flex-shrink-0",
+                      style: { background: "rgba(225,29,72,0.5)" },
+                      "aria-hidden": "true"
+                    }
+                  ),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-semibold text-foreground", children: format(parseISO(c.startDate), "MMM d, yyyy") }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground", children: [
+                      "Period: ",
+                      c.periodDuration,
+                      "d",
+                      c.cycleLength ? ` · Cycle: ${c.cycleLength}d` : durationDisplay && durationDisplay > 0 ? ` · Cycle: ~${durationDisplay}d` : ""
+                    ] }),
+                    c.notes && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground/70 mt-0.5 italic", children: c.notes })
                   ] })
-                ] })
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx(
-                "button",
-                {
-                  type: "button",
-                  "aria-label": `Delete cycle starting ${c.startDate}`,
-                  onClick: () => {
-                    deleteCycle(c.id);
-                    setCycles(getCycles());
-                  },
-                  className: "p-1.5 rounded-lg hover:bg-destructive/10 transition-smooth",
-                  "data-ocid": `delete-cycle-${c.id}`,
-                  children: /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { className: "w-3.5 h-3.5 text-muted-foreground" })
-                }
-              )
-            ]
-          },
-          c.id
-        )) })
+                ] }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "button",
+                  {
+                    type: "button",
+                    "aria-label": `Delete cycle starting ${c.startDate}`,
+                    onClick: () => {
+                      deleteCycle(c.id);
+                      setCycles(getCycles());
+                    },
+                    className: "p-1.5 rounded-lg hover:bg-destructive/10 transition-smooth",
+                    "data-ocid": `delete-cycle-${c.id}`,
+                    children: /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { className: "w-3.5 h-3.5 text-muted-foreground" })
+                  }
+                )
+              ]
+            },
+            c.id
+          );
+        }) })
       ] }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs(
         "button",
@@ -26831,7 +27327,7 @@ function CalendarPage() {
       {
         className: "fixed inset-0 z-50 flex items-end justify-center",
         style: {
-          background: "rgba(24,8,15,0.35)",
+          background: "rgba(24,8,15,0.40)",
           backdropFilter: "blur(4px)"
         },
         "data-ocid": "cycle-modal-overlay",
@@ -26842,7 +27338,7 @@ function CalendarPage() {
               type: "button",
               "aria-label": "Close dialog",
               className: "absolute inset-0 w-full h-full cursor-default",
-              onClick: () => setShowModal(false),
+              onClick: closeModal,
               tabIndex: -1
             }
           ),
@@ -26850,56 +27346,116 @@ function CalendarPage() {
             "dialog",
             {
               open: true,
-              className: "bg-card rounded-t-3xl w-full max-w-lg p-6 animate-fade-in-up card-premium relative m-0 border-0",
+              className: "bg-card rounded-t-3xl w-full max-w-lg p-6 animate-fade-in-up card-premium relative m-0 border-0 max-h-[90vh] overflow-y-auto",
               "data-ocid": "cycle-modal",
               "aria-label": modalMode === "add" ? "Mark cycle start" : "Edit cycle start",
               children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start justify-between mb-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-lg font-bold font-display text-foreground", children: modalMode === "add" ? "Mark Cycle Start" : "Edit Cycle Start" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between mb-4", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-lg font-bold font-display text-foreground", children: modalMode === "add" ? "Mark Cycle Start" : "Edit Cycle Entry" }),
                   /* @__PURE__ */ jsxRuntimeExports.jsx(
                     "button",
                     {
                       type: "button",
-                      onClick: () => setShowModal(false),
+                      onClick: closeModal,
                       "aria-label": "Close dialog",
-                      className: "p-1 rounded-lg hover:bg-muted transition-smooth text-muted-foreground",
-                      children: "✕"
+                      className: "p-1.5 rounded-xl hover:bg-muted transition-smooth text-muted-foreground",
+                      "data-ocid": "close-cycle-modal",
+                      children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { className: "w-4 h-4" })
                     }
                   )
                 ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground mb-5", children: modalMode === "add" ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-                  "Set",
-                  " ",
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: "text-foreground", children: format(selectedDate, "MMMM d, yyyy") }),
-                  " ",
-                  "as Day 1 of your period?"
-                ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-                  "Update cycle starting on",
-                  " ",
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: "text-foreground", children: format(selectedDate, "MMMM d, yyyy") })
-                ] }) }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                  "div",
+                  {
+                    className: "rounded-xl p-3 mb-5 flex items-center gap-2",
+                    style: { background: "rgba(225,29,72,0.08)" },
+                    children: [
+                      /* @__PURE__ */ jsxRuntimeExports.jsx(
+                        CalendarDays,
+                        {
+                          className: "w-4 h-4 flex-shrink-0",
+                          style: { color: "#e11d48" }
+                        }
+                      ),
+                      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-semibold", style: { color: "#be123c" }, children: format(selectedDate, "EEEE, MMMM d, yyyy") })
+                    ]
+                  }
+                ),
                 /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mb-5", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-semibold text-foreground mb-3", children: "How many days does your period usually last?" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-5 gap-2", children: [3, 4, 5, 6, 7, 8, 9, 10].map((n) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-semibold text-foreground mb-1", children: "Period Duration" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mb-3", children: "How many days does your period last?" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-4 gap-2", children: PERIOD_DURATION_OPTIONS.map((n) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
                     "button",
                     {
                       type: "button",
                       onClick: () => setPeriodDuration(n),
                       "data-ocid": `period-duration-${n}`,
-                      className: [
-                        "py-2.5 rounded-xl text-sm font-semibold transition-smooth active:scale-95",
-                        periodDuration !== n ? "bg-muted text-muted-foreground" : ""
-                      ].join(" "),
+                      className: "py-2.5 rounded-xl text-sm font-semibold transition-smooth active:scale-95",
                       style: periodDuration === n ? {
                         background: "linear-gradient(135deg, #e11d48, #c026d3)",
                         color: "#fff"
-                      } : {},
+                      } : {
+                        background: "rgba(0,0,0,0.04)",
+                        color: "oklch(0.45 0.02 20)"
+                      },
                       "aria-pressed": periodDuration === n,
                       "aria-label": `${n} days`,
-                      children: n
+                      children: [
+                        n,
+                        "d"
+                      ]
                     },
                     n
                   )) })
+                ] }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mb-5", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-sm font-semibold text-foreground mb-1", children: [
+                    "Cycle Length",
+                    " ",
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-muted-foreground font-normal text-xs", children: "(optional)" })
+                  ] }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mb-3", children: "Days from start to start of next period" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-4 gap-2", children: CYCLE_LENGTH_OPTIONS.map((n) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                    "button",
+                    {
+                      type: "button",
+                      onClick: () => setCycleLength(cycleLength === n ? 0 : n),
+                      "data-ocid": `cycle-length-${n}`,
+                      className: "py-2.5 rounded-xl text-sm font-semibold transition-smooth active:scale-95",
+                      style: cycleLength === n ? {
+                        background: "linear-gradient(135deg, #8b5cf6, #6d28d9)",
+                        color: "#fff"
+                      } : {
+                        background: "rgba(0,0,0,0.04)",
+                        color: "oklch(0.45 0.02 20)"
+                      },
+                      "aria-pressed": cycleLength === n,
+                      "aria-label": `${n} days`,
+                      children: [
+                        n,
+                        "d"
+                      ]
+                    },
+                    n
+                  )) })
+                ] }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mb-6", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-sm font-semibold text-foreground mb-1.5", children: [
+                    "Notes",
+                    " ",
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-muted-foreground font-normal text-xs", children: "(optional)" })
+                  ] }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(
+                    "textarea",
+                    {
+                      value: modalNotes,
+                      onChange: (e) => setModalNotes(e.target.value),
+                      placeholder: "Any notes for this cycle...",
+                      rows: 2,
+                      "data-ocid": "cycle-notes",
+                      className: "w-full px-3 py-2.5 rounded-xl border border-border bg-muted/20 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none transition-smooth"
+                    }
+                  )
                 ] }),
                 /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex gap-3", children: [
                   modalMode === "edit" && /* @__PURE__ */ jsxRuntimeExports.jsxs(
@@ -26908,7 +27464,7 @@ function CalendarPage() {
                       type: "button",
                       onClick: handleDelete,
                       "data-ocid": "delete-cycle-modal",
-                      className: "py-3 px-4 rounded-xl border border-border text-sm font-medium transition-smooth flex items-center gap-1.5",
+                      className: "py-3 px-4 rounded-xl border border-border text-sm font-medium transition-smooth flex items-center gap-1.5 hover:bg-destructive/5",
                       style: { color: "#e11d48" },
                       children: [
                         /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { className: "w-4 h-4" }),
@@ -26920,7 +27476,7 @@ function CalendarPage() {
                     "button",
                     {
                       type: "button",
-                      onClick: () => setShowModal(false),
+                      onClick: closeModal,
                       className: "flex-1 py-3 rounded-xl border border-border text-sm font-medium text-muted-foreground hover:bg-muted transition-smooth",
                       "data-ocid": "cancel-cycle-modal",
                       children: "Cancel"
@@ -26936,7 +27492,7 @@ function CalendarPage() {
                       style: {
                         background: "linear-gradient(135deg, #e11d48 0%, #c026d3 100%)"
                       },
-                      children: modalMode === "add" ? "Confirm" : "Save Changes"
+                      children: modalMode === "add" ? "Save Entry" : "Save Changes"
                     }
                   )
                 ] })
@@ -29637,6 +30193,22 @@ function Button({
     }
   );
 }
+function Input({ className, type, ...props }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(
+    "input",
+    {
+      type,
+      "data-slot": "input",
+      className: cn(
+        "file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 border-input flex h-9 w-full min-w-0 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
+        "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
+        "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+        className
+      ),
+      ...props
+    }
+  );
+}
 var NODES$1 = [
   "a",
   "button",
@@ -29712,591 +30284,790 @@ function Separator({
     }
   );
 }
-var jt = (n) => {
-  switch (n) {
-    case "success":
-      return ee;
-    case "info":
-      return ae;
-    case "warning":
-      return oe;
-    case "error":
-      return se;
-    default:
-      return null;
-  }
-}, te = Array(12).fill(0), Yt = ({ visible: n, className: e }) => React2.createElement("div", { className: ["sonner-loading-wrapper", e].filter(Boolean).join(" "), "data-visible": n }, React2.createElement("div", { className: "sonner-spinner" }, te.map((t, a) => React2.createElement("div", { className: "sonner-loading-bar", key: `spinner-bar-${a}` })))), ee = React2.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 20 20", fill: "currentColor", height: "20", width: "20" }, React2.createElement("path", { fillRule: "evenodd", d: "M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z", clipRule: "evenodd" })), oe = React2.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 24 24", fill: "currentColor", height: "20", width: "20" }, React2.createElement("path", { fillRule: "evenodd", d: "M9.401 3.003c1.155-2 4.043-2 5.197 0l7.355 12.748c1.154 2-.29 4.5-2.599 4.5H4.645c-2.309 0-3.752-2.5-2.598-4.5L9.4 3.003zM12 8.25a.75.75 0 01.75.75v3.75a.75.75 0 01-1.5 0V9a.75.75 0 01.75-.75zm0 8.25a.75.75 0 100-1.5.75.75 0 000 1.5z", clipRule: "evenodd" })), ae = React2.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 20 20", fill: "currentColor", height: "20", width: "20" }, React2.createElement("path", { fillRule: "evenodd", d: "M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z", clipRule: "evenodd" })), se = React2.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 20 20", fill: "currentColor", height: "20", width: "20" }, React2.createElement("path", { fillRule: "evenodd", d: "M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z", clipRule: "evenodd" })), Ot = React2.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", width: "12", height: "12", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round", strokeLinejoin: "round" }, React2.createElement("line", { x1: "18", y1: "6", x2: "6", y2: "18" }), React2.createElement("line", { x1: "6", y1: "6", x2: "18", y2: "18" }));
-var Ft = () => {
-  let [n, e] = React2.useState(document.hidden);
-  return React2.useEffect(() => {
-    let t = () => {
-      e(document.hidden);
-    };
-    return document.addEventListener("visibilitychange", t), () => window.removeEventListener("visibilitychange", t);
-  }, []), n;
-};
-var bt = 1, yt = class {
-  constructor() {
-    this.subscribe = (e) => (this.subscribers.push(e), () => {
-      let t = this.subscribers.indexOf(e);
-      this.subscribers.splice(t, 1);
-    });
-    this.publish = (e) => {
-      this.subscribers.forEach((t) => t(e));
-    };
-    this.addToast = (e) => {
-      this.publish(e), this.toasts = [...this.toasts, e];
-    };
-    this.create = (e) => {
-      var S;
-      let { message: t, ...a } = e, u = typeof (e == null ? void 0 : e.id) == "number" || ((S = e.id) == null ? void 0 : S.length) > 0 ? e.id : bt++, f = this.toasts.find((g) => g.id === u), w = e.dismissible === void 0 ? true : e.dismissible;
-      return this.dismissedToasts.has(u) && this.dismissedToasts.delete(u), f ? this.toasts = this.toasts.map((g) => g.id === u ? (this.publish({ ...g, ...e, id: u, title: t }), { ...g, ...e, id: u, dismissible: w, title: t }) : g) : this.addToast({ title: t, ...a, dismissible: w, id: u }), u;
-    };
-    this.dismiss = (e) => (this.dismissedToasts.add(e), e || this.toasts.forEach((t) => {
-      this.subscribers.forEach((a) => a({ id: t.id, dismiss: true }));
-    }), this.subscribers.forEach((t) => t({ id: e, dismiss: true })), e);
-    this.message = (e, t) => this.create({ ...t, message: e });
-    this.error = (e, t) => this.create({ ...t, message: e, type: "error" });
-    this.success = (e, t) => this.create({ ...t, type: "success", message: e });
-    this.info = (e, t) => this.create({ ...t, type: "info", message: e });
-    this.warning = (e, t) => this.create({ ...t, type: "warning", message: e });
-    this.loading = (e, t) => this.create({ ...t, type: "loading", message: e });
-    this.promise = (e, t) => {
-      if (!t) return;
-      let a;
-      t.loading !== void 0 && (a = this.create({ ...t, promise: e, type: "loading", message: t.loading, description: typeof t.description != "function" ? t.description : void 0 }));
-      let u = e instanceof Promise ? e : e(), f = a !== void 0, w, S = u.then(async (i) => {
-        if (w = ["resolve", i], React2.isValidElement(i)) f = false, this.create({ id: a, type: "default", message: i });
-        else if (ie(i) && !i.ok) {
-          f = false;
-          let T = typeof t.error == "function" ? await t.error(`HTTP error! status: ${i.status}`) : t.error, F = typeof t.description == "function" ? await t.description(`HTTP error! status: ${i.status}`) : t.description;
-          this.create({ id: a, type: "error", message: T, description: F });
-        } else if (t.success !== void 0) {
-          f = false;
-          let T = typeof t.success == "function" ? await t.success(i) : t.success, F = typeof t.description == "function" ? await t.description(i) : t.description;
-          this.create({ id: a, type: "success", message: T, description: F });
-        }
-      }).catch(async (i) => {
-        if (w = ["reject", i], t.error !== void 0) {
-          f = false;
-          let D = typeof t.error == "function" ? await t.error(i) : t.error, T = typeof t.description == "function" ? await t.description(i) : t.description;
-          this.create({ id: a, type: "error", message: D, description: T });
-        }
-      }).finally(() => {
-        var i;
-        f && (this.dismiss(a), a = void 0), (i = t.finally) == null || i.call(t);
-      }), g = () => new Promise((i, D) => S.then(() => w[0] === "reject" ? D(w[1]) : i(w[1])).catch(D));
-      return typeof a != "string" && typeof a != "number" ? { unwrap: g } : Object.assign(a, { unwrap: g });
-    };
-    this.custom = (e, t) => {
-      let a = (t == null ? void 0 : t.id) || bt++;
-      return this.create({ jsx: e(a), id: a, ...t }), a;
-    };
-    this.getActiveToasts = () => this.toasts.filter((e) => !this.dismissedToasts.has(e.id));
-    this.subscribers = [], this.toasts = [], this.dismissedToasts = /* @__PURE__ */ new Set();
-  }
-}, v = new yt(), ne = (n, e) => {
-  let t = (e == null ? void 0 : e.id) || bt++;
-  return v.addToast({ title: n, ...e, id: t }), t;
-}, ie = (n) => n && typeof n == "object" && "ok" in n && typeof n.ok == "boolean" && "status" in n && typeof n.status == "number", le = ne, ce = () => v.toasts, de = () => v.getActiveToasts(), ue = Object.assign(le, { success: v.success, info: v.info, warning: v.warning, error: v.error, custom: v.custom, message: v.message, promise: v.promise, dismiss: v.dismiss, loading: v.loading }, { getHistory: ce, getToasts: de });
-function wt(n, { insertAt: e } = {}) {
-  if (typeof document == "undefined") return;
-  let t = document.head || document.getElementsByTagName("head")[0], a = document.createElement("style");
-  a.type = "text/css", e === "top" && t.firstChild ? t.insertBefore(a, t.firstChild) : t.appendChild(a), a.styleSheet ? a.styleSheet.cssText = n : a.appendChild(document.createTextNode(n));
+const COUPON_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function calculateDiscount(couponCode, cartTotal) {
+  if (!couponCode.startsWith("CYRA")) return 0;
+  const lastChar = couponCode.slice(-1);
+  const charIndex = COUPON_CHARS.indexOf(lastChar);
+  if (charIndex < 0) return 0;
+  const discountPct = 5 + Math.floor(charIndex / COUPON_CHARS.length * 10);
+  return Math.round(cartTotal * discountPct / 100);
 }
-wt(`:where(html[dir="ltr"]),:where([data-sonner-toaster][dir="ltr"]){--toast-icon-margin-start: -3px;--toast-icon-margin-end: 4px;--toast-svg-margin-start: -1px;--toast-svg-margin-end: 0px;--toast-button-margin-start: auto;--toast-button-margin-end: 0;--toast-close-button-start: 0;--toast-close-button-end: unset;--toast-close-button-transform: translate(-35%, -35%)}:where(html[dir="rtl"]),:where([data-sonner-toaster][dir="rtl"]){--toast-icon-margin-start: 4px;--toast-icon-margin-end: -3px;--toast-svg-margin-start: 0px;--toast-svg-margin-end: -1px;--toast-button-margin-start: 0;--toast-button-margin-end: auto;--toast-close-button-start: unset;--toast-close-button-end: 0;--toast-close-button-transform: translate(35%, -35%)}:where([data-sonner-toaster]){position:fixed;width:var(--width);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,Noto Sans,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;--gray1: hsl(0, 0%, 99%);--gray2: hsl(0, 0%, 97.3%);--gray3: hsl(0, 0%, 95.1%);--gray4: hsl(0, 0%, 93%);--gray5: hsl(0, 0%, 90.9%);--gray6: hsl(0, 0%, 88.7%);--gray7: hsl(0, 0%, 85.8%);--gray8: hsl(0, 0%, 78%);--gray9: hsl(0, 0%, 56.1%);--gray10: hsl(0, 0%, 52.3%);--gray11: hsl(0, 0%, 43.5%);--gray12: hsl(0, 0%, 9%);--border-radius: 8px;box-sizing:border-box;padding:0;margin:0;list-style:none;outline:none;z-index:999999999;transition:transform .4s ease}:where([data-sonner-toaster][data-lifted="true"]){transform:translateY(-10px)}@media (hover: none) and (pointer: coarse){:where([data-sonner-toaster][data-lifted="true"]){transform:none}}:where([data-sonner-toaster][data-x-position="right"]){right:var(--offset-right)}:where([data-sonner-toaster][data-x-position="left"]){left:var(--offset-left)}:where([data-sonner-toaster][data-x-position="center"]){left:50%;transform:translate(-50%)}:where([data-sonner-toaster][data-y-position="top"]){top:var(--offset-top)}:where([data-sonner-toaster][data-y-position="bottom"]){bottom:var(--offset-bottom)}:where([data-sonner-toast]){--y: translateY(100%);--lift-amount: calc(var(--lift) * var(--gap));z-index:var(--z-index);position:absolute;opacity:0;transform:var(--y);filter:blur(0);touch-action:none;transition:transform .4s,opacity .4s,height .4s,box-shadow .2s;box-sizing:border-box;outline:none;overflow-wrap:anywhere}:where([data-sonner-toast][data-styled="true"]){padding:16px;background:var(--normal-bg);border:1px solid var(--normal-border);color:var(--normal-text);border-radius:var(--border-radius);box-shadow:0 4px 12px #0000001a;width:var(--width);font-size:13px;display:flex;align-items:center;gap:6px}:where([data-sonner-toast]:focus-visible){box-shadow:0 4px 12px #0000001a,0 0 0 2px #0003}:where([data-sonner-toast][data-y-position="top"]){top:0;--y: translateY(-100%);--lift: 1;--lift-amount: calc(1 * var(--gap))}:where([data-sonner-toast][data-y-position="bottom"]){bottom:0;--y: translateY(100%);--lift: -1;--lift-amount: calc(var(--lift) * var(--gap))}:where([data-sonner-toast]) :where([data-description]){font-weight:400;line-height:1.4;color:inherit}:where([data-sonner-toast]) :where([data-title]){font-weight:500;line-height:1.5;color:inherit}:where([data-sonner-toast]) :where([data-icon]){display:flex;height:16px;width:16px;position:relative;justify-content:flex-start;align-items:center;flex-shrink:0;margin-left:var(--toast-icon-margin-start);margin-right:var(--toast-icon-margin-end)}:where([data-sonner-toast][data-promise="true"]) :where([data-icon])>svg{opacity:0;transform:scale(.8);transform-origin:center;animation:sonner-fade-in .3s ease forwards}:where([data-sonner-toast]) :where([data-icon])>*{flex-shrink:0}:where([data-sonner-toast]) :where([data-icon]) svg{margin-left:var(--toast-svg-margin-start);margin-right:var(--toast-svg-margin-end)}:where([data-sonner-toast]) :where([data-content]){display:flex;flex-direction:column;gap:2px}[data-sonner-toast][data-styled=true] [data-button]{border-radius:4px;padding-left:8px;padding-right:8px;height:24px;font-size:12px;color:var(--normal-bg);background:var(--normal-text);margin-left:var(--toast-button-margin-start);margin-right:var(--toast-button-margin-end);border:none;cursor:pointer;outline:none;display:flex;align-items:center;flex-shrink:0;transition:opacity .4s,box-shadow .2s}:where([data-sonner-toast]) :where([data-button]):focus-visible{box-shadow:0 0 0 2px #0006}:where([data-sonner-toast]) :where([data-button]):first-of-type{margin-left:var(--toast-button-margin-start);margin-right:var(--toast-button-margin-end)}:where([data-sonner-toast]) :where([data-cancel]){color:var(--normal-text);background:rgba(0,0,0,.08)}:where([data-sonner-toast][data-theme="dark"]) :where([data-cancel]){background:rgba(255,255,255,.3)}:where([data-sonner-toast]) :where([data-close-button]){position:absolute;left:var(--toast-close-button-start);right:var(--toast-close-button-end);top:0;height:20px;width:20px;display:flex;justify-content:center;align-items:center;padding:0;color:var(--gray12);border:1px solid var(--gray4);transform:var(--toast-close-button-transform);border-radius:50%;cursor:pointer;z-index:1;transition:opacity .1s,background .2s,border-color .2s}[data-sonner-toast] [data-close-button]{background:var(--gray1)}:where([data-sonner-toast]) :where([data-close-button]):focus-visible{box-shadow:0 4px 12px #0000001a,0 0 0 2px #0003}:where([data-sonner-toast]) :where([data-disabled="true"]){cursor:not-allowed}:where([data-sonner-toast]):hover :where([data-close-button]):hover{background:var(--gray2);border-color:var(--gray5)}:where([data-sonner-toast][data-swiping="true"]):before{content:"";position:absolute;left:-50%;right:-50%;height:100%;z-index:-1}:where([data-sonner-toast][data-y-position="top"][data-swiping="true"]):before{bottom:50%;transform:scaleY(3) translateY(50%)}:where([data-sonner-toast][data-y-position="bottom"][data-swiping="true"]):before{top:50%;transform:scaleY(3) translateY(-50%)}:where([data-sonner-toast][data-swiping="false"][data-removed="true"]):before{content:"";position:absolute;inset:0;transform:scaleY(2)}:where([data-sonner-toast]):after{content:"";position:absolute;left:0;height:calc(var(--gap) + 1px);bottom:100%;width:100%}:where([data-sonner-toast][data-mounted="true"]){--y: translateY(0);opacity:1}:where([data-sonner-toast][data-expanded="false"][data-front="false"]){--scale: var(--toasts-before) * .05 + 1;--y: translateY(calc(var(--lift-amount) * var(--toasts-before))) scale(calc(-1 * var(--scale)));height:var(--front-toast-height)}:where([data-sonner-toast])>*{transition:opacity .4s}:where([data-sonner-toast][data-expanded="false"][data-front="false"][data-styled="true"])>*{opacity:0}:where([data-sonner-toast][data-visible="false"]){opacity:0;pointer-events:none}:where([data-sonner-toast][data-mounted="true"][data-expanded="true"]){--y: translateY(calc(var(--lift) * var(--offset)));height:var(--initial-height)}:where([data-sonner-toast][data-removed="true"][data-front="true"][data-swipe-out="false"]){--y: translateY(calc(var(--lift) * -100%));opacity:0}:where([data-sonner-toast][data-removed="true"][data-front="false"][data-swipe-out="false"][data-expanded="true"]){--y: translateY(calc(var(--lift) * var(--offset) + var(--lift) * -100%));opacity:0}:where([data-sonner-toast][data-removed="true"][data-front="false"][data-swipe-out="false"][data-expanded="false"]){--y: translateY(40%);opacity:0;transition:transform .5s,opacity .2s}:where([data-sonner-toast][data-removed="true"][data-front="false"]):before{height:calc(var(--initial-height) + 20%)}[data-sonner-toast][data-swiping=true]{transform:var(--y) translateY(var(--swipe-amount-y, 0px)) translate(var(--swipe-amount-x, 0px));transition:none}[data-sonner-toast][data-swiped=true]{user-select:none}[data-sonner-toast][data-swipe-out=true][data-y-position=bottom],[data-sonner-toast][data-swipe-out=true][data-y-position=top]{animation-duration:.2s;animation-timing-function:ease-out;animation-fill-mode:forwards}[data-sonner-toast][data-swipe-out=true][data-swipe-direction=left]{animation-name:swipe-out-left}[data-sonner-toast][data-swipe-out=true][data-swipe-direction=right]{animation-name:swipe-out-right}[data-sonner-toast][data-swipe-out=true][data-swipe-direction=up]{animation-name:swipe-out-up}[data-sonner-toast][data-swipe-out=true][data-swipe-direction=down]{animation-name:swipe-out-down}@keyframes swipe-out-left{0%{transform:var(--y) translate(var(--swipe-amount-x));opacity:1}to{transform:var(--y) translate(calc(var(--swipe-amount-x) - 100%));opacity:0}}@keyframes swipe-out-right{0%{transform:var(--y) translate(var(--swipe-amount-x));opacity:1}to{transform:var(--y) translate(calc(var(--swipe-amount-x) + 100%));opacity:0}}@keyframes swipe-out-up{0%{transform:var(--y) translateY(var(--swipe-amount-y));opacity:1}to{transform:var(--y) translateY(calc(var(--swipe-amount-y) - 100%));opacity:0}}@keyframes swipe-out-down{0%{transform:var(--y) translateY(var(--swipe-amount-y));opacity:1}to{transform:var(--y) translateY(calc(var(--swipe-amount-y) + 100%));opacity:0}}@media (max-width: 600px){[data-sonner-toaster]{position:fixed;right:var(--mobile-offset-right);left:var(--mobile-offset-left);width:100%}[data-sonner-toaster][dir=rtl]{left:calc(var(--mobile-offset-left) * -1)}[data-sonner-toaster] [data-sonner-toast]{left:0;right:0;width:calc(100% - var(--mobile-offset-left) * 2)}[data-sonner-toaster][data-x-position=left]{left:var(--mobile-offset-left)}[data-sonner-toaster][data-y-position=bottom]{bottom:var(--mobile-offset-bottom)}[data-sonner-toaster][data-y-position=top]{top:var(--mobile-offset-top)}[data-sonner-toaster][data-x-position=center]{left:var(--mobile-offset-left);right:var(--mobile-offset-right);transform:none}}[data-sonner-toaster][data-theme=light]{--normal-bg: #fff;--normal-border: var(--gray4);--normal-text: var(--gray12);--success-bg: hsl(143, 85%, 96%);--success-border: hsl(145, 92%, 91%);--success-text: hsl(140, 100%, 27%);--info-bg: hsl(208, 100%, 97%);--info-border: hsl(221, 91%, 91%);--info-text: hsl(210, 92%, 45%);--warning-bg: hsl(49, 100%, 97%);--warning-border: hsl(49, 91%, 91%);--warning-text: hsl(31, 92%, 45%);--error-bg: hsl(359, 100%, 97%);--error-border: hsl(359, 100%, 94%);--error-text: hsl(360, 100%, 45%)}[data-sonner-toaster][data-theme=light] [data-sonner-toast][data-invert=true]{--normal-bg: #000;--normal-border: hsl(0, 0%, 20%);--normal-text: var(--gray1)}[data-sonner-toaster][data-theme=dark] [data-sonner-toast][data-invert=true]{--normal-bg: #fff;--normal-border: var(--gray3);--normal-text: var(--gray12)}[data-sonner-toaster][data-theme=dark]{--normal-bg: #000;--normal-bg-hover: hsl(0, 0%, 12%);--normal-border: hsl(0, 0%, 20%);--normal-border-hover: hsl(0, 0%, 25%);--normal-text: var(--gray1);--success-bg: hsl(150, 100%, 6%);--success-border: hsl(147, 100%, 12%);--success-text: hsl(150, 86%, 65%);--info-bg: hsl(215, 100%, 6%);--info-border: hsl(223, 100%, 12%);--info-text: hsl(216, 87%, 65%);--warning-bg: hsl(64, 100%, 6%);--warning-border: hsl(60, 100%, 12%);--warning-text: hsl(46, 87%, 65%);--error-bg: hsl(358, 76%, 10%);--error-border: hsl(357, 89%, 16%);--error-text: hsl(358, 100%, 81%)}[data-sonner-toaster][data-theme=dark] [data-sonner-toast] [data-close-button]{background:var(--normal-bg);border-color:var(--normal-border);color:var(--normal-text)}[data-sonner-toaster][data-theme=dark] [data-sonner-toast] [data-close-button]:hover{background:var(--normal-bg-hover);border-color:var(--normal-border-hover)}[data-rich-colors=true][data-sonner-toast][data-type=success],[data-rich-colors=true][data-sonner-toast][data-type=success] [data-close-button]{background:var(--success-bg);border-color:var(--success-border);color:var(--success-text)}[data-rich-colors=true][data-sonner-toast][data-type=info],[data-rich-colors=true][data-sonner-toast][data-type=info] [data-close-button]{background:var(--info-bg);border-color:var(--info-border);color:var(--info-text)}[data-rich-colors=true][data-sonner-toast][data-type=warning],[data-rich-colors=true][data-sonner-toast][data-type=warning] [data-close-button]{background:var(--warning-bg);border-color:var(--warning-border);color:var(--warning-text)}[data-rich-colors=true][data-sonner-toast][data-type=error],[data-rich-colors=true][data-sonner-toast][data-type=error] [data-close-button]{background:var(--error-bg);border-color:var(--error-border);color:var(--error-text)}.sonner-loading-wrapper{--size: 16px;height:var(--size);width:var(--size);position:absolute;inset:0;z-index:10}.sonner-loading-wrapper[data-visible=false]{transform-origin:center;animation:sonner-fade-out .2s ease forwards}.sonner-spinner{position:relative;top:50%;left:50%;height:var(--size);width:var(--size)}.sonner-loading-bar{animation:sonner-spin 1.2s linear infinite;background:var(--gray11);border-radius:6px;height:8%;left:-10%;position:absolute;top:-3.9%;width:24%}.sonner-loading-bar:nth-child(1){animation-delay:-1.2s;transform:rotate(.0001deg) translate(146%)}.sonner-loading-bar:nth-child(2){animation-delay:-1.1s;transform:rotate(30deg) translate(146%)}.sonner-loading-bar:nth-child(3){animation-delay:-1s;transform:rotate(60deg) translate(146%)}.sonner-loading-bar:nth-child(4){animation-delay:-.9s;transform:rotate(90deg) translate(146%)}.sonner-loading-bar:nth-child(5){animation-delay:-.8s;transform:rotate(120deg) translate(146%)}.sonner-loading-bar:nth-child(6){animation-delay:-.7s;transform:rotate(150deg) translate(146%)}.sonner-loading-bar:nth-child(7){animation-delay:-.6s;transform:rotate(180deg) translate(146%)}.sonner-loading-bar:nth-child(8){animation-delay:-.5s;transform:rotate(210deg) translate(146%)}.sonner-loading-bar:nth-child(9){animation-delay:-.4s;transform:rotate(240deg) translate(146%)}.sonner-loading-bar:nth-child(10){animation-delay:-.3s;transform:rotate(270deg) translate(146%)}.sonner-loading-bar:nth-child(11){animation-delay:-.2s;transform:rotate(300deg) translate(146%)}.sonner-loading-bar:nth-child(12){animation-delay:-.1s;transform:rotate(330deg) translate(146%)}@keyframes sonner-fade-in{0%{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}@keyframes sonner-fade-out{0%{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.8)}}@keyframes sonner-spin{0%{opacity:1}to{opacity:.15}}@media (prefers-reduced-motion){[data-sonner-toast],[data-sonner-toast]>*,.sonner-loading-bar{transition:none!important;animation:none!important}}.sonner-loader{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);transform-origin:center;transition:opacity .2s,transform .2s}.sonner-loader[data-visible=false]{opacity:0;transform:scale(.8) translate(-50%,-50%)}
-`);
-function tt(n) {
-  return n.label !== void 0;
+function itemKey(item) {
+  return item.productId ?? item.id ?? "";
 }
-var pe = 3, me = "32px", ge = "16px", Wt = 4e3, he = 356, be = 14, ye = 20, we = 200;
-function M(...n) {
-  return n.filter(Boolean).join(" ");
+function itemQty(item) {
+  return item.qty ?? item.quantity ?? 1;
 }
-function xe(n) {
-  let [e, t] = n.split("-"), a = [];
-  return e && a.push(e), t && a.push(t), a;
+function itemImage(item) {
+  return item.imageUrl ?? item.image ?? "";
 }
-var ve = (n) => {
-  var Dt, Pt, Nt, Bt, Ct, kt, It, Mt, Ht, At, Lt;
-  let { invert: e, toast: t, unstyled: a, interacting: u, setHeights: f, visibleToasts: w, heights: S, index: g, toasts: i, expanded: D, removeToast: T, defaultRichColors: F, closeButton: et, style: ut, cancelButtonStyle: ft, actionButtonStyle: l, className: ot = "", descriptionClassName: at = "", duration: X, position: st, gap: pt, loadingIcon: rt, expandByDefault: B, classNames: s, icons: P, closeButtonAriaLabel: nt = "Close toast", pauseWhenPageIsHidden: it } = n, [Y, C] = React2.useState(null), [lt, J] = React2.useState(null), [W, H] = React2.useState(false), [A, mt] = React2.useState(false), [L, z] = React2.useState(false), [ct, d] = React2.useState(false), [h, y] = React2.useState(false), [R, j] = React2.useState(0), [p, _] = React2.useState(0), O = React2.useRef(t.duration || X || Wt), G = React2.useRef(null), k = React2.useRef(null), Vt = g === 0, Ut = g + 1 <= w, N = t.type, V = t.dismissible !== false, Kt = t.className || "", Xt = t.descriptionClassName || "", dt = React2.useMemo(() => S.findIndex((r2) => r2.toastId === t.id) || 0, [S, t.id]), Jt = React2.useMemo(() => {
-    var r2;
-    return (r2 = t.closeButton) != null ? r2 : et;
-  }, [t.closeButton, et]), Tt = React2.useMemo(() => t.duration || X || Wt, [t.duration, X]), gt = React2.useRef(0), U = React2.useRef(0), St = React2.useRef(0), K = React2.useRef(null), [Gt, Qt] = st.split("-"), Rt = React2.useMemo(() => S.reduce((r2, m, c) => c >= dt ? r2 : r2 + m.height, 0), [S, dt]), Et = Ft(), qt = t.invert || e, ht = N === "loading";
-  U.current = React2.useMemo(() => dt * pt + Rt, [dt, Rt]), React2.useEffect(() => {
-    O.current = Tt;
-  }, [Tt]), React2.useEffect(() => {
-    H(true);
-  }, []), React2.useEffect(() => {
-    let r2 = k.current;
-    if (r2) {
-      let m = r2.getBoundingClientRect().height;
-      return _(m), f((c) => [{ toastId: t.id, height: m, position: t.position }, ...c]), () => f((c) => c.filter((b) => b.toastId !== t.id));
+function OrderConfirmModal({ onClose }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(
+    "div",
+    {
+      className: "fixed inset-0 z-50 flex items-center justify-center p-6 bg-foreground/30 backdrop-blur-sm animate-fade-in",
+      "aria-modal": "true",
+      "aria-label": "Order confirmed",
+      children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-card rounded-3xl p-6 w-full max-w-sm shadow-2xl flex flex-col items-center gap-4 animate-fade-in-up", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-20 h-20 rounded-full gradient-rose flex items-center justify-center text-4xl shadow-md", children: "🎉" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-center", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "text-xl font-display font-bold text-foreground mb-1", children: "Order Placed!" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-sm text-muted-foreground leading-relaxed", children: [
+            "Thank you for your purchase. Your items will be delivered in",
+            " ",
+            /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { className: "text-foreground", children: "5–7 business days" }),
+            "."
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-full bg-secondary/60 rounded-2xl p-4 text-sm text-muted-foreground text-center", children: "You'll receive an order confirmation shortly. Keep an eye on your wellness journey! 💕" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          Button,
+          {
+            className: "w-full gradient-rose text-primary-foreground rounded-2xl",
+            onClick: onClose,
+            "data-ocid": "order-confirm-close",
+            children: "Continue Shopping"
+          }
+        )
+      ] })
     }
-  }, [f, t.id]), React2.useLayoutEffect(() => {
-    if (!W) return;
-    let r2 = k.current, m = r2.style.height;
-    r2.style.height = "auto";
-    let c = r2.getBoundingClientRect().height;
-    r2.style.height = m, _(c), f((b) => b.find((x) => x.toastId === t.id) ? b.map((x) => x.toastId === t.id ? { ...x, height: c } : x) : [{ toastId: t.id, height: c, position: t.position }, ...b]);
-  }, [W, t.title, t.description, f, t.id]);
-  let $ = React2.useCallback(() => {
-    mt(true), j(U.current), f((r2) => r2.filter((m) => m.toastId !== t.id)), setTimeout(() => {
-      T(t);
-    }, we);
-  }, [t, T, f, U]);
-  React2.useEffect(() => {
-    if (t.promise && N === "loading" || t.duration === 1 / 0 || t.type === "loading") return;
-    let r2;
-    return D || u || it && Et ? (() => {
-      if (St.current < gt.current) {
-        let b = (/* @__PURE__ */ new Date()).getTime() - gt.current;
-        O.current = O.current - b;
-      }
-      St.current = (/* @__PURE__ */ new Date()).getTime();
-    })() : (() => {
-      O.current !== 1 / 0 && (gt.current = (/* @__PURE__ */ new Date()).getTime(), r2 = setTimeout(() => {
-        var b;
-        (b = t.onAutoClose) == null || b.call(t, t), $();
-      }, O.current));
-    })(), () => clearTimeout(r2);
-  }, [D, u, t, N, it, Et, $]), React2.useEffect(() => {
-    t.delete && $();
-  }, [$, t.delete]);
-  function Zt() {
-    var r2, m, c;
-    return P != null && P.loading ? React2.createElement("div", { className: M(s == null ? void 0 : s.loader, (r2 = t == null ? void 0 : t.classNames) == null ? void 0 : r2.loader, "sonner-loader"), "data-visible": N === "loading" }, P.loading) : rt ? React2.createElement("div", { className: M(s == null ? void 0 : s.loader, (m = t == null ? void 0 : t.classNames) == null ? void 0 : m.loader, "sonner-loader"), "data-visible": N === "loading" }, rt) : React2.createElement(Yt, { className: M(s == null ? void 0 : s.loader, (c = t == null ? void 0 : t.classNames) == null ? void 0 : c.loader), visible: N === "loading" });
-  }
-  return React2.createElement("li", { tabIndex: 0, ref: k, className: M(ot, Kt, s == null ? void 0 : s.toast, (Dt = t == null ? void 0 : t.classNames) == null ? void 0 : Dt.toast, s == null ? void 0 : s.default, s == null ? void 0 : s[N], (Pt = t == null ? void 0 : t.classNames) == null ? void 0 : Pt[N]), "data-sonner-toast": "", "data-rich-colors": (Nt = t.richColors) != null ? Nt : F, "data-styled": !(t.jsx || t.unstyled || a), "data-mounted": W, "data-promise": !!t.promise, "data-swiped": h, "data-removed": A, "data-visible": Ut, "data-y-position": Gt, "data-x-position": Qt, "data-index": g, "data-front": Vt, "data-swiping": L, "data-dismissible": V, "data-type": N, "data-invert": qt, "data-swipe-out": ct, "data-swipe-direction": lt, "data-expanded": !!(D || B && W), style: { "--index": g, "--toasts-before": g, "--z-index": i.length - g, "--offset": `${A ? R : U.current}px`, "--initial-height": B ? "auto" : `${p}px`, ...ut, ...t.style }, onDragEnd: () => {
-    z(false), C(null), K.current = null;
-  }, onPointerDown: (r2) => {
-    ht || !V || (G.current = /* @__PURE__ */ new Date(), j(U.current), r2.target.setPointerCapture(r2.pointerId), r2.target.tagName !== "BUTTON" && (z(true), K.current = { x: r2.clientX, y: r2.clientY }));
-  }, onPointerUp: () => {
-    var x, Q, q, Z;
-    if (ct || !V) return;
-    K.current = null;
-    let r2 = Number(((x = k.current) == null ? void 0 : x.style.getPropertyValue("--swipe-amount-x").replace("px", "")) || 0), m = Number(((Q = k.current) == null ? void 0 : Q.style.getPropertyValue("--swipe-amount-y").replace("px", "")) || 0), c = (/* @__PURE__ */ new Date()).getTime() - ((q = G.current) == null ? void 0 : q.getTime()), b = Y === "x" ? r2 : m, I = Math.abs(b) / c;
-    if (Math.abs(b) >= ye || I > 0.11) {
-      j(U.current), (Z = t.onDismiss) == null || Z.call(t, t), J(Y === "x" ? r2 > 0 ? "right" : "left" : m > 0 ? "down" : "up"), $(), d(true), y(false);
-      return;
-    }
-    z(false), C(null);
-  }, onPointerMove: (r2) => {
-    var Q, q, Z, zt;
-    if (!K.current || !V || ((Q = window.getSelection()) == null ? void 0 : Q.toString().length) > 0) return;
-    let c = r2.clientY - K.current.y, b = r2.clientX - K.current.x, I = (q = n.swipeDirections) != null ? q : xe(st);
-    !Y && (Math.abs(b) > 1 || Math.abs(c) > 1) && C(Math.abs(b) > Math.abs(c) ? "x" : "y");
-    let x = { x: 0, y: 0 };
-    Y === "y" ? (I.includes("top") || I.includes("bottom")) && (I.includes("top") && c < 0 || I.includes("bottom") && c > 0) && (x.y = c) : Y === "x" && (I.includes("left") || I.includes("right")) && (I.includes("left") && b < 0 || I.includes("right") && b > 0) && (x.x = b), (Math.abs(x.x) > 0 || Math.abs(x.y) > 0) && y(true), (Z = k.current) == null || Z.style.setProperty("--swipe-amount-x", `${x.x}px`), (zt = k.current) == null || zt.style.setProperty("--swipe-amount-y", `${x.y}px`);
-  } }, Jt && !t.jsx ? React2.createElement("button", { "aria-label": nt, "data-disabled": ht, "data-close-button": true, onClick: ht || !V ? () => {
-  } : () => {
-    var r2;
-    $(), (r2 = t.onDismiss) == null || r2.call(t, t);
-  }, className: M(s == null ? void 0 : s.closeButton, (Bt = t == null ? void 0 : t.classNames) == null ? void 0 : Bt.closeButton) }, (Ct = P == null ? void 0 : P.close) != null ? Ct : Ot) : null, t.jsx || reactExports.isValidElement(t.title) ? t.jsx ? t.jsx : typeof t.title == "function" ? t.title() : t.title : React2.createElement(React2.Fragment, null, N || t.icon || t.promise ? React2.createElement("div", { "data-icon": "", className: M(s == null ? void 0 : s.icon, (kt = t == null ? void 0 : t.classNames) == null ? void 0 : kt.icon) }, t.promise || t.type === "loading" && !t.icon ? t.icon || Zt() : null, t.type !== "loading" ? t.icon || (P == null ? void 0 : P[N]) || jt(N) : null) : null, React2.createElement("div", { "data-content": "", className: M(s == null ? void 0 : s.content, (It = t == null ? void 0 : t.classNames) == null ? void 0 : It.content) }, React2.createElement("div", { "data-title": "", className: M(s == null ? void 0 : s.title, (Mt = t == null ? void 0 : t.classNames) == null ? void 0 : Mt.title) }, typeof t.title == "function" ? t.title() : t.title), t.description ? React2.createElement("div", { "data-description": "", className: M(at, Xt, s == null ? void 0 : s.description, (Ht = t == null ? void 0 : t.classNames) == null ? void 0 : Ht.description) }, typeof t.description == "function" ? t.description() : t.description) : null), reactExports.isValidElement(t.cancel) ? t.cancel : t.cancel && tt(t.cancel) ? React2.createElement("button", { "data-button": true, "data-cancel": true, style: t.cancelButtonStyle || ft, onClick: (r2) => {
-    var m, c;
-    tt(t.cancel) && V && ((c = (m = t.cancel).onClick) == null || c.call(m, r2), $());
-  }, className: M(s == null ? void 0 : s.cancelButton, (At = t == null ? void 0 : t.classNames) == null ? void 0 : At.cancelButton) }, t.cancel.label) : null, reactExports.isValidElement(t.action) ? t.action : t.action && tt(t.action) ? React2.createElement("button", { "data-button": true, "data-action": true, style: t.actionButtonStyle || l, onClick: (r2) => {
-    var m, c;
-    tt(t.action) && ((c = (m = t.action).onClick) == null || c.call(m, r2), !r2.defaultPrevented && $());
-  }, className: M(s == null ? void 0 : s.actionButton, (Lt = t == null ? void 0 : t.classNames) == null ? void 0 : Lt.actionButton) }, t.action.label) : null));
-};
-function _t() {
-  if (typeof window == "undefined" || typeof document == "undefined") return "ltr";
-  let n = document.documentElement.getAttribute("dir");
-  return n === "auto" || !n ? window.getComputedStyle(document.documentElement).direction : n;
+  );
 }
-function Te(n, e) {
-  let t = {};
-  return [n, e].forEach((a, u) => {
-    let f = u === 1, w = f ? "--mobile-offset" : "--offset", S = f ? ge : me;
-    function g(i) {
-      ["top", "right", "bottom", "left"].forEach((D) => {
-        t[`${w}-${D}`] = typeof i == "number" ? `${i}px` : i;
-      });
-    }
-    typeof a == "number" || typeof a == "string" ? g(a) : typeof a == "object" ? ["top", "right", "bottom", "left"].forEach((i) => {
-      a[i] === void 0 ? t[`${w}-${i}`] = S : t[`${w}-${i}`] = typeof a[i] == "number" ? `${a[i]}px` : a[i];
-    }) : g(S);
-  }), t;
-}
-reactExports.forwardRef(function(e, t) {
-  let { invert: a, position: u = "bottom-right", hotkey: f = ["altKey", "KeyT"], expand: w, closeButton: S, className: g, offset: i, mobileOffset: D, theme: T = "light", richColors: F, duration: et, style: ut, visibleToasts: ft = pe, toastOptions: l, dir: ot = _t(), gap: at = be, loadingIcon: X, icons: st, containerAriaLabel: pt = "Notifications", pauseWhenPageIsHidden: rt } = e, [B, s] = React2.useState([]), P = React2.useMemo(() => Array.from(new Set([u].concat(B.filter((d) => d.position).map((d) => d.position)))), [B, u]), [nt, it] = React2.useState([]), [Y, C] = React2.useState(false), [lt, J] = React2.useState(false), [W, H] = React2.useState(T !== "system" ? T : typeof window != "undefined" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"), A = React2.useRef(null), mt = f.join("+").replace(/Key/g, "").replace(/Digit/g, ""), L = React2.useRef(null), z = React2.useRef(false), ct = React2.useCallback((d) => {
-    s((h) => {
-      var y;
-      return (y = h.find((R) => R.id === d.id)) != null && y.delete || v.dismiss(d.id), h.filter(({ id: R }) => R !== d.id);
-    });
-  }, []);
-  return React2.useEffect(() => v.subscribe((d) => {
-    if (d.dismiss) {
-      s((h) => h.map((y) => y.id === d.id ? { ...y, delete: true } : y));
-      return;
-    }
-    setTimeout(() => {
-      vt.flushSync(() => {
-        s((h) => {
-          let y = h.findIndex((R) => R.id === d.id);
-          return y !== -1 ? [...h.slice(0, y), { ...h[y], ...d }, ...h.slice(y + 1)] : [d, ...h];
-        });
-      });
-    });
-  }), []), React2.useEffect(() => {
-    if (T !== "system") {
-      H(T);
-      return;
-    }
-    if (T === "system" && (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? H("dark") : H("light")), typeof window == "undefined") return;
-    let d = window.matchMedia("(prefers-color-scheme: dark)");
-    try {
-      d.addEventListener("change", ({ matches: h }) => {
-        H(h ? "dark" : "light");
-      });
-    } catch (h) {
-      d.addListener(({ matches: y }) => {
-        try {
-          H(y ? "dark" : "light");
-        } catch (R) {
-          console.error(R);
-        }
-      });
-    }
-  }, [T]), React2.useEffect(() => {
-    B.length <= 1 && C(false);
-  }, [B]), React2.useEffect(() => {
-    let d = (h) => {
-      var R, j;
-      f.every((p) => h[p] || h.code === p) && (C(true), (R = A.current) == null || R.focus()), h.code === "Escape" && (document.activeElement === A.current || (j = A.current) != null && j.contains(document.activeElement)) && C(false);
-    };
-    return document.addEventListener("keydown", d), () => document.removeEventListener("keydown", d);
-  }, [f]), React2.useEffect(() => {
-    if (A.current) return () => {
-      L.current && (L.current.focus({ preventScroll: true }), L.current = null, z.current = false);
-    };
-  }, [A.current]), React2.createElement("section", { ref: t, "aria-label": `${pt} ${mt}`, tabIndex: -1, "aria-live": "polite", "aria-relevant": "additions text", "aria-atomic": "false", suppressHydrationWarning: true }, P.map((d, h) => {
-    var j;
-    let [y, R] = d.split("-");
-    return B.length ? React2.createElement("ol", { key: d, dir: ot === "auto" ? _t() : ot, tabIndex: -1, ref: A, className: g, "data-sonner-toaster": true, "data-theme": W, "data-y-position": y, "data-lifted": Y && B.length > 1 && !w, "data-x-position": R, style: { "--front-toast-height": `${((j = nt[0]) == null ? void 0 : j.height) || 0}px`, "--width": `${he}px`, "--gap": `${at}px`, ...ut, ...Te(i, D) }, onBlur: (p) => {
-      z.current && !p.currentTarget.contains(p.relatedTarget) && (z.current = false, L.current && (L.current.focus({ preventScroll: true }), L.current = null));
-    }, onFocus: (p) => {
-      p.target instanceof HTMLElement && p.target.dataset.dismissible === "false" || z.current || (z.current = true, L.current = p.relatedTarget);
-    }, onMouseEnter: () => C(true), onMouseMove: () => C(true), onMouseLeave: () => {
-      lt || C(false);
-    }, onDragEnd: () => C(false), onPointerDown: (p) => {
-      p.target instanceof HTMLElement && p.target.dataset.dismissible === "false" || J(true);
-    }, onPointerUp: () => J(false) }, B.filter((p) => !p.position && h === 0 || p.position === d).map((p, _) => {
-      var O, G;
-      return React2.createElement(ve, { key: p.id, icons: st, index: _, toast: p, defaultRichColors: F, duration: (O = l == null ? void 0 : l.duration) != null ? O : et, className: l == null ? void 0 : l.className, descriptionClassName: l == null ? void 0 : l.descriptionClassName, invert: a, visibleToasts: ft, closeButton: (G = l == null ? void 0 : l.closeButton) != null ? G : S, interacting: lt, position: d, style: l == null ? void 0 : l.style, unstyled: l == null ? void 0 : l.unstyled, classNames: l == null ? void 0 : l.classNames, cancelButtonStyle: l == null ? void 0 : l.cancelButtonStyle, actionButtonStyle: l == null ? void 0 : l.actionButtonStyle, removeToast: ct, toasts: B.filter((k) => k.position == p.position), heights: nt.filter((k) => k.position == p.position), setHeights: it, expandByDefault: w, gap: at, loadingIcon: X, expanded: Y, pauseWhenPageIsHidden: rt, swipeDirections: e.swipeDirections });
-    })) : null;
-  }));
-});
 function CartPage() {
-  const [cart, setCart2] = reactExports.useState([]);
-  reactExports.useEffect(() => {
+  const [cart, setCart2] = reactExports.useState(() => getCart());
+  const [couponInput, setCouponInput] = reactExports.useState("");
+  const [appliedCoupon, setAppliedCoupon] = reactExports.useState(null);
+  const [couponError, setCouponError] = reactExports.useState("");
+  const [showConfirm, setShowConfirm] = reactExports.useState(false);
+  const quizProgress = getQuizProgress();
+  const earnedCoupons = (quizProgress == null ? void 0 : quizProgress.rewardCoupons) ?? [];
+  function refreshCart() {
     setCart2(getCart());
-  }, []);
+  }
   function updateQty(id2, qty) {
     updateCartQty(id2, qty);
-    setCart2(getCart());
+    refreshCart();
   }
   function remove(id2) {
     removeFromCart(id2);
-    setCart2(getCart());
+    refreshCart();
+    if (getCart().length === 0) {
+      setAppliedCoupon(null);
+      setCouponInput("");
+    }
+  }
+  function applyCoupon() {
+    const code = couponInput.trim().toUpperCase();
+    if (!code) {
+      setCouponError("Please enter a coupon code.");
+      return;
+    }
+    const discount2 = calculateDiscount(code, subtotal);
+    if (discount2 > 0) {
+      setAppliedCoupon(code);
+      setCouponError("");
+    } else if (earnedCoupons.includes(code)) {
+      setAppliedCoupon(code);
+      setCouponError("");
+    } else {
+      setCouponError("Invalid coupon code. Earn coupons from Games & Rewards!");
+      setAppliedCoupon(null);
+    }
+  }
+  function removeCoupon() {
+    setAppliedCoupon(null);
+    setCouponInput("");
+    setCouponError("");
   }
   function handleCheckout() {
-    ue("Checkout coming soon! 🛍️", {
-      description: "We're preparing a seamless checkout experience for you.",
-      duration: 4e3
-    });
+    setShowConfirm(true);
   }
-  const itemCount = cart.reduce((s, i) => s + i.quantity, 0);
+  function handleConfirmClose() {
+    clearCart();
+    setCart2([]);
+    setAppliedCoupon(null);
+    setCouponInput("");
+    setShowConfirm(false);
+  }
+  const itemCount = cart.reduce((s, i) => s + itemQty(i), 0);
   const subtotal = cart.reduce(
-    (sum, item) => sum + item.price * item.quantity,
+    (sum, item) => sum + item.price * itemQty(item),
     0
   );
   const deliveryFee = subtotal >= 500 ? 0 : 49;
-  const total = subtotal + deliveryFee;
-  return /* @__PURE__ */ jsxRuntimeExports.jsx(Layout, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-5 animate-fade-in-up", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pt-2 flex items-center gap-3", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        Link,
-        {
-          to: "/store",
-          className: "p-2 rounded-xl bg-card border border-border/50 text-muted-foreground hover:text-foreground transition-smooth",
-          "aria-label": "Back to store",
-          children: /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowLeft, { size: 18 })
-        }
-      ),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-2xl font-bold text-foreground font-display", children: "Your Cart" }),
-        cart.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground", children: [
-          itemCount,
-          " ",
-          itemCount === 1 ? "item" : "items"
-        ] })
-      ] })
-    ] }),
-    cart.length === 0 ? (
-      /* Empty state */
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+  const discount = appliedCoupon ? calculateDiscount(appliedCoupon, subtotal) : 0;
+  const total = subtotal + deliveryFee - discount;
+  const discountPct = appliedCoupon && subtotal > 0 ? Math.round(discount / subtotal * 100) : 0;
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(Layout, { children: [
+    showConfirm && /* @__PURE__ */ jsxRuntimeExports.jsx(OrderConfirmModal, { onClose: handleConfirmClose }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-5 animate-fade-in-up", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sticky top-0 z-10 -mx-4 px-4 py-3 bg-card/95 backdrop-blur-sm border-b border-border shadow-sm flex items-center gap-3 mb-1", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          Link,
+          {
+            to: "/store",
+            className: "p-2 rounded-xl bg-secondary hover:bg-secondary/70 text-muted-foreground hover:text-foreground transition-smooth",
+            "aria-label": "Back to store",
+            "data-ocid": "back-to-store",
+            children: /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowLeft, { className: "w-4 h-4" })
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-1 min-w-0", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-xl font-display font-bold text-foreground", children: "Your Cart" }),
+          cart.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground", children: [
+            itemCount,
+            " ",
+            itemCount === 1 ? "item" : "items"
+          ] })
+        ] }),
+        cart.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx(
+          Link,
+          {
+            to: "/store",
+            className: "text-xs text-primary font-semibold hover:underline",
+            "data-ocid": "continue-shopping",
+            children: "Continue Shopping"
+          }
+        )
+      ] }),
+      cart.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsxs(
         "div",
         {
           className: "flex flex-col items-center justify-center py-16 gap-4 text-center",
           "data-ocid": "cart-empty",
           children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "div",
-              {
-                className: "w-20 h-20 rounded-3xl flex items-center justify-center",
-                style: {
-                  background: "linear-gradient(135deg, oklch(0.96 0.04 355) 0%, oklch(0.94 0.05 290) 100%)"
-                },
-                children: /* @__PURE__ */ jsxRuntimeExports.jsx(ShoppingBag, { size: 32, className: "text-primary/60" })
-              }
-            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-24 h-24 rounded-3xl gradient-rose flex items-center justify-center shadow-md", children: /* @__PURE__ */ jsxRuntimeExports.jsx(ShoppingBag, { className: "w-10 h-10 text-primary-foreground" }) }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold text-foreground text-lg", children: "Your cart is empty" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground mt-1", children: "Add some wellness products to get started" })
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-lg font-semibold text-foreground", children: "Your cart is empty" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground mt-1", children: "Discover wellness products curated for you" })
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/store", "data-ocid": "browse-store-btn", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { className: "mt-1 rounded-xl px-6", children: "Browse Store" }) })
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/store", "data-ocid": "browse-store-btn", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { className: "gradient-rose text-primary-foreground rounded-2xl px-8", children: "Browse Store" }) })
           ]
         }
-      )
-    ) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-col gap-3", "data-ocid": "cart-items", children: cart.map((item) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
-        "div",
-        {
-          className: "bg-card rounded-2xl border border-border/50 p-4 flex gap-3",
-          style: {
-            boxShadow: "0 2px 8px oklch(0.18 0.04 15 / 0.07), 0 1px 2px oklch(0.18 0.04 15 / 0.04)"
-          },
-          "data-ocid": `cart-item-${item.id}`,
-          children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "div",
-              {
-                className: "w-14 h-14 rounded-xl flex items-center justify-center text-2xl shrink-0",
-                style: {
-                  background: "linear-gradient(135deg, oklch(0.96 0.04 355) 0%, oklch(0.94 0.05 290) 100%)"
-                },
-                children: item.image
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-1 min-w-0", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold text-sm text-foreground line-clamp-2 leading-tight", children: item.name }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[11px] text-muted-foreground mt-0.5", children: item.category }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-primary font-bold text-sm mt-1", children: [
-                "₹",
-                item.price.toLocaleString("en-IN")
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between mt-2", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1.5 bg-muted/50 rounded-lg p-1", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "button",
-                    {
-                      type: "button",
-                      onClick: () => updateQty(item.id, item.quantity - 1),
-                      "data-ocid": `qty-minus-${item.id}`,
-                      className: "w-7 h-7 rounded-md flex items-center justify-center hover:bg-card transition-smooth text-muted-foreground hover:text-foreground",
-                      "aria-label": "Decrease quantity",
-                      children: /* @__PURE__ */ jsxRuntimeExports.jsx(Minus, { size: 12 })
-                    }
-                  ),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm font-bold text-foreground w-5 text-center", children: item.quantity }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "button",
-                    {
-                      type: "button",
-                      onClick: () => updateQty(item.id, item.quantity + 1),
-                      "data-ocid": `qty-plus-${item.id}`,
-                      className: "w-7 h-7 rounded-md flex items-center justify-center hover:bg-card transition-smooth text-muted-foreground hover:text-foreground",
-                      "aria-label": "Increase quantity",
-                      children: /* @__PURE__ */ jsxRuntimeExports.jsx(Plus, { size: 12 })
-                    }
-                  )
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-xs font-semibold text-muted-foreground", children: [
-                    "₹",
-                    (item.price * item.quantity).toLocaleString("en-IN")
-                  ] }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "button",
-                    {
-                      type: "button",
-                      onClick: () => remove(item.id),
-                      "data-ocid": `remove-${item.id}`,
-                      className: "p-1.5 text-muted-foreground hover:text-destructive transition-smooth rounded-lg hover:bg-destructive/10",
-                      "aria-label": "Remove item",
-                      children: /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { size: 14 })
-                    }
-                  )
-                ] })
-              ] })
-            ] })
-          ]
-        },
-        item.id
-      )) }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(
-        "div",
-        {
-          className: "bg-card rounded-2xl border border-border/50 p-4",
-          style: {
-            boxShadow: "0 2px 8px oklch(0.18 0.04 15 / 0.07), 0 1px 2px oklch(0.18 0.04 15 / 0.04)"
-          },
-          "data-ocid": "order-summary",
-          children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "font-semibold text-foreground mb-3 font-display", children: "Order Summary" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2.5 text-sm", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex justify-between text-muted-foreground", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-                  "Subtotal (",
-                  itemCount,
-                  " ",
-                  itemCount === 1 ? "item" : "items",
-                  ")"
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-                  "₹",
-                  subtotal.toLocaleString("en-IN")
-                ] })
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex justify-between text-muted-foreground", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Delivery" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx(
-                  "span",
+      ) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-col gap-3", "data-ocid": "cart-items-list", children: cart.map((item) => {
+          const key = itemKey(item);
+          const qty = itemQty(item);
+          const img = itemImage(item);
+          const lineTotal = item.price * qty;
+          return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "div",
+            {
+              className: "bg-card rounded-2xl border border-border/40 p-3 flex gap-3 card-elevated",
+              "data-ocid": `cart-item-${key}`,
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-[60px] h-[60px] rounded-xl overflow-hidden shrink-0 bg-secondary/40", children: img.startsWith("http") ? /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "img",
                   {
-                    className: deliveryFee === 0 ? "text-emerald-600 font-medium" : "",
-                    children: deliveryFee === 0 ? "Free 🎉" : `₹${deliveryFee}`
+                    src: img,
+                    alt: item.name,
+                    className: "w-full h-full object-cover",
+                    loading: "lazy"
+                  }
+                ) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-full h-full gradient-rose flex items-center justify-center", children: /* @__PURE__ */ jsxRuntimeExports.jsx(ShoppingBag, { className: "w-5 h-5 text-primary-foreground" }) }) }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-1 min-w-0", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start justify-between gap-2", children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold text-xs text-foreground line-clamp-2 leading-snug flex-1 min-w-0", children: item.name }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsx(
+                      "button",
+                      {
+                        type: "button",
+                        onClick: () => remove(key),
+                        "data-ocid": `remove-item-${key}`,
+                        className: "shrink-0 p-1 text-muted-foreground hover:text-destructive transition-smooth rounded-lg hover:bg-destructive/10",
+                        "aria-label": `Remove ${item.name} from cart`,
+                        children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { className: "w-3.5 h-3.5" })
+                      }
+                    )
+                  ] }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-primary font-bold text-sm mt-0.5", children: [
+                    "₹",
+                    item.price.toLocaleString("en-IN")
+                  ] }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between mt-2", children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1 bg-muted/40 rounded-xl p-0.5", children: [
+                      /* @__PURE__ */ jsxRuntimeExports.jsx(
+                        "button",
+                        {
+                          type: "button",
+                          onClick: () => updateQty(key, qty - 1),
+                          "data-ocid": `qty-minus-${key}`,
+                          className: "w-7 h-7 rounded-lg flex items-center justify-center hover:bg-card transition-smooth text-muted-foreground hover:text-foreground",
+                          "aria-label": "Decrease quantity",
+                          children: /* @__PURE__ */ jsxRuntimeExports.jsx(Minus, { className: "w-3 h-3" })
+                        }
+                      ),
+                      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm font-bold text-foreground w-6 text-center", children: qty }),
+                      /* @__PURE__ */ jsxRuntimeExports.jsx(
+                        "button",
+                        {
+                          type: "button",
+                          onClick: () => updateQty(key, qty + 1),
+                          "data-ocid": `qty-plus-${key}`,
+                          className: "w-7 h-7 rounded-lg flex items-center justify-center hover:bg-card transition-smooth text-muted-foreground hover:text-foreground",
+                          "aria-label": "Increase quantity",
+                          children: /* @__PURE__ */ jsxRuntimeExports.jsx(Plus, { className: "w-3 h-3" })
+                        }
+                      )
+                    ] }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-xs font-semibold text-muted-foreground", children: [
+                      "Subtotal:",
+                      " ",
+                      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-foreground", children: [
+                        "₹",
+                        lineTotal.toLocaleString("en-IN")
+                      ] })
+                    ] })
+                  ] })
+                ] })
+              ]
+            },
+            key
+          );
+        }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "div",
+          {
+            className: "bg-card rounded-2xl border border-border/40 p-4 card-elevated",
+            "data-ocid": "coupon-section",
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 mb-3", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(Tag, { className: "w-4 h-4 text-primary" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "font-semibold text-sm text-foreground", children: "Apply Coupon" }),
+                earnedCoupons.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-xs text-muted-foreground", children: [
+                  "(",
+                  earnedCoupons.length,
+                  " earned)"
+                ] })
+              ] }),
+              appliedCoupon ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2.5", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-emerald-600 font-bold text-lg", children: "✓" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-bold text-emerald-700", children: appliedCoupon }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-emerald-600", children: [
+                      discountPct,
+                      "% discount applied! You save ₹",
+                      discount.toLocaleString("en-IN")
+                    ] })
+                  ] })
+                ] }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: removeCoupon,
+                    className: "text-emerald-600 hover:text-emerald-800 transition-smooth",
+                    "aria-label": "Remove coupon",
+                    "data-ocid": "remove-coupon",
+                    children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { className: "w-4 h-4" })
                   }
                 )
-              ] }),
-              subtotal < 500 && /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-[11px] text-primary/70 bg-primary/5 rounded-lg px-2.5 py-1.5", children: [
-                "Add ₹",
-                (500 - subtotal).toLocaleString("en-IN"),
-                " more for free delivery"
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx(Separator, {}),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex justify-between font-bold text-foreground text-base", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Total" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-                  "₹",
-                  total.toLocaleString("en-IN")
+              ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex gap-2", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(
+                    Input,
+                    {
+                      value: couponInput,
+                      onChange: (e) => {
+                        setCouponInput(e.target.value.toUpperCase());
+                        setCouponError("");
+                      },
+                      placeholder: "Enter coupon code (e.g. CYRAXXXX)",
+                      className: "flex-1 h-10 text-sm rounded-xl border-border/60 uppercase",
+                      "data-ocid": "coupon-input",
+                      onKeyDown: (e) => {
+                        if (e.key === "Enter") applyCoupon();
+                      }
+                    }
+                  ),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(
+                    Button,
+                    {
+                      onClick: applyCoupon,
+                      variant: "secondary",
+                      className: "h-10 px-4 rounded-xl font-semibold text-sm",
+                      "data-ocid": "apply-coupon-btn",
+                      children: "Apply"
+                    }
+                  )
+                ] }),
+                couponError && /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-destructive mt-2 flex items-center gap-1", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "✗" }),
+                  " ",
+                  couponError
+                ] }),
+                earnedCoupons.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-wrap gap-1.5 mt-2", children: earnedCoupons.slice(0, 4).map((code) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: () => {
+                      setCouponInput(code);
+                      setCouponError("");
+                    },
+                    "data-ocid": `earned-coupon-${code}`,
+                    className: "text-[10px] font-mono font-semibold px-2 py-1 bg-primary/10 text-primary rounded-lg border border-primary/20 hover:bg-primary/20 transition-smooth",
+                    children: code
+                  },
+                  code
+                )) }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[10px] text-muted-foreground mt-2", children: "💡 Earn coupon codes by completing quizzes in Games & Rewards" })
+              ] })
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "div",
+          {
+            className: "bg-card rounded-2xl border border-border/40 p-4 card-elevated",
+            "data-ocid": "order-summary",
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "font-display font-semibold text-foreground mb-3", children: "Order Summary" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2.5 text-sm", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex justify-between text-muted-foreground", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+                    "Subtotal (",
+                    itemCount,
+                    " ",
+                    itemCount === 1 ? "item" : "items",
+                    ")"
+                  ] }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+                    "₹",
+                    subtotal.toLocaleString("en-IN")
+                  ] })
+                ] }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex justify-between text-muted-foreground", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Delivery" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(
+                    "span",
+                    {
+                      className: deliveryFee === 0 ? "text-emerald-600 font-medium" : "",
+                      children: deliveryFee === 0 ? "Free 🎉" : `₹${deliveryFee}`
+                    }
+                  )
+                ] }),
+                subtotal < 500 && /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-[11px] text-primary/70 bg-primary/5 rounded-lg px-3 py-2", children: [
+                  "Add ₹",
+                  (500 - subtotal).toLocaleString("en-IN"),
+                  " more for free delivery"
+                ] }),
+                discount > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex justify-between text-emerald-600 font-medium", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+                    "Discount (",
+                    discountPct,
+                    "% off)"
+                  ] }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+                    "−₹",
+                    discount.toLocaleString("en-IN")
+                  ] })
+                ] }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(Separator, {}),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex justify-between font-bold text-foreground text-base", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Total" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+                    "₹",
+                    total.toLocaleString("en-IN")
+                  ] })
                 ] })
               ] })
-            ] })
-          ]
-        }
-      ),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(
-        "button",
-        {
-          type: "button",
-          onClick: handleCheckout,
-          "data-ocid": "checkout-btn",
-          className: "w-full py-4 rounded-2xl text-sm font-semibold text-primary-foreground transition-smooth hover:opacity-90 active:scale-[0.98]",
-          style: {
-            background: "linear-gradient(135deg, oklch(0.60 0.20 15) 0%, oklch(0.52 0.18 340) 100%)",
-            boxShadow: "0 4px 14px oklch(0.55 0.22 25 / 0.35)"
-          },
-          children: [
-            "Proceed to Checkout — ₹",
-            total.toLocaleString("en-IN")
-          ]
-        }
-      ),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground text-center pb-2", children: "🔒 Secure checkout · Free returns within 7 days" })
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            type: "button",
+            onClick: handleCheckout,
+            "data-ocid": "checkout-btn",
+            className: "w-full py-4 rounded-2xl text-sm font-bold text-primary-foreground transition-smooth hover:opacity-90 active:scale-[0.98] gradient-rose",
+            style: {
+              boxShadow: "0 4px 16px oklch(0.55 0.22 25 / 0.32)"
+            },
+            children: [
+              "Proceed to Checkout — ₹",
+              total.toLocaleString("en-IN")
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-center gap-4 text-[11px] text-muted-foreground pb-2", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "🔒 Secure checkout" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "·" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Free returns within 7 days" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "·" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "₹500+ free delivery" })
+        ] })
+      ] })
     ] })
-  ] }) });
+  ] });
 }
 const QNA = [
+  // PERIOD & CYCLE
   {
-    keywords: ["period", "menstrual cycle", "cycle length"],
-    response: "A typical menstrual cycle lasts between 21 to 35 days, with an average of 28 days. The cycle begins on the first day of your period and ends the day before your next period starts. Cycle length can vary naturally from month to month — mild variation is completely normal. 🌸"
+    keywords: [
+      "how long is a normal period",
+      "how long period last",
+      "period duration",
+      "period days"
+    ],
+    response: "A typical period lasts 3–7 days, though anywhere from 2–8 days can be normal. Everyone's body is a little different! 🌸"
   },
   {
-    keywords: ["ovulation", "ovulate", "fertile"],
-    response: "Ovulation typically occurs around day 14 of a 28-day cycle. Your fertile window spans 5–6 days around ovulation — roughly days 10 to 17. Signs include mild pelvic pain (mittelschmerz), increased clear and stretchy discharge, and a slight rise in basal body temperature. ✨"
+    keywords: [
+      "normal cycle length",
+      "how long is a cycle",
+      "cycle 28 days",
+      "cycle length"
+    ],
+    response: "A typical menstrual cycle is 21–35 days. The average is 28 days, but everyone's is unique to them. 💕"
   },
   {
-    keywords: ["pms", "premenstrual", "irritable before period"],
-    response: "PMS (Premenstrual Syndrome) includes emotional and physical symptoms like mood swings, bloating, breast tenderness, and fatigue in the days before your period. These are caused by hormonal shifts after ovulation. Regular exercise, adequate sleep, and reducing caffeine can all help manage symptoms effectively. 💛"
+    keywords: ["period late", "period delayed", "late period", "missed period"],
+    response: "Periods can be late due to stress, changes in weight, intense exercise, illness, travel, or hormonal changes. If it's more than a week late and you're concerned, a home test or doctor visit can provide clarity. 🌿"
   },
   {
-    keywords: ["pcos", "polycystic", "irregular periods"],
-    response: "PCOS (Polycystic Ovary Syndrome) is a hormonal condition that can cause irregular periods, excess androgens, and small cysts on the ovaries. Common signs include infrequent or prolonged periods, acne, and unexpected weight changes. PCOS is very manageable — a gynecologist can offer personalized guidance tailored to you. 💜"
+    keywords: ["period early", "period came early", "early period"],
+    response: "Periods can arrive a bit early due to stress, hormonal fluctuations, or changes in routine. Occasional variation of a few days is completely normal. 💛"
   },
   {
-    keywords: ["cramp", "pain", "dysmenorrhea"],
-    response: "Menstrual cramps (dysmenorrhea) are caused by uterine contractions and are very common. Mild to moderate cramps are normal. Applying a warm heat pack to your lower abdomen, staying well-hydrated, and gentle movement can help ease discomfort. If cramps are severe and disrupt your daily activities, it's worth discussing with a healthcare provider. 🌿"
+    keywords: ["irregular period", "irregular cycle", "what causes irregular"],
+    response: "Irregular periods can be caused by stress, PCOS, thyroid issues, significant weight changes, over-exercise, or hormonal imbalances. Tracking your cycle helps identify patterns. 📅"
   },
   {
-    keywords: ["discharge", "white discharge", "clear discharge"],
-    response: "Vaginal discharge is a natural and healthy part of the menstrual cycle. Clear or white discharge is typically normal — it helps keep the vagina clean and naturally increases around ovulation. A change in color (yellow, green, grey), unusual odor, or altered texture may indicate an infection and warrants medical attention. 🌼"
+    keywords: ["what is pcos", "pcos meaning", "polycystic ovary"],
+    response: "PCOS (Polycystic Ovary Syndrome) is a hormonal condition affecting some women. Signs include irregular periods, excess androgen, and small cysts on ovaries. It's very manageable with the right support! 💜"
   },
   {
-    keywords: ["spotting", "light bleeding", "bleeding between periods"],
-    response: "Spotting between periods can occur due to hormonal fluctuations, stress, missed contraceptive pills, or ovulation. Occasional spotting is usually not a cause for concern, but repeated or unexplained spotting should be evaluated by a healthcare professional to rule out any underlying causes. 🔍"
+    keywords: [
+      "how do i know if i have pcos",
+      "do i have pcos",
+      "pcos symptoms",
+      "pcos signs"
+    ],
+    response: "Signs of PCOS can include irregular or missed periods, weight gain, acne, excess hair growth, and difficulty conceiving. A doctor can diagnose PCOS through blood tests and ultrasound. 🔍"
   },
   {
-    keywords: ["nutrition", "food", "diet", "eat"],
-    response: "Your nutritional needs shift beautifully across your cycle. During your period: focus on iron-rich foods (leafy greens, lentils, red meat) and stay hydrated. In the follicular phase: eat fresh fruits and light proteins. During ovulation: zinc-rich foods like seeds and seafood support hormone balance. In the luteal phase: magnesium-rich foods like dark chocolate, nuts, and bananas can ease PMS symptoms. 🥗"
+    keywords: [
+      "painful period",
+      "painful periods",
+      "why periods painful",
+      "period pain cause"
+    ],
+    response: "Cramping happens when your uterus contracts to shed its lining. Mild to moderate pain is normal. Heat therapy, gentle exercise, and staying hydrated can help. Severe pain that disrupts daily life is worth discussing with a doctor. 🌿"
+  },
+  // OVULATION
+  {
+    keywords: [
+      "when do i ovulate",
+      "when does ovulation happen",
+      "ovulation timing"
+    ],
+    response: "Ovulation typically happens around day 14 of a 28-day cycle — roughly in the middle. Signs include a slight rise in temperature, clear egg-white discharge, and sometimes mild cramping. ✨"
   },
   {
-    keywords: ["exercise", "workout", "fitness"],
-    response: "Exercise benefits shift with your cycle. During your period, gentle yoga and walking are restorative. In the follicular phase, your energy rises — try cardio or pilates. Around ovulation, peak energy supports high-intensity workouts. In the luteal phase, calmer activities like yoga and stretching help regulate mood and energy. 🧘‍♀️"
+    keywords: ["what is ovulation", "ovulation meaning", "how ovulation works"],
+    response: "Ovulation is when one of your ovaries releases an egg. It typically happens once per cycle and is your most fertile time. The egg can be fertilized for about 12–24 hours after release. 🌸"
   },
   {
-    keywords: ["hygiene", "clean", "vaginal health"],
-    response: "Good menstrual hygiene involves changing your pad or tampon every 4–6 hours, even on lighter days. Use unscented, gentle products to avoid irritation. Rinse externally with warm water — the vagina is beautifully self-cleaning and does not require internal washing. Wearing breathable cotton underwear also supports long-term vaginal health. 💧"
+    keywords: ["fertile window", "fertile days", "fertility window"],
+    response: "Your fertile window is approximately days 10–16 of a 28-day cycle (around 5 days before ovulation and 1 day after). Sperm can survive up to 5 days, making this the window of highest conception chance. 💕"
   },
   {
-    keywords: ["pregnancy", "pregnant", "missed period"],
-    response: "A missed or delayed period can result from many factors: stress, significant weight changes, illness, hormonal imbalance, or pregnancy. If your period is consistently late and you are sexually active, taking a pregnancy test can provide clarity. If you notice repeated changes to your cycle, consulting a healthcare provider is the best next step. 🌱"
+    keywords: [
+      "how to track ovulation",
+      "track ovulation",
+      "ovulation tracking"
+    ],
+    response: "You can track ovulation by monitoring basal body temperature (it rises slightly), cervical mucus (becomes clear and stretchy), ovulation predictor kits, or apps like CyraSense that predict based on your cycle data! 📱"
+  },
+  // PREGNANCY
+  {
+    keywords: ["am i pregnant", "could i be pregnant"],
+    response: "I can't determine that for you, but common early signs include a missed period, mild cramping, breast tenderness, fatigue, and nausea. A home pregnancy test is the most reliable first step. 💕"
   },
   {
-    keywords: ["hormone", "estrogen", "progesterone", "testosterone"],
-    response: "The menstrual cycle is orchestrated by four key hormones: estrogen (drives the follicular phase and triggers ovulation), progesterone (supports the luteal phase and early pregnancy), FSH (stimulates follicle growth), and LH (triggers the egg's release). Hormonal imbalances can affect cycle regularity, mood, skin, and energy levels. 🔬"
+    keywords: [
+      "early signs of pregnancy",
+      "pregnancy symptoms",
+      "signs of pregnancy"
+    ],
+    response: "Early pregnancy signs can include a missed or late period, fatigue, tender breasts, mild nausea, light spotting (implantation), and frequent urination. A pregnancy test confirms this. 🌱"
   },
   {
-    keywords: ["luteal", "luteal phase"],
-    response: "The luteal phase begins after ovulation (around day 15) and lasts until your period starts — typically 12–14 days. Progesterone rises to prepare the uterine lining. If pregnancy does not occur, progesterone drops, triggering your period. This phase is when PMS symptoms most commonly appear, so extra self-care goes a long way. 🌙"
+    keywords: [
+      "pregnancy test",
+      "when to take pregnancy test",
+      "how soon pregnancy test"
+    ],
+    response: "Home pregnancy tests are most accurate from the first day of a missed period. Some sensitive tests can detect pregnancy a few days earlier. 🩺"
   },
   {
-    keywords: ["follicular", "follicular phase"],
-    response: "The follicular phase starts on day 1 of your period and continues until ovulation. Estrogen rises, a follicle matures in your ovary, and the uterine lining rebuilds. Energy and mood often improve noticeably during this phase — many people feel their best in the week after their period ends. Embrace that energy! ☀️"
+    keywords: ["implantation bleeding", "implantation spotting"],
+    response: "Implantation bleeding is light spotting that can occur about 10–14 days after conception when the fertilized egg attaches to the uterus. It's usually lighter and shorter than a period. 🌸"
+  },
+  // SYMPTOMS
+  {
+    keywords: ["bloating during period", "why am i bloated", "period bloating"],
+    response: "Hormonal changes, particularly prostaglandins, cause water retention and gas during menstruation. Reducing salt and caffeine, staying hydrated, and gentle movement can help reduce bloating. 💧"
+  },
+  {
+    keywords: [
+      "headache during period",
+      "period headache",
+      "hormonal headache"
+    ],
+    response: "Hormonal headaches are common, often triggered by the drop in estrogen before or during your period. Staying hydrated, managing stress, and regular sleep can help. 💆‍♀️"
+  },
+  {
+    keywords: [
+      "tired during period",
+      "fatigue period",
+      "exhausted period",
+      "why so tired"
+    ],
+    response: "Fatigue during menstruation is very common! Your body is working hard. Iron loss, hormonal shifts, and disrupted sleep all contribute. Iron-rich foods and adequate rest help. 💛"
+  },
+  {
+    keywords: ["what is pms", "pms symptoms", "premenstrual syndrome"],
+    response: "PMS (Premenstrual Syndrome) refers to physical and emotional symptoms in the 1–2 weeks before your period. Common symptoms include mood changes, bloating, breast tenderness, and fatigue. It's very common and manageable! 🌸"
+  },
+  {
+    keywords: ["what is pmdd", "pmdd symptoms", "premenstrual dysphoric"],
+    response: "PMDD (Premenstrual Dysphoric Disorder) is a more severe form of PMS where mood symptoms significantly affect daily life. If PMS feels overwhelming, speaking with a doctor about PMDD is a good step. 💜"
+  },
+  {
+    keywords: [
+      "spotting between periods",
+      "bleeding between periods",
+      "mid cycle spotting"
+    ],
+    response: "Spotting between periods can be due to ovulation, hormonal changes, starting/changing contraception, or stress. Occasional spotting is often normal, but frequent or unusual spotting is worth discussing with a doctor. 🔍"
+  },
+  {
+    keywords: [
+      "breast tenderness",
+      "sore breasts before period",
+      "tender breasts"
+    ],
+    response: "Yes! Breast tenderness is very common in the week or two before your period due to hormonal fluctuations. A supportive bra and reducing caffeine can help. 💕"
+  },
+  {
+    keywords: ["cramp", "cramping", "menstrual cramp", "pain relief period"],
+    response: "Menstrual cramps are caused by uterine contractions. Heat packs, staying hydrated, gentle yoga, and over-the-counter pain relief can help ease cramps. If they're severe or debilitating, do check with a healthcare provider. 🌿"
+  },
+  // HYGIENE
+  {
+    keywords: ["how often change pad", "change pad", "pad hygiene"],
+    response: "Pads should be changed every 4–6 hours, or sooner if heavily saturated. At night, use an overnight pad designed for longer wear. 🌸"
+  },
+  {
+    keywords: ["how long wear tampon", "tampon duration", "tampon hours"],
+    response: "Tampons should be worn for no more than 8 hours to reduce the risk of TSS (Toxic Shock Syndrome). Change every 4–6 hours, or when saturated. 💧"
+  },
+  {
+    keywords: ["menstrual cup", "how to use cup", "cup hygiene"],
+    response: "A menstrual cup is inserted folded and opens inside to form a seal. It can be worn for up to 12 hours. Empty, rinse with clean water, and reinsert. Sterilize between cycles by boiling. ♻️"
+  },
+  {
+    keywords: [
+      "vaginal discharge",
+      "discharge normal",
+      "white discharge",
+      "clear discharge"
+    ],
+    response: "Yes! Vaginal discharge is a natural part of your cycle. It changes throughout the month — from minimal after your period, to clear and stretchy around ovulation. What's not normal: strong odor, yellow/green color, or itching. 🌼"
+  },
+  // NUTRITION
+  {
+    keywords: ["eat during period", "food during period", "what to eat period"],
+    response: "During your period, iron-rich foods (leafy greens, lentils, red meat) help replenish what's lost. Magnesium-rich foods (dark chocolate, bananas, nuts) can ease cramps. Stay hydrated and limit salt and caffeine. 🥗"
+  },
+  {
+    keywords: ["foods help cramps", "food for cramps", "cramp relief food"],
+    response: "Foods that can help with cramps: bananas (magnesium), turmeric (anti-inflammatory), ginger tea, dark chocolate, leafy greens, and omega-3 rich foods like salmon. Avoid excess caffeine and salty snacks. 🍫"
+  },
+  {
+    keywords: [
+      "vitamins period pain",
+      "vitamins for period",
+      "supplements period"
+    ],
+    response: "Magnesium can reduce cramp severity. Vitamin D supports hormonal balance. Omega-3 fatty acids have anti-inflammatory effects. Vitamin B6 helps with PMS mood symptoms. Always talk to a doctor before starting supplements. 💊"
+  },
+  {
+    keywords: [
+      "caffeine period",
+      "coffee period",
+      "does caffeine affect period"
+    ],
+    response: "Caffeine can worsen cramps and breast tenderness for some people. It may also affect sleep and hormone balance. Reducing caffeine during your luteal phase and period can help some people feel better. ☕"
+  },
+  // EXERCISE
+  {
+    keywords: [
+      "exercise during period",
+      "workout period",
+      "can i exercise period"
+    ],
+    response: "Absolutely! Light exercise like yoga, walking, and stretching can actually reduce cramps and improve mood. Listen to your body — some days you'll feel great for a workout, others call for gentle movement. 🧘‍♀️"
+  },
+  {
+    keywords: [
+      "best exercise period",
+      "exercise for period",
+      "what exercise period"
+    ],
+    response: "Gentle yoga (child's pose, butterfly pose), walking, and light stretching are great during menstruation. Avoid very high-intensity exercise if you're experiencing significant cramping. 🌿"
+  },
+  {
+    keywords: ["exercise pms", "workout pms", "exercise help pms"],
+    response: "Yes! Regular exercise, especially aerobic activity, can significantly reduce PMS symptoms including mood changes, bloating, and fatigue. Even 20–30 minutes of movement helps. 💪"
+  },
+  // GENERAL WELLNESS
+  {
+    keywords: [
+      "stress affect period",
+      "stress period",
+      "how stress affects cycle"
+    ],
+    response: "Stress triggers cortisol release, which can disrupt the hormonal signals that regulate your cycle. This can cause late periods, shorter cycles, or missed periods. Managing stress with sleep, movement, and relaxation helps. 🧘"
+  },
+  {
+    keywords: ["how much sleep", "sleep women", "sleep health"],
+    response: "Most adults need 7–9 hours of sleep. During your luteal phase and period, you may need a little extra. Good sleep helps regulate hormones, mood, and energy. 🌙"
+  },
+  {
+    keywords: ["how to track cycle", "track my period", "cycle tracking"],
+    response: "The easiest way is to note the first day of each period. Over time, you can identify your average cycle length. CyraSense helps predict your phases, fertile window, and next period based on your data! 📅"
+  },
+  {
+    keywords: ["healthy bmi", "bmi women", "healthy weight"],
+    response: "A healthy BMI is generally considered 18.5–24.9. However, BMI is just one measure — muscle mass, bone density, and individual factors matter too. Focus on how you feel, not just a number. 💕"
+  },
+  // HORMONES & PHASES
+  {
+    keywords: ["hormone", "estrogen", "progesterone", "hormonal balance"],
+    response: "The menstrual cycle is orchestrated by four key hormones: estrogen (drives the follicular phase), progesterone (supports the luteal phase), FSH (stimulates follicle growth), and LH (triggers ovulation). Imbalances can affect cycle regularity, mood, skin, and energy. 🔬"
+  },
+  {
+    keywords: ["luteal phase", "luteal"],
+    response: "The luteal phase begins after ovulation and lasts until your period starts — typically 12–14 days. Progesterone rises to prepare the uterine lining. This phase is when PMS symptoms most commonly appear, so extra self-care goes a long way. 🌙"
+  },
+  {
+    keywords: ["follicular phase", "follicular"],
+    response: "The follicular phase starts on day 1 of your period and continues until ovulation. Estrogen rises, a follicle matures, and the uterine lining rebuilds. Energy and mood often improve noticeably — many people feel their best in the week after their period ends. ☀️"
   }
 ];
-const FALLBACK = "I focus on women's health topics. Let me assist you within that area. You can ask me about your menstrual cycle, ovulation, PMS, PCOS, nutrition, hygiene, hormones, and more. 💕";
-const WELCOME_TEXT = "Hello! I'm CyraSense's health assistant. I'm here to answer your questions about women's health — cycles, ovulation, nutrition, hygiene, and more. How can I help you today? 🌸";
+const HEALTH_KEYWORDS = [
+  "period",
+  "cycle",
+  "menstrual",
+  "menstruation",
+  "ovulat",
+  "fertil",
+  "pms",
+  "pmdd",
+  "pcos",
+  "cramp",
+  "bleed",
+  "spotting",
+  "discharge",
+  "hormone",
+  "estrogen",
+  "progesterone",
+  "pregnancy",
+  "pregnant",
+  "implantation",
+  "luteal",
+  "follicular",
+  "ovary",
+  "uterus",
+  "vagina",
+  "hygiene",
+  "tampon",
+  "pad",
+  "cup",
+  "nutrition",
+  "iron",
+  "magnesium",
+  "vitamin",
+  "supplement",
+  "exercise",
+  "yoga",
+  "fitness",
+  "sleep",
+  "stress",
+  "mood",
+  "bloat",
+  "fatigue",
+  "tired",
+  "headache",
+  "breast",
+  "caffeine",
+  "food",
+  "eat",
+  "diet",
+  "bmi",
+  "weight",
+  "health",
+  "pain",
+  "symptom",
+  "test",
+  "doctor",
+  "gynaecologist",
+  "gynecologist",
+  "delay",
+  "late",
+  "early",
+  "irregular",
+  "track",
+  "log",
+  "cyrasense"
+];
+const GREETINGS = [
+  "hi",
+  "hello",
+  "hey",
+  "hii",
+  "good morning",
+  "good evening",
+  "namaste"
+];
+const THANKS = ["thanks", "thank you", "thank u", "thx", "ty"];
+const GREETING_RESPONSE = "Hello! I'm Cyra, your health companion 💕 I'm here to help with questions about your menstrual health, cycle, nutrition, and wellness. What would you like to know? 🌸";
+const THANKS_RESPONSE = "You're so welcome! Take care of yourself — you deserve it. 🌸 Is there anything else I can help you with?";
+const WELCOME_TEXT = "Hi! I'm Cyra, your health companion. I'm here to help with questions about your menstrual health, cycle, nutrition, and wellness. What would you like to know? 🌸";
+const FALLBACK = "I'm specialized in women's health topics. I'm not the best resource for that, but I'm happy to help with anything about your cycle, symptoms, or wellness! 💕";
 const TOPIC_CHIPS = [
-  {
-    label: "Cycle Phases",
-    query: "Tell me about cycle phases and the follicular phase"
-  },
-  {
-    label: "Ovulation",
-    query: "How does ovulation work and what is the fertile window?"
-  },
-  { label: "PMS", query: "What is PMS and premenstrual syndrome?" },
-  { label: "PCOS", query: "What is PCOS and polycystic ovary syndrome?" },
-  {
-    label: "Nutrition",
-    query: "What foods and diet should I follow during my cycle?"
-  },
-  { label: "Hygiene", query: "What are tips for vaginal health and hygiene?" },
-  {
-    label: "Hormones",
-    query: "How do hormones like estrogen and progesterone affect my cycle?"
-  }
+  { label: "Period Basics", query: "how long is a normal period" },
+  { label: "Ovulation", query: "what is ovulation and when does it happen" },
+  { label: "PMS", query: "what is pms and premenstrual syndrome" },
+  { label: "PCOS", query: "what is pcos polycystic ovary" },
+  { label: "Cramps", query: "why are my periods painful cramp relief" },
+  { label: "Nutrition", query: "what should i eat during my period food" },
+  { label: "Hygiene", query: "how often change pad tampon hygiene" },
+  { label: "Pregnancy", query: "early signs of pregnancy symptoms" }
 ];
 function getBotResponse(input) {
-  const lower = input.toLowerCase();
+  const lower = input.toLowerCase().trim();
+  if (GREETINGS.some((g) => lower === g || lower.startsWith(`${g} `))) {
+    return GREETING_RESPONSE;
+  }
+  if (THANKS.some((t) => lower.includes(t))) {
+    return THANKS_RESPONSE;
+  }
   for (const pair of QNA) {
-    if (pair.keywords.some((kw) => lower.includes(kw))) {
+    if (pair.keywords.some((kw) => lower.includes(kw.toLowerCase()))) {
       return pair.response;
     }
   }
-  return FALLBACK;
+  const hasHealthContext = HEALTH_KEYWORDS.some((kw) => lower.includes(kw));
+  if (!hasHealthContext) {
+    return FALLBACK;
+  }
+  return "That's a great question! I'm best equipped to help with menstrual cycles, ovulation, symptoms, nutrition, hygiene, and general women's wellness. Could you rephrase so I can give you the most helpful answer? 🌸";
 }
 function formatTime(date) {
   return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -30330,7 +31101,7 @@ function ChatbotPage() {
     setMessages((prev) => [...prev, userMsg]);
     setInput("");
     setIsTyping(true);
-    const delay2 = 700 + Math.random() * 700;
+    const delay2 = 600 + Math.random() * 500;
     setTimeout(() => {
       const botMsg = {
         id: `b-${Date.now()}`,
@@ -30363,23 +31134,26 @@ function ChatbotPage() {
         /* @__PURE__ */ jsxRuntimeExports.jsxs(
           "div",
           {
-            className: "flex items-center gap-3 px-4 py-3 bg-card border border-border rounded-2xl mb-3 card-elevated",
+            className: "flex items-center gap-3 px-4 py-3 bg-card border border-border rounded-2xl mb-3 card-elevated flex-shrink-0",
             "data-ocid": "chatbot-header",
             children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-10 h-10 rounded-full gradient-rose flex items-center justify-center text-base shadow-sm flex-shrink-0", children: "🌸" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-display font-semibold text-foreground text-sm truncate", children: "CyraSense Assistant" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "Women's Health Guide" })
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "ml-auto flex items-center gap-1.5 flex-shrink-0", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative flex-shrink-0", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-11 h-11 rounded-full gradient-rose flex items-center justify-center text-lg shadow-sm", children: "🌸" }),
                 /* @__PURE__ */ jsxRuntimeExports.jsx(
                   "span",
                   {
-                    className: "w-2 h-2 rounded-full bg-green-400 animate-pulse",
+                    className: "absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-green-400 border-2 border-card",
                     "aria-hidden": "true"
                   }
-                ),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs text-muted-foreground", children: "Online" })
+                )
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0 flex-1", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-display font-semibold text-foreground text-sm", children: "Cyra — Health Companion" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground truncate", children: "Women's Health · Cycle · Wellness" })
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-shrink-0 text-right", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs text-green-600 font-medium", children: "Online" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[10px] text-muted-foreground", children: "Always here 💕" })
               ] })
             ]
           }
@@ -30387,50 +31161,10 @@ function ChatbotPage() {
         /* @__PURE__ */ jsxRuntimeExports.jsxs(
           "div",
           {
-            className: "flex-1 overflow-y-auto rounded-2xl bg-card/50 border border-border px-3 py-4 space-y-4",
+            className: "flex-1 overflow-y-auto rounded-2xl bg-card/40 border border-border px-3 py-4 space-y-4 min-h-0",
             "data-ocid": "chatbot-messages",
             children: [
-              messages.map((msg) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                "div",
-                {
-                  className: `flex items-end gap-2 animate-fade-in-up ${msg.role === "user" ? "flex-row-reverse" : "flex-row"}`,
-                  children: [
-                    msg.role === "bot" && /* @__PURE__ */ jsxRuntimeExports.jsx(
-                      "div",
-                      {
-                        className: "w-8 h-8 rounded-full gradient-rose flex-shrink-0 flex items-center justify-center text-sm shadow-sm",
-                        "aria-hidden": "true",
-                        children: "🌸"
-                      }
-                    ),
-                    /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                      "div",
-                      {
-                        className: `flex flex-col gap-1 max-w-[78%] ${msg.role === "user" ? "items-end" : "items-start"}`,
-                        children: [
-                          /* @__PURE__ */ jsxRuntimeExports.jsx(
-                            "div",
-                            {
-                              className: `px-4 py-3 rounded-2xl text-sm leading-relaxed break-words ${msg.role === "user" ? "bg-primary text-primary-foreground rounded-br-sm" : "bg-card border border-border text-card-foreground rounded-bl-sm card-elevated"}`,
-                              children: msg.text
-                            }
-                          ),
-                          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[10px] text-muted-foreground px-1", children: formatTime(msg.timestamp) })
-                        ]
-                      }
-                    ),
-                    msg.role === "user" && /* @__PURE__ */ jsxRuntimeExports.jsx(
-                      "div",
-                      {
-                        className: "w-8 h-8 rounded-full bg-secondary flex-shrink-0 flex items-center justify-center text-sm border border-border",
-                        "aria-hidden": "true",
-                        children: "👤"
-                      }
-                    )
-                  ]
-                },
-                msg.id
-              )),
+              messages.map((msg) => /* @__PURE__ */ jsxRuntimeExports.jsx(MessageBubble, { msg }, msg.id)),
               showChips && /* @__PURE__ */ jsxRuntimeExports.jsx(
                 "div",
                 {
@@ -30449,55 +31183,62 @@ function ChatbotPage() {
                   ))
                 }
               ),
-              isTyping && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-end gap-2 animate-fade-in", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx(
-                  "div",
-                  {
-                    className: "w-8 h-8 rounded-full gradient-rose flex-shrink-0 flex items-center justify-center text-sm shadow-sm",
-                    "aria-hidden": "true",
-                    children: "🌸"
-                  }
-                ),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "px-4 py-3 rounded-2xl rounded-bl-sm bg-card border border-border card-elevated", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
-                  "div",
-                  {
-                    className: "flex items-center gap-1",
-                    "aria-label": "Assistant is typing",
-                    children: [
-                      /* @__PURE__ */ jsxRuntimeExports.jsx(
-                        "span",
-                        {
-                          className: "w-2 h-2 rounded-full bg-muted-foreground animate-bounce",
-                          style: { animationDelay: "0ms" }
-                        }
-                      ),
-                      /* @__PURE__ */ jsxRuntimeExports.jsx(
-                        "span",
-                        {
-                          className: "w-2 h-2 rounded-full bg-muted-foreground animate-bounce",
-                          style: { animationDelay: "150ms" }
-                        }
-                      ),
-                      /* @__PURE__ */ jsxRuntimeExports.jsx(
-                        "span",
-                        {
-                          className: "w-2 h-2 rounded-full bg-muted-foreground animate-bounce",
-                          style: { animationDelay: "300ms" }
-                        }
-                      )
-                    ]
-                  }
-                ) })
-              ] }),
+              isTyping && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                "div",
+                {
+                  className: "flex items-end gap-2 animate-fade-in",
+                  "aria-live": "polite",
+                  children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx(
+                      "div",
+                      {
+                        className: "w-8 h-8 rounded-full gradient-rose flex-shrink-0 flex items-center justify-center text-sm shadow-sm",
+                        "aria-hidden": "true",
+                        children: "🌸"
+                      }
+                    ),
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "px-4 py-3 rounded-2xl rounded-bl-sm bg-card border border-border card-elevated", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                      "div",
+                      {
+                        className: "flex items-center gap-1",
+                        "aria-label": "Cyra is typing",
+                        children: [
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "span",
+                            {
+                              className: "w-2 h-2 rounded-full bg-primary animate-bounce",
+                              style: { animationDelay: "0ms" }
+                            }
+                          ),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "span",
+                            {
+                              className: "w-2 h-2 rounded-full bg-primary animate-bounce",
+                              style: { animationDelay: "150ms" }
+                            }
+                          ),
+                          /* @__PURE__ */ jsxRuntimeExports.jsx(
+                            "span",
+                            {
+                              className: "w-2 h-2 rounded-full bg-primary animate-bounce",
+                              style: { animationDelay: "300ms" }
+                            }
+                          )
+                        ]
+                      }
+                    ) })
+                  ]
+                }
+              ),
               /* @__PURE__ */ jsxRuntimeExports.jsx("div", { ref: bottomRef })
             ]
           }
         ),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[10px] text-muted-foreground text-center py-1.5", children: "Informational guidance only — not medical diagnosis." }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[10px] text-muted-foreground text-center py-1.5 flex-shrink-0", children: "🔒 Informational guidance only — not a medical diagnosis. Always consult a healthcare professional." }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs(
           "div",
           {
-            className: "flex items-center gap-2 bg-card border border-border rounded-2xl px-3 py-2.5",
+            className: "flex items-center gap-2 bg-card border border-border rounded-2xl px-3 py-2.5 flex-shrink-0 card-elevated",
             "data-ocid": "chatbot-input-bar",
             children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -30508,10 +31249,11 @@ function ChatbotPage() {
                   value: input,
                   onChange: (e) => setInput(e.target.value),
                   onKeyDown: handleKeyDown,
-                  placeholder: "Ask me about your health…",
+                  placeholder: "Ask Cyra about your health…",
                   className: "flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none min-w-0",
                   "aria-label": "Chat message input",
-                  "data-ocid": "chatbot-input"
+                  "data-ocid": "chatbot-input",
+                  maxLength: 300
                 }
               ),
               /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -30543,241 +31285,133 @@ function ChatbotPage() {
     }
   ) });
 }
-function getGreeting(name) {
-  const hour = (/* @__PURE__ */ new Date()).getHours();
-  if (hour < 12) return `Good morning, ${name}`;
-  if (hour < 17) return `Good afternoon, ${name}`;
-  return `Good evening, ${name}`;
-}
-const PHASE_ICON = {
-  menstrual: "🌸",
-  follicular: "🌱",
-  ovulation: "✨",
-  luteal: "🌙"
-};
-const PHASE_BG_CLASS = {
-  menstrual: "phase-menstrual-bg phase-menstrual-border",
-  follicular: "phase-follicular-bg phase-follicular-border",
-  ovulation: "phase-ovulation-bg phase-ovulation-border",
-  luteal: "phase-luteal-bg phase-luteal-border"
-};
-const PHASE_DOT_CLASS = {
-  menstrual: "bg-[oklch(0.55_0.22_25)]",
-  follicular: "bg-[oklch(0.72_0.18_0)]",
-  ovulation: "bg-[oklch(0.6_0.12_290)]",
-  luteal: "bg-[oklch(0.65_0.1_145)]"
-};
-const QUICK_CARDS = [
-  {
-    id: "insights",
-    label: "AI Insights",
-    description: "Smart analytics & predictions",
-    icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Brain, { className: "w-5 h-5" }),
-    route: "/insights",
-    accent: "bg-[oklch(0.55_0.22_25/0.1)] text-[oklch(0.5_0.2_25)]"
-  },
-  {
-    id: "calendar",
-    label: "Calendar",
-    description: "View and track your cycle",
-    icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Calendar, { className: "w-5 h-5" }),
-    route: "/calendar",
-    accent: "bg-[oklch(0.55_0.22_25/0.1)] text-[oklch(0.5_0.2_25)]"
-  },
-  {
-    id: "log",
-    label: "Log Today",
-    description: "Record symptoms & mood",
-    icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Pencil, { className: "w-5 h-5" }),
-    route: "/log",
-    accent: "bg-[oklch(0.72_0.18_0/0.12)] text-[oklch(0.58_0.16_0)]"
-  },
-  {
-    id: "normal",
-    label: "Is This Normal?",
-    description: "Analyze your patterns",
-    icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Heart, { className: "w-5 h-5" }),
-    route: "/normal",
-    accent: "bg-[oklch(0.6_0.12_290/0.12)] text-[oklch(0.5_0.14_290)]"
-  },
-  {
-    id: "selfcare",
-    label: "Self-Care",
-    description: "Phase-based wellness tips",
-    icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, { className: "w-5 h-5" }),
-    route: "/selfcare",
-    accent: "bg-[oklch(0.82_0.15_136/0.12)] text-[oklch(0.5_0.15_136)]"
-  },
-  {
-    id: "chatbot",
-    label: "Chatbot",
-    description: "Ask health questions",
-    icon: /* @__PURE__ */ jsxRuntimeExports.jsx(MessageCircle, { className: "w-5 h-5" }),
-    route: "/chatbot",
-    accent: "bg-[oklch(0.75_0.12_284/0.12)] text-[oklch(0.5_0.14_284)]"
-  },
-  {
-    id: "store",
-    label: "Store",
-    description: "Wellness products",
-    icon: /* @__PURE__ */ jsxRuntimeExports.jsx(ShoppingBag, { className: "w-5 h-5" }),
-    route: "/store",
-    accent: "bg-[oklch(0.68_0.14_80/0.12)] text-[oklch(0.5_0.12_80)]"
-  },
-  {
-    id: "learn",
-    label: "Learn",
-    description: "Earn points with quizzes",
-    icon: /* @__PURE__ */ jsxRuntimeExports.jsx(GraduationCap, { className: "w-5 h-5" }),
-    route: "/learn",
-    accent: "bg-[oklch(0.72_0.18_0/0.1)] text-[oklch(0.55_0.18_20)]"
-  },
-  {
-    id: "support",
-    label: "Support",
-    description: "Find nearby care",
-    icon: /* @__PURE__ */ jsxRuntimeExports.jsx(MapPin, { className: "w-5 h-5" }),
-    route: "/support",
-    accent: "bg-[oklch(0.55_0.22_25/0.08)] text-[oklch(0.48_0.18_25)]"
-  },
-  {
-    id: "summary",
-    label: "Monthly Summary",
-    description: "Cycle patterns & insights",
-    icon: /* @__PURE__ */ jsxRuntimeExports.jsx(ChartNoAxesColumn, { className: "w-5 h-5" }),
-    route: "/summary",
-    accent: "bg-[oklch(0.75_0.12_284/0.12)] text-[oklch(0.5_0.14_284)]"
-  }
-];
-function PhaseCard({ info }) {
-  const bgBorder = PHASE_BG_CLASS[info.phase] ?? "";
-  const dotClass = PHASE_DOT_CLASS[info.phase] ?? "bg-primary";
-  const icon = PHASE_ICON[info.phase] ?? "🌸";
+function MessageBubble({ msg }) {
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(
     "div",
     {
-      className: `rounded-2xl border p-4 ${bgBorder} card-elevated animate-fade-in-up`,
-      "data-ocid": "phase-card",
+      className: `flex items-end gap-2 animate-fade-in-up ${msg.role === "user" ? "flex-row-reverse" : "flex-row"}`,
       children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start justify-between gap-3", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-1 min-w-0", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 mb-1", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(
-                "span",
-                {
-                  className: `w-2.5 h-2.5 rounded-full ${dotClass} flex-shrink-0`
-                }
-              ),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs font-semibold uppercase tracking-widest text-muted-foreground", children: info.label })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-medium text-foreground leading-snug", children: info.message }),
-            info.daysUntilNext > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground mt-2", children: [
-              "Next period in",
-              " ",
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "font-semibold text-foreground", children: [
-                info.daysUntilNext,
-                " day",
-                info.daysUntilNext !== 1 ? "s" : ""
-              ] })
-            ] })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-2xl flex-shrink-0", "aria-hidden": true, children: icon })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-3 pt-3 border-t border-current/10 flex items-start gap-2", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Info, { className: "w-3.5 h-3.5 flex-shrink-0 mt-0.5 text-muted-foreground" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground leading-relaxed", children: [
-            "Based on your last logged cycle start and today's date, you are approximately on",
-            " ",
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "font-medium text-foreground", children: [
-              "day ",
-              info.dayInCycle
-            ] }),
-            " ",
-            "of your cycle."
-          ] })
-        ] })
-      ]
-    }
-  );
-}
-function DelayCard({ delayDays }) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsx(
-    "div",
-    {
-      className: "rounded-2xl border border-[oklch(0.72_0.18_0/0.3)] bg-[oklch(0.72_0.18_0/0.08)] p-4 card-elevated animate-fade-in-up",
-      "data-ocid": "delay-card",
-      children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start gap-3", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xl flex-shrink-0", "aria-hidden": true, children: "🌿" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-semibold text-foreground mb-1", children: "Cycle Delay Noticed" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-sm text-muted-foreground leading-relaxed", children: [
-            "Your cycle appears delayed by",
-            " ",
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "font-medium text-foreground", children: [
-              delayDays,
-              " day",
-              delayDays !== 1 ? "s" : ""
-            ] }),
-            ". This can happen due to stress, hormonal changes, or other factors. If relevant to your situation, you may consider taking a pregnancy test for clarity."
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-2 text-xs text-muted-foreground italic", children: "This is informational guidance, not medical advice." })
-        ] })
-      ] })
-    }
-  );
-}
-function BaselineCard({ insight }) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsx(
-    "div",
-    {
-      className: "rounded-2xl border border-border bg-card p-4 card-elevated animate-fade-in-up",
-      "data-ocid": "baseline-card",
-      children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start gap-3", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-8 h-8 rounded-full bg-[oklch(0.75_0.12_284/0.15)] flex items-center justify-center flex-shrink-0", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm", "aria-hidden": true, children: "📊" }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-1", children: "Personal Baseline" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-foreground leading-relaxed", children: insight })
-        ] })
-      ] })
-    }
-  );
-}
-function QuickAccessGrid() {
-  const navigate = useNavigate();
-  const handleNav = reactExports.useCallback(
-    (route) => {
-      navigate({ to: route });
-    },
-    [navigate]
-  );
-  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-2 gap-3", "data-ocid": "quick-access-grid", children: QUICK_CARDS.map((card, idx) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
-    "button",
-    {
-      type: "button",
-      "data-ocid": `quick-card-${card.id}`,
-      onClick: () => handleNav(card.route),
-      className: "rounded-2xl bg-card border border-border p-4 text-left transition-smooth hover:scale-[1.02] hover:shadow-md active:scale-[0.98] card-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-      style: { animationDelay: `${idx * 60}ms` },
-      children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(
+        msg.role === "bot" && /* @__PURE__ */ jsxRuntimeExports.jsx(
           "div",
           {
-            className: `w-9 h-9 rounded-xl flex items-center justify-center mb-3 ${card.accent}`,
-            children: card.icon
+            className: "w-8 h-8 rounded-full gradient-rose flex-shrink-0 flex items-center justify-center text-sm shadow-sm",
+            "aria-hidden": "true",
+            children: "🌸"
           }
         ),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold text-sm text-foreground leading-tight mb-0.5", children: card.label }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-tight line-clamp-2", children: card.description })
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "div",
+          {
+            className: `flex flex-col gap-1 max-w-[80%] ${msg.role === "user" ? "items-end" : "items-start"}`,
+            children: [
+              msg.role === "bot" && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[10px] text-muted-foreground font-medium px-1", children: "Cyra" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "div",
+                {
+                  className: `px-4 py-3 rounded-2xl text-sm leading-relaxed break-words ${msg.role === "user" ? "gradient-rose text-primary-foreground rounded-br-sm shadow-sm" : "bg-card border border-border text-card-foreground rounded-bl-sm card-elevated"}`,
+                  children: msg.text
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[10px] text-muted-foreground px-1", children: formatTime(msg.timestamp) })
+            ]
+          }
+        ),
+        msg.role === "user" && /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "div",
+          {
+            className: "w-8 h-8 rounded-full bg-secondary flex-shrink-0 flex items-center justify-center text-sm border border-border",
+            "aria-hidden": "true",
+            children: "👤"
+          }
+        )
       ]
-    },
-    card.id
-  )) });
+    }
+  );
+}
+const QUICK_ACTIONS = [
+  {
+    to: "/calendar",
+    icon: /* @__PURE__ */ jsxRuntimeExports.jsx(CalendarDays, { size: 20 }),
+    label: "Calendar",
+    gradient: "linear-gradient(135deg, oklch(0.97 0.03 355) 0%, oklch(0.95 0.05 10) 100%)",
+    ocid: "dash-action-calendar"
+  },
+  {
+    to: "/log",
+    icon: /* @__PURE__ */ jsxRuntimeExports.jsx(ClipboardList, { size: 20 }),
+    label: "Log Today",
+    gradient: "linear-gradient(135deg, oklch(0.97 0.04 57) 0%, oklch(0.95 0.06 45) 100%)",
+    ocid: "dash-action-log"
+  },
+  {
+    to: "/insights",
+    icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Brain, { size: 20 }),
+    label: "AI Insights",
+    gradient: "linear-gradient(135deg, oklch(0.96 0.04 284) 0%, oklch(0.94 0.06 270) 100%)",
+    ocid: "dash-action-insights"
+  },
+  {
+    to: "/normal",
+    icon: /* @__PURE__ */ jsxRuntimeExports.jsx(CircleHelp, { size: 20 }),
+    label: "Is This Normal?",
+    gradient: "linear-gradient(135deg, oklch(0.96 0.04 136) 0%, oklch(0.94 0.06 120) 100%)",
+    ocid: "dash-action-normal"
+  },
+  {
+    to: "/selfcare",
+    icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Heart, { size: 20 }),
+    label: "Self-Care",
+    gradient: "linear-gradient(135deg, oklch(0.97 0.05 12) 0%, oklch(0.95 0.07 0) 100%)",
+    ocid: "dash-action-selfcare"
+  },
+  {
+    to: "/chatbot",
+    icon: /* @__PURE__ */ jsxRuntimeExports.jsx(MessageCircle, { size: 20 }),
+    label: "Chat with Cyra",
+    gradient: "linear-gradient(135deg, oklch(0.96 0.04 220) 0%, oklch(0.94 0.06 200) 100%)",
+    ocid: "dash-action-chat"
+  },
+  {
+    to: "/store",
+    icon: /* @__PURE__ */ jsxRuntimeExports.jsx(ShoppingBag, { size: 20 }),
+    label: "Shop Wellness",
+    gradient: "linear-gradient(135deg, oklch(0.97 0.04 82) 0%, oklch(0.95 0.06 70) 100%)",
+    ocid: "dash-action-store"
+  },
+  {
+    to: "/learn",
+    icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Trophy, { size: 20 }),
+    label: "Learn & Earn",
+    gradient: "linear-gradient(135deg, oklch(0.97 0.05 45) 0%, oklch(0.94 0.07 30) 100%)",
+    ocid: "dash-action-learn"
+  }
+];
+const PHASE_ACCENT = {
+  menstrual: "oklch(0.55 0.22 28)",
+  follicular: "oklch(0.62 0.18 5)",
+  ovulation: "oklch(0.60 0.14 284)",
+  luteal: "oklch(0.60 0.12 82)"
+};
+const PHASE_GRADIENT_BG = {
+  menstrual: "linear-gradient(135deg, oklch(0.98 0.025 355) 0%, oklch(0.96 0.04 15) 100%)",
+  follicular: "linear-gradient(135deg, oklch(0.99 0.015 55) 0%, oklch(0.97 0.03 10) 100%)",
+  ovulation: "linear-gradient(135deg, oklch(0.97 0.03 284) 0%, oklch(0.95 0.05 270) 100%)",
+  luteal: "linear-gradient(135deg, oklch(0.97 0.03 82) 0%, oklch(0.95 0.05 70) 100%)"
+};
+function getGreeting() {
+  const hour = (/* @__PURE__ */ new Date()).getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
 }
 function DashboardPage() {
+  var _a2;
   const navigate = useNavigate();
   const [profile] = reactExports.useState(() => getProfile());
-  const [cycles] = reactExports.useState(() => getCycles());
-  const [now2] = reactExports.useState(() => /* @__PURE__ */ new Date());
+  const cycles = reactExports.useMemo(() => getCycles(), []);
+  const phaseInfo = reactExports.useMemo(() => getCurrentPhaseInfo(cycles), [cycles]);
+  const delayDays = reactExports.useMemo(() => getCycleDelayDays(cycles), [cycles]);
+  const dailyMsg = reactExports.useMemo(() => getDailyMessage(), []);
   const [visible, setVisible] = reactExports.useState(false);
   reactExports.useEffect(() => {
     if (!profile) {
@@ -30787,207 +31421,418 @@ function DashboardPage() {
     const t = setTimeout(() => setVisible(true), 30);
     return () => clearTimeout(t);
   }, [profile, navigate]);
-  const greeting = reactExports.useMemo(
-    () => profile ? getGreeting(profile.name) : "Hello",
-    [profile]
-  );
-  const todayFormatted = reactExports.useMemo(
-    () => format(now2, "EEEE, MMMM d, yyyy"),
-    [now2]
-  );
-  const phaseInfo = reactExports.useMemo(
-    () => getCurrentPhaseInfo(cycles),
-    [cycles]
-  );
-  const delayDays = reactExports.useMemo(() => getCycleDelayDays(cycles), [cycles]);
-  const baselineInsight = reactExports.useMemo(
-    () => getCycleComparisonInsight(cycles),
-    [cycles]
-  );
   if (!profile) return null;
+  const firstName = ((_a2 = profile.name) == null ? void 0 : _a2.split(" ")[0]) ?? "there";
+  const greeting = getGreeting();
+  const isExpecting = profile.lifeStage === "expecting";
   return /* @__PURE__ */ jsxRuntimeExports.jsx(Layout, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
     "div",
     {
-      className: `space-y-5 transition-smooth ${visible ? "opacity-100" : "opacity-0"}`,
+      className: `space-y-4 transition-smooth ${visible ? "opacity-100" : "opacity-0"}`,
       children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "pt-2 pb-1", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-medium text-muted-foreground uppercase tracking-widest mb-1", children: todayFormatted }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs(
-            "h1",
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pt-4 pb-1 flex items-start justify-between", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-sm text-muted-foreground font-medium", children: [
+              greeting,
+              " 🌸"
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "h1",
+              {
+                className: "text-2xl font-bold text-foreground truncate mt-0.5",
+                style: { fontFamily: "var(--font-display)" },
+                "data-ocid": "dash-greeting",
+                children: firstName
+              }
+            )
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            Link,
             {
-              className: "text-2xl font-display font-bold text-foreground",
-              "data-ocid": "greeting",
-              children: [
-                greeting,
-                " 👋"
-              ]
+              to: "/settings",
+              className: "w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition-smooth hover:opacity-80 flex-shrink-0 ml-3 text-white",
+              style: {
+                background: "linear-gradient(135deg, oklch(0.72 0.18 5) 0%, oklch(0.55 0.22 28) 100%)"
+              },
+              "aria-label": "Open settings",
+              "data-ocid": "dash-avatar",
+              children: firstName.charAt(0).toUpperCase()
             }
           )
         ] }),
-        phaseInfo ? /* @__PURE__ */ jsxRuntimeExports.jsx(PhaseCard, { info: phaseInfo }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        delayDays > 5 && /* @__PURE__ */ jsxRuntimeExports.jsx(
           "div",
           {
-            className: "rounded-2xl border border-dashed border-border bg-card/60 p-5 text-center card-elevated animate-fade-in",
-            "data-ocid": "no-cycle-prompt",
+            className: "rounded-2xl px-4 py-3.5 border animate-fade-in",
+            style: {
+              background: "oklch(0.97 0.04 75 / 0.5)",
+              borderColor: "oklch(0.75 0.12 75 / 0.45)"
+            },
+            "data-ocid": "dash-delay-alert",
+            children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start gap-3", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                TriangleAlert,
+                {
+                  size: 17,
+                  style: {
+                    color: "oklch(0.58 0.14 75)",
+                    marginTop: 2,
+                    flexShrink: 0
+                  }
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "p",
+                  {
+                    className: "text-sm font-semibold",
+                    style: { color: "oklch(0.42 0.1 75)" },
+                    children: "Your cycle appears to be a little late"
+                  }
+                ),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "p",
+                  {
+                    className: "text-xs mt-0.5 leading-relaxed",
+                    style: { color: "oklch(0.52 0.08 75)" },
+                    children: isExpecting ? `It's been about ${delayDays} days since your expected date. Consider checking in with your doctor.` : `This can happen due to stress, changes in routine, or other lifestyle factors. Consider logging how you're feeling.`
+                  }
+                ),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  Link,
+                  {
+                    to: "/log",
+                    className: "text-xs font-semibold mt-1.5 inline-block underline underline-offset-2",
+                    style: { color: "oklch(0.52 0.12 75)" },
+                    "data-ocid": "dash-delay-log-link",
+                    children: "Log how you're feeling →"
+                  }
+                )
+              ] })
+            ] })
+          }
+        ),
+        phaseInfo ? /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "div",
+          {
+            className: "rounded-2xl p-5 border card-premium animate-fade-in-up",
+            style: {
+              background: PHASE_GRADIENT_BG[phaseInfo.phase],
+              borderColor: `${PHASE_ACCENT[phaseInfo.phase].replace(")", " / 0.3)")}`
+            },
+            "data-ocid": "dash-phase-card",
             children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-3xl block mb-2", "aria-hidden": true, children: "🗓️" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-semibold text-foreground mb-1", children: "Start tracking your cycle on the Calendar" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "Tap Calendar below to log your first day and unlock personalised insights." })
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start justify-between mb-3 gap-3", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 mb-1", children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xl", children: phaseInfo.emoji }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                      "span",
+                      {
+                        className: "text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full",
+                        style: {
+                          background: `${PHASE_ACCENT[phaseInfo.phase].slice(0, -1)} / 0.12)`,
+                          color: PHASE_ACCENT[phaseInfo.phase]
+                        },
+                        children: [
+                          phaseInfo.phase,
+                          " phase"
+                        ]
+                      }
+                    )
+                  ] }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                    "h2",
+                    {
+                      className: "text-lg font-bold text-foreground",
+                      style: { fontFamily: "var(--font-display)" },
+                      children: [
+                        "Day ",
+                        phaseInfo.dayOfCycle,
+                        " of your cycle"
+                      ]
+                    }
+                  )
+                ] }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                  "div",
+                  {
+                    className: "text-right rounded-xl px-3 py-2 flex-shrink-0",
+                    style: {
+                      background: `${PHASE_ACCENT[phaseInfo.phase].slice(0, -1)} / 0.1)`
+                    },
+                    children: [
+                      /* @__PURE__ */ jsxRuntimeExports.jsx(
+                        "p",
+                        {
+                          className: "text-2xl font-bold",
+                          style: { color: PHASE_ACCENT[phaseInfo.phase] },
+                          children: phaseInfo.daysUntilNextPeriod
+                        }
+                      ),
+                      /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-[10px] text-muted-foreground font-medium leading-tight", children: [
+                        "days to",
+                        /* @__PURE__ */ jsxRuntimeExports.jsx("br", {}),
+                        "next cycle"
+                      ] })
+                    ]
+                  }
+                )
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground leading-relaxed mb-3", children: phaseInfo.message }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex gap-2 flex-wrap", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  Link,
+                  {
+                    to: "/calendar",
+                    className: "text-xs font-semibold px-3 py-1.5 rounded-xl transition-smooth",
+                    style: {
+                      background: `${PHASE_ACCENT[phaseInfo.phase].slice(0, -1)} / 0.12)`,
+                      color: PHASE_ACCENT[phaseInfo.phase]
+                    },
+                    "data-ocid": "dash-phase-calendar-link",
+                    children: "View Calendar"
+                  }
+                ),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  Link,
+                  {
+                    to: "/selfcare",
+                    className: "text-xs font-semibold px-3 py-1.5 rounded-xl transition-smooth",
+                    style: {
+                      background: `${PHASE_ACCENT[phaseInfo.phase].slice(0, -1)} / 0.12)`,
+                      color: PHASE_ACCENT[phaseInfo.phase]
+                    },
+                    "data-ocid": "dash-phase-selfcare-link",
+                    children: "Self-Care Tips"
+                  }
+                )
+              ] })
+            ]
+          }
+        ) : /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "div",
+          {
+            className: "rounded-2xl p-5 border card-elevated animate-fade-in-up text-center",
+            style: {
+              background: "oklch(0.98 0.025 355)",
+              borderColor: "oklch(0.72 0.18 5 / 0.25)",
+              borderStyle: "dashed"
+            },
+            "data-ocid": "dash-phase-empty",
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-4xl block mb-2", children: "🌸" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold text-foreground mb-1", children: "Start tracking your cycle" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground mb-4", children: "Log your first period to unlock personalized phase insights, predictions, and wellness tips." }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                Link,
+                {
+                  to: "/calendar",
+                  className: "inline-flex items-center gap-1.5 text-sm font-semibold px-5 py-2.5 rounded-xl text-white transition-smooth",
+                  style: {
+                    background: "linear-gradient(135deg, oklch(0.72 0.18 5) 0%, oklch(0.55 0.22 28) 100%)"
+                  },
+                  "data-ocid": "dash-start-tracking",
+                  children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx(CalendarDays, { size: 15 }),
+                    "Open Calendar"
+                  ]
+                }
+              )
             ]
           }
         ),
-        delayDays >= 5 && /* @__PURE__ */ jsxRuntimeExports.jsx(DelayCard, { delayDays }),
-        baselineInsight && /* @__PURE__ */ jsxRuntimeExports.jsx(BaselineCard, { insight: baselineInsight }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3", children: "Quick Access" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(QuickAccessGrid, {})
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "div",
+          {
+            className: "rounded-2xl p-4 border card-elevated animate-fade-in",
+            style: {
+              background: "linear-gradient(135deg, oklch(0.98 0.025 57) 0%, oklch(0.97 0.035 50) 100%)",
+              borderColor: "oklch(0.88 0.04 57 / 0.55)"
+            },
+            "data-ocid": "dash-daily-message",
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1.5 mb-2", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, { size: 13, style: { color: "oklch(0.62 0.18 5)" } }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[11px] font-semibold uppercase tracking-wider text-muted-foreground", children: "Daily Inspiration" })
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-sm font-semibold text-foreground italic mb-2 leading-relaxed", children: [
+                '"',
+                dailyMsg.thought,
+                '"'
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                "div",
+                {
+                  className: "rounded-xl p-2.5 flex items-start gap-2",
+                  style: { background: "oklch(0.72 0.18 5 / 0.07)" },
+                  children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm flex-shrink-0 mt-0.5", children: "💡" }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed", children: dailyMsg.tip })
+                  ]
+                }
+              )
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { "data-ocid": "dash-quick-actions", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-3", children: "Quick Access" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-4 gap-2", children: QUICK_ACTIONS.map((action) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            Link,
+            {
+              to: action.to,
+              "data-ocid": action.ocid,
+              className: "flex flex-col items-center gap-1.5 p-2.5 rounded-2xl border border-border/30 transition-smooth hover:scale-105 hover:shadow-sm active:scale-95",
+              style: { background: action.gradient },
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-foreground/65 mt-0.5", children: action.icon }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[10px] font-semibold text-foreground/70 text-center leading-tight", children: action.label })
+              ]
+            },
+            action.to
+          )) })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground text-center pb-2", children: "CyraSense offers informational guidance, not medical diagnosis." })
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-center text-[10px] text-muted-foreground/50 pb-2", children: [
+          "© ",
+          (/* @__PURE__ */ new Date()).getFullYear(),
+          ". Built with love using",
+          " ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "a",
+            {
+              href: `https://caffeine.ai?utm_source=caffeine-footer&utm_medium=referral&utm_content=${encodeURIComponent(typeof window !== "undefined" ? window.location.hostname : "")}`,
+              target: "_blank",
+              rel: "noopener noreferrer",
+              className: "underline underline-offset-2 hover:text-muted-foreground transition-colors",
+              children: "caffeine.ai"
+            }
+          )
+        ] })
       ]
     }
   ) });
 }
 const LIFE_STAGE_LABELS = {
+  teen: "Teen (13–17)",
+  adult: "Adult (18–45)",
+  expecting: "Pregnancy Aware",
+  perimenopause: "Perimenopause",
+  // Legacy
   regular: "Regular Cycle Tracking",
   ttc: "Trying to Conceive",
   irregular: "Irregular Cycles",
   awareness: "General Awareness"
 };
 const MOOD_LABELS = {
-  happy: "Happy 😊",
-  calm: "Calm 😌",
-  anxious: "Anxious 😰",
-  sad: "Sad 😢",
-  irritable: "Irritable 😤",
-  energetic: "Energetic ⚡"
+  happy: "Happy",
+  sad: "Sad",
+  anxious: "Anxious",
+  calm: "Calm",
+  irritable: "Irritable",
+  energetic: "Energetic",
+  tired: "Tired",
+  neutral: "Neutral"
+};
+const MOOD_EMOJIS = {
+  happy: "😊",
+  sad: "😢",
+  anxious: "😰",
+  calm: "😌",
+  irritable: "😤",
+  energetic: "⚡",
+  tired: "😴",
+  neutral: "😐"
 };
 const SYMPTOM_LABELS = {
-  cramping: "Cramping",
+  // New names
+  cramps: "Cramps",
   bloating: "Bloating",
-  fatigue: "Fatigue",
   headache: "Headache",
+  backPain: "Back Pain",
+  nausea: "Nausea",
+  fatigue: "Fatigue",
+  spotting: "Spotting",
+  breastTenderness: "Breast Tenderness",
+  moodSwings: "Mood Swings",
+  acne: "Acne",
+  insomnia: "Insomnia",
+  // Legacy aliases
+  cramping: "Cramping",
   backache: "Backache",
   breast_tenderness: "Breast Tenderness",
-  spotting: "Spotting",
-  nausea: "Nausea",
   clear_discharge: "Clear Discharge",
   heavy_flow: "Heavy Flow"
 };
 const QUIZ_LEVEL_LABELS = {
+  // New numeric levels
+  0: "Beginner",
+  1: "Aware",
+  2: "Informed",
+  3: "Expert",
+  // Legacy string levels
   beginner: "Beginner",
   aware: "Aware",
   informed: "Informed",
   expert: "Expert"
 };
-const MOOD_SCORE = {
-  happy: 5,
-  calm: 4,
-  energetic: 4,
-  anxious: 1,
-  sad: 2,
-  irritable: 1
-};
-function computeWellnessScore(cycles, logs) {
-  let regularity = 0;
-  const lengths = cycles.filter((c) => c.cycleLength).map((c) => c.cycleLength);
-  if (lengths.length >= 2) {
-    const mean = lengths.reduce((a, b) => a + b, 0) / lengths.length;
-    const maxDev = Math.max(...lengths.map((l) => Math.abs(l - mean)));
-    if (maxDev < 2) regularity = 30;
-    else if (maxDev < 4) regularity = 20;
-    else if (maxDev < 7) regularity = 10;
-  }
-  const today = /* @__PURE__ */ new Date();
-  const last7 = logs.filter(
-    (l) => differenceInDays(today, parseISO(l.date)) < 7
-  );
-  let mood = 0;
-  if (last7.length > 0) {
-    const moodTotal = last7.reduce(
-      (acc, l) => acc + (MOOD_SCORE[l.mood] ?? 3),
-      0
-    );
-    mood = Math.round(moodTotal / (last7.length * 5) * 25);
-  }
-  let pain = 0;
-  if (logs.length > 0) {
-    const avg = logs.reduce((acc, l) => acc + l.painLevel, 0) / logs.length;
-    if (avg <= 3) pain = 25;
-    else if (avg <= 5) pain = 18;
-    else if (avg <= 7) pain = 10;
-    else pain = 5;
-  }
-  let consistency = 0;
-  const last30Set = new Set(
-    logs.filter((l) => differenceInDays(today, parseISO(l.date)) < 30).map((l) => l.date)
-  );
-  consistency = Math.round(last30Set.size / 30 * 20);
-  return {
-    total: regularity + mood + pain + consistency,
-    regularity,
-    mood,
-    pain,
-    consistency
-  };
-}
 function ScoreRing({ score }) {
-  const r2 = 58;
+  const r2 = 56;
   const circ = 2 * Math.PI * r2;
-  const fill = circ - circ * score / 100;
-  const color2 = score >= 70 ? "oklch(0.68 0.18 136)" : score >= 40 ? "oklch(0.78 0.14 70)" : "oklch(0.72 0.18 0)";
-  const msg = score >= 70 ? "Your wellness looks great! Keep it up 🌟" : score >= 40 ? "You're doing well — a few improvements can make a big difference 💪" : "Let's work on improving your wellness together 🌸";
+  const fill = circ - circ * Math.min(score, 100) / 100;
+  const strokeColor = score >= 70 ? "oklch(0.62 0.17 140)" : score >= 45 ? "oklch(0.75 0.14 68)" : "oklch(0.66 0.19 20)";
+  const msg = score >= 70 ? "Your wellness patterns look great! 🌟" : score >= 45 ? "You're doing well — a few tweaks can help 💪" : "Let's improve your wellness together 🌸";
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(
     "div",
     {
-      className: "flex flex-col items-center gap-4",
+      className: "flex flex-col items-center gap-3",
       "data-ocid": "wellness-score-ring",
       children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs(
             "svg",
             {
-              width: "140",
-              height: "140",
-              viewBox: "0 0 140 140",
-              "aria-label": "Wellness score ring",
+              width: "136",
+              height: "136",
+              viewBox: "0 0 136 136",
               role: "img",
+              "aria-label": `Wellness score: ${score} out of 100`,
               children: [
                 /* @__PURE__ */ jsxRuntimeExports.jsx(
                   "circle",
                   {
-                    cx: "70",
-                    cy: "70",
+                    cx: "68",
+                    cy: "68",
                     r: r2,
                     fill: "none",
                     stroke: "oklch(0.92 0.04 50)",
-                    strokeWidth: "12"
+                    strokeWidth: "11"
                   }
                 ),
                 /* @__PURE__ */ jsxRuntimeExports.jsx(
                   "circle",
                   {
-                    cx: "70",
-                    cy: "70",
+                    cx: "68",
+                    cy: "68",
                     r: r2,
                     fill: "none",
-                    stroke: color2,
-                    strokeWidth: "12",
+                    stroke: strokeColor,
+                    strokeWidth: "11",
                     strokeLinecap: "round",
                     strokeDasharray: circ,
                     strokeDashoffset: fill,
-                    transform: "rotate(-90 70 70)",
-                    style: { transition: "stroke-dashoffset 1s ease-out" }
+                    transform: "rotate(-90 68 68)",
+                    style: { transition: "stroke-dashoffset 1.2s ease-out" }
                   }
                 )
               ]
             }
           ),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "absolute inset-0 flex flex-col items-center justify-center", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-3xl font-bold font-display text-foreground", children: score }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs text-muted-foreground font-medium", children: "/100" })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-3xl font-bold font-display text-foreground leading-none", children: score }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs text-muted-foreground", children: "/100" })
           ] })
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-center text-muted-foreground max-w-xs leading-relaxed", children: msg })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-center text-muted-foreground max-w-[260px] leading-relaxed", children: msg })
       ]
     }
   );
@@ -30996,7 +31841,7 @@ function SubScoreBar({
   label,
   value,
   max,
-  color: color2
+  colorStyle
 }) {
   const pct = Math.round(value / max * 100);
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-1", children: [
@@ -31012,27 +31857,187 @@ function SubScoreBar({
       "div",
       {
         className: "h-full rounded-full transition-all duration-700",
-        style: { width: `${pct}%`, background: color2 }
+        style: { width: `${pct}%`, background: colorStyle }
       }
     ) })
   ] });
 }
-function StatCard({
-  icon,
-  label,
-  value,
-  sub
+function CycleTrendChart({ lengths, avg }) {
+  const display = lengths.slice(-6);
+  const minLen = Math.max(0, Math.min(...display) - 3);
+  const maxLen = Math.max(...display) + 3;
+  const range = maxLen - minLen || 1;
+  const chartH = 72;
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-3", "data-ocid": "cycle-trend-chart", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-end gap-2 justify-center h-[88px] relative", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "div",
+        {
+          className: "absolute left-0 right-0 border-t border-dashed border-primary/40",
+          style: { bottom: `${(avg - minLen) / range * chartH}px` }
+        }
+      ),
+      display.map((len, i) => {
+        const h = Math.round((len - minLen) / range * chartH);
+        const isLast = i === display.length - 1;
+        const startIdx = lengths.length - display.length;
+        return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "div",
+          {
+            className: "flex flex-col items-center gap-1 flex-1",
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-[10px] text-muted-foreground font-medium", children: [
+                len,
+                "d"
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "div",
+                {
+                  className: `w-full rounded-t-md transition-all duration-700 ${isLast ? "gradient-rose" : "bg-primary/25"}`,
+                  style: { height: `${Math.max(h, 4)}px` }
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-[10px] text-muted-foreground", children: [
+                "#",
+                i + 1
+              ] })
+            ]
+          },
+          `cycle-${startIdx + i}-${len}`
+        );
+      })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-center text-muted-foreground", children: [
+      "Cycle lengths:",
+      " ",
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "font-medium text-foreground", children: [
+        Math.min(...display),
+        "–",
+        Math.max(...display),
+        " days"
+      ] }),
+      " ",
+      "· Average:",
+      " ",
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "font-medium text-foreground", children: [
+        avg,
+        " days"
+      ] })
+    ] })
+  ] });
+}
+function PatternInsightCard({
+  card,
+  index: index2
 }) {
+  const [open, setOpen] = reactExports.useState(false);
+  const severityConfig = {
+    info: {
+      bg: "bg-card border-border",
+      badge: "bg-primary/10 text-primary",
+      label: "Insight",
+      dot: "bg-primary"
+    },
+    mild: {
+      bg: "bg-card border-l-4 border-l-emerald-400",
+      badge: "bg-emerald-100 text-emerald-700",
+      label: "Normal",
+      dot: "bg-emerald-500"
+    },
+    moderate: {
+      bg: "bg-card border-l-4 border-l-amber-400",
+      badge: "bg-amber-100 text-amber-700",
+      label: "Mild Variation",
+      dot: "bg-amber-500"
+    },
+    high: {
+      bg: "bg-card border-l-4 border-l-rose-400",
+      badge: "bg-rose-100 text-rose-700",
+      label: "Needs Attention",
+      dot: "bg-rose-500"
+    }
+  };
+  const cfg = severityConfig[card.severity];
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(
     "div",
     {
-      className: "bg-card border border-border rounded-xl p-3 card-elevated",
-      "data-ocid": "stat-card",
+      className: `rounded-2xl p-4 shadow-sm border ${cfg.bg}`,
+      style: { animationDelay: `${index2 * 80}ms` },
+      "data-ocid": `pattern-card-${index2}`,
       children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xl block mb-1", children: icon }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[10px] font-medium uppercase tracking-widest text-muted-foreground mb-0.5", children: label }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-semibold text-foreground leading-snug", children: value }),
-        sub && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[10px] text-muted-foreground mt-0.5", children: sub })
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start justify-between gap-2 mb-2", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold text-foreground text-sm leading-snug", children: card.title }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "span",
+            {
+              className: `shrink-0 text-xs font-medium px-2 py-0.5 rounded-full ${cfg.badge}`,
+              children: cfg.label
+            }
+          )
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed mb-2", children: card.description }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "bg-muted/60 rounded-lg px-3 py-2 mb-2", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium text-foreground", children: "Recommendation:" }),
+          " ",
+          card.recommendation
+        ] }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            onClick: () => setOpen((p) => !p),
+            className: "text-xs text-primary/80 hover:text-primary transition-colors font-medium flex items-center gap-1",
+            "data-ocid": `why-toggle-${index2}`,
+            children: open ? "▲ Hide" : "▼ Why? →"
+          }
+        ),
+        open && /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground mt-2 pt-2 border-t border-border leading-relaxed", children: [
+          "💡 ",
+          card.why
+        ] })
+      ]
+    }
+  );
+}
+function NextPeriodCard({
+  nextPeriod,
+  cycleCount,
+  avgLength,
+  delayDays
+}) {
+  const today = /* @__PURE__ */ new Date();
+  const daysAway = nextPeriod ? differenceInDays(nextPeriod, today) : null;
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    "div",
+    {
+      className: "rounded-2xl gradient-rose p-5 text-white shadow-card",
+      "data-ocid": "next-period-card",
+      children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 mb-1", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xl", "aria-hidden": true, children: "🔮" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-semibold uppercase tracking-widest opacity-90", children: "Next Period Prediction" })
+        ] }),
+        nextPeriod ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-2xl font-bold font-display mt-2", children: format(nextPeriod, "MMMM d, yyyy") }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm opacity-90 mt-1", children: daysAway !== null && daysAway > 0 ? `In ${daysAway} day${daysAway !== 1 ? "s" : ""}` : daysAway === 0 ? "Today or tomorrow" : `${Math.abs(daysAway ?? 0)} day${Math.abs(daysAway ?? 0) !== 1 ? "s" : ""} ago` }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs opacity-75 mt-3", children: [
+            "Based on your last ",
+            cycleCount,
+            " cycle",
+            cycleCount !== 1 ? "s" : "",
+            " · Average ",
+            avgLength,
+            " days"
+          ] })
+        ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm opacity-90 mt-2", children: "Log at least one cycle to see your prediction." }),
+        delayDays >= 5 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-3 bg-white/15 rounded-xl p-3", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs font-semibold", children: [
+            "⚠️ Your cycle appears ",
+            delayDays,
+            " days delayed"
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs opacity-85 mt-0.5", children: "This can happen due to stress, lifestyle changes, or hormonal shifts. It's quite common." })
+        ] })
       ]
     }
   );
@@ -31062,120 +32067,6 @@ function Section({
     }
   );
 }
-const MOOD_COLORS = {
-  happy: "oklch(0.82 0.15 136)",
-  calm: "oklch(0.75 0.12 284)",
-  energetic: "oklch(0.78 0.14 70)",
-  anxious: "oklch(0.72 0.18 0)",
-  sad: "oklch(0.65 0.12 290)",
-  irritable: "oklch(0.55 0.22 25)"
-};
-const MOOD_EMOJI = {
-  happy: "😊",
-  calm: "😌",
-  energetic: "⚡",
-  anxious: "😰",
-  sad: "😢",
-  irritable: "😤"
-};
-function MoodBar({
-  mood,
-  count,
-  total
-}) {
-  const pct = total > 0 ? Math.round(count / total * 100) : 0;
-  const label = MOOD_LABELS[mood].split(" ")[0];
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3", "data-ocid": `mood-bar-${mood}`, children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-base w-6 flex-shrink-0", children: MOOD_EMOJI[mood] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs w-16 flex-shrink-0 text-muted-foreground", children: label }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex-1 h-3 rounded-full bg-muted overflow-hidden", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
-      "div",
-      {
-        className: "h-full rounded-full transition-all duration-700",
-        style: { width: `${pct}%`, background: MOOD_COLORS[mood] }
-      }
-    ) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-xs font-medium text-foreground w-8 text-right flex-shrink-0", children: [
-      pct,
-      "%"
-    ] })
-  ] });
-}
-function SymptomChip({
-  symptom,
-  count,
-  maxCount,
-  trend
-}) {
-  const ratio = count / maxCount;
-  const bg = ratio > 0.6 ? "bg-[oklch(0.72_0.18_0/0.12)] text-[oklch(0.5_0.2_25)]" : ratio > 0.3 ? "bg-[oklch(0.75_0.12_284/0.12)] text-[oklch(0.5_0.14_284)]" : "bg-[oklch(0.82_0.15_136/0.12)] text-[oklch(0.5_0.15_136)]";
-  const TrendIcon = trend === "up" ? TrendingUp : trend === "down" ? TrendingDown : Minus;
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs(
-    "div",
-    {
-      className: `flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium ${bg}`,
-      "data-ocid": `symptom-chip-${symptom}`,
-      children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: SYMPTOM_LABELS[symptom] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "font-bold", children: [
-          count,
-          "x"
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(TrendIcon, { size: 10 })
-      ]
-    }
-  );
-}
-function PainBar({
-  level,
-  count,
-  maxCount
-}) {
-  const pct = maxCount > 0 ? Math.round(count / maxCount * 100) : 0;
-  const color2 = level <= 3 ? "oklch(0.82 0.15 136)" : level <= 6 ? "oklch(0.78 0.14 70)" : "oklch(0.55 0.22 25)";
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col items-center gap-1", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-6 h-16 bg-muted rounded-t-sm overflow-hidden flex flex-col justify-end", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
-      "div",
-      {
-        className: "w-full rounded-t-sm transition-all duration-700",
-        style: { height: `${pct}%`, background: color2 }
-      }
-    ) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[10px] text-muted-foreground", children: level })
-  ] });
-}
-function RecCard({ rec }) {
-  const [open, setOpen] = reactExports.useState(false);
-  return /* @__PURE__ */ jsxRuntimeExports.jsx(
-    "div",
-    {
-      className: `rounded-2xl p-4 card-elevated ${rec.gradient}`,
-      "data-ocid": `rec-card-${rec.title.toLowerCase().replace(/\s+/g, "-")}`,
-      children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start gap-3", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-2xl flex-shrink-0", "aria-hidden": true, children: rec.icon }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0 flex-1", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold text-foreground text-sm", children: rec.title }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mt-0.5 leading-relaxed", children: rec.body }),
-          open && /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs mt-2 text-muted-foreground bg-background/60 rounded-lg px-3 py-2 leading-relaxed", children: [
-            "💡 ",
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium", children: "Why for you:" }),
-            " ",
-            rec.why
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(
-            "button",
-            {
-              type: "button",
-              onClick: () => setOpen((p) => !p),
-              className: "mt-2 text-[11px] font-semibold text-primary underline underline-offset-2 hover:opacity-80 transition-smooth",
-              children: open ? "Show less" : "Learn More"
-            }
-          )
-        ] })
-      ] })
-    }
-  );
-}
 function InsightsPage() {
   var _a2;
   const profile = reactExports.useMemo(() => getProfile(), []);
@@ -31183,65 +32074,46 @@ function InsightsPage() {
   const logs = reactExports.useMemo(() => getDailyLogs(), []);
   const today = /* @__PURE__ */ new Date();
   const hasData = cycles.length >= 1 && logs.length >= 3;
-  const scores = reactExports.useMemo(
-    () => computeWellnessScore(cycles, logs),
+  const wellness = reactExports.useMemo(
+    () => getWellnessScore(cycles, logs),
     [cycles, logs]
   );
   const avgCycleLen = reactExports.useMemo(() => getAverageCycleLength(cycles), [cycles]);
-  const cycleRegularity = reactExports.useMemo(() => {
-    const lengths = cycles.filter((c) => c.cycleLength).map((c) => c.cycleLength);
-    if (lengths.length < 2) return "Not enough data";
-    const mean = lengths.reduce((a, b) => a + b, 0) / lengths.length;
-    const maxDev = Math.max(...lengths.map((l) => Math.abs(l - mean)));
-    if (maxDev <= 2) return "Regular ✅";
-    if (maxDev <= 5) return "Slightly Irregular ⚠️";
-    return "Irregular 🔴";
-  }, [cycles]);
-  const periodDurations = cycles.map((c) => c.periodDuration).filter(Boolean);
-  const avgPeriodDuration = periodDurations.length > 0 ? Math.round(
-    periodDurations.reduce((a, b) => a + b, 0) / periodDurations.length
-  ) : null;
   const cycleLengths = cycles.filter((c) => c.cycleLength).map((c) => c.cycleLength);
-  const longestCycle = cycleLengths.length > 0 ? Math.max(...cycleLengths) : null;
-  const shortestCycle = cycleLengths.length > 0 ? Math.min(...cycleLengths) : null;
   const nextPeriod = reactExports.useMemo(() => getPredictedNextPeriod(cycles), [cycles]);
+  const delayDays = reactExports.useMemo(() => getCycleDelayDays(cycles), [cycles]);
   const ovulationWindow = nextPeriod ? { start: addDays(nextPeriod, -18), end: addDays(nextPeriod, -11) } : null;
-  const cycleTrend = reactExports.useMemo(() => {
-    if (cycleLengths.length < 4) return "flat";
-    const recent = cycleLengths.slice(-3);
-    const older = cycleLengths.slice(-6, -3);
-    if (older.length === 0) return "flat";
-    const recentAvg = recent.reduce((a, b) => a + b, 0) / recent.length;
-    const olderAvg = older.reduce((a, b) => a + b, 0) / older.length;
-    if (recentAvg > olderAvg + 1) return "up";
-    if (recentAvg < olderAvg - 1) return "down";
-    return "flat";
-  }, [cycleLengths]);
-  const last30Logs = reactExports.useMemo(
-    () => logs.filter((l) => differenceInDays(today, parseISO(l.date)) < 30),
-    [logs, today]
+  const patternInsights = reactExports.useMemo(
+    () => getPatternInsights(cycles, logs),
+    [cycles, logs]
   );
-  const moodCounts = reactExports.useMemo(() => {
-    const counts = {};
-    for (const l of last30Logs) {
-      counts[l.mood] = (counts[l.mood] ?? 0) + 1;
-    }
-    return counts;
-  }, [last30Logs]);
+  const last30Logs = reactExports.useMemo(() => {
+    const now2 = /* @__PURE__ */ new Date();
+    return logs.filter((l) => differenceInDays(now2, parseISO(l.date)) < 30);
+  }, [logs]);
+  const moodFreq = reactExports.useMemo(() => getMoodFrequency(last30Logs), [last30Logs]);
+  const moodTotal = reactExports.useMemo(
+    () => Object.values(moodFreq).reduce((a, b) => a + b, 0),
+    [moodFreq]
+  );
   const dominantMood = reactExports.useMemo(() => {
-    const entries = Object.entries(moodCounts);
-    if (entries.length === 0) return null;
+    const entries = Object.entries(moodFreq).filter(
+      ([, v]) => v > 0
+    );
+    if (!entries.length) return null;
     return entries.sort((a, b) => b[1] - a[1])[0][0];
-  }, [moodCounts]);
-  const allMoods = [
-    "happy",
-    "calm",
-    "energetic",
-    "anxious",
-    "sad",
-    "irritable"
-  ];
+  }, [moodFreq]);
   const moodByPhase = reactExports.useMemo(() => {
+    const MOOD_SCORE = {
+      happy: 5,
+      calm: 4,
+      energetic: 4,
+      neutral: 3,
+      tired: 2,
+      sad: 2,
+      anxious: 1,
+      irritable: 1
+    };
     if (!cycles.length) return null;
     const phaseScores = {};
     for (const l of logs) {
@@ -31252,8 +32124,7 @@ function InsightsPage() {
       for (let i = sorted.length - 1; i >= 0; i--) {
         const start = parseISO(sorted[i].startDate);
         const len = sorted[i].cycleLength ?? avgCycleLen;
-        const logDate = parseISO(l.date);
-        const day = differenceInDays(logDate, start) + 1;
+        const day = differenceInDays(parseISO(l.date), start) + 1;
         if (day >= 1 && day <= len) {
           const phase = getCyclePhase(day, len);
           if (!phaseScores[phase]) phaseScores[phase] = [];
@@ -31274,99 +32145,39 @@ function InsightsPage() {
     if (!entries.length) return null;
     return entries.sort((a, b) => b[1] - a[1])[0][0];
   }, [moodByPhase]);
-  const worstPhase = reactExports.useMemo(() => {
-    if (!moodByPhase) return null;
-    const entries = Object.entries(moodByPhase);
-    if (!entries.length) return null;
-    return entries.sort((a, b) => a[1] - b[1])[0][0];
-  }, [moodByPhase]);
   const symptomFreq = reactExports.useMemo(() => {
-    const freq = {};
-    for (const l of logs) {
-      for (const s of l.symptoms) freq[s] = (freq[s] ?? 0) + 1;
-    }
-    return Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const raw = getSymptomFrequency(logs);
+    return Object.entries(raw).sort((a, b) => b[1] - a[1]).slice(0, 5);
   }, [logs]);
   const maxSymFreq = ((_a2 = symptomFreq[0]) == null ? void 0 : _a2[1]) ?? 1;
-  const symptomTrend = reactExports.useMemo(() => {
-    const half = Math.floor(logs.length / 2);
-    if (half < 3) return "flat";
-    const older = logs.slice(0, half);
-    const newer = logs.slice(half);
-    const oldAvg = older.reduce((a, l) => a + l.symptoms.length, 0) / older.length;
-    const newAvg = newer.reduce((a, l) => a + l.symptoms.length, 0) / newer.length;
-    if (newAvg > oldAvg + 0.3) return "up";
-    if (newAvg < oldAvg - 0.3) return "down";
-    return "flat";
+  const avgPain = reactExports.useMemo(() => {
+    if (!logs.length) return 0;
+    const withPain = logs.filter((l) => (l.pain ?? l.painLevel ?? 0) > 0);
+    if (!withPain.length) return 0;
+    return Math.round(
+      withPain.reduce((a, l) => a + (l.pain ?? l.painLevel ?? 0), 0) / withPain.length * 10
+    ) / 10;
   }, [logs]);
-  const avgPain = reactExports.useMemo(
-    () => logs.length > 0 ? Math.round(
-      logs.reduce((a, l) => a + l.painLevel, 0) / logs.length * 10
-    ) / 10 : 0,
-    [logs]
-  );
-  const painDist = reactExports.useMemo(() => {
-    const dist = new Array(10).fill(0);
-    for (const l of logs) {
-      const idx = Math.min(Math.max(l.painLevel - 1, 0), 9);
-      dist[idx]++;
-    }
-    return dist;
-  }, [logs]);
-  const maxPainCount = Math.max(...painDist, 1);
-  const painTip = avgPain <= 3 ? "Your pain levels are well-managed. Gentle yoga and heat therapy can help maintain this." : avgPain <= 6 ? "Moderate pain is common. Try magnesium-rich foods, warm compresses, and paced rest." : "High pain levels deserve attention. Consider tracking patterns and discussing with a healthcare provider.";
-  const confidence = cycleLengths.length >= 3 ? scores.regularity >= 20 ? "High" : "Medium" : "Low";
-  const recommendations = reactExports.useMemo(() => {
-    const recs = [];
-    if (avgPain >= 6)
-      recs.push({
-        icon: "🧘‍♀️",
-        title: "Yoga for Cramps",
-        body: "Gentle stretches like child's pose and cat-cow can ease menstrual cramping significantly.",
-        why: `Your average pain level is ${avgPain}/10. Yoga has been shown to reduce pain intensity by up to 30%.`,
-        gradient: "bg-[oklch(0.72_0.18_0/0.08)] border border-[oklch(0.72_0.18_0/0.2)]"
-      });
-    if (dominantMood === "anxious" || dominantMood === "sad")
-      recs.push({
-        icon: "🥗",
-        title: "Add Iron-Rich Foods",
-        body: "Low iron can amplify fatigue, mood swings, and anxiety — especially around your period.",
-        why: `Your dominant mood this month has been ${dominantMood}. Leafy greens, lentils, and seeds can help.`,
-        gradient: "bg-[oklch(0.82_0.15_136/0.08)] border border-[oklch(0.82_0.15_136/0.2)]"
-      });
-    if (scores.regularity < 15 && cycles.length >= 3)
-      recs.push({
-        icon: "🏥",
-        title: "Book a Checkup",
-        body: "Irregular cycles are often manageable, but a gynaecologist visit can give you real clarity.",
-        why: "Your cycle variation suggests irregularity. A professional can rule out treatable conditions.",
-        gradient: "bg-[oklch(0.75_0.12_284/0.08)] border border-[oklch(0.75_0.12_284/0.2)]"
-      });
-    if (avgPain >= 5 && (dominantMood === "sad" || dominantMood === "irritable"))
-      recs.push({
-        icon: "😴",
-        title: "Try Sleep Tracking",
-        body: "Poor sleep amplifies pain perception and mood changes. Aim for 7–9 hours around your period.",
-        why: "Combined pain + low mood suggests disrupted recovery cycles. Better sleep = better resilience.",
-        gradient: "bg-[oklch(0.68_0.14_80/0.08)] border border-[oklch(0.68_0.14_80/0.2)]"
-      });
-    if (scores.consistency < 10)
-      recs.push({
-        icon: "📓",
-        title: "Log More Consistently",
-        body: "Logging even 3 data points per week unlocks richer AI insights and trend detection.",
-        why: `Your logging consistency score is ${scores.consistency}/20. More data = smarter predictions.`,
-        gradient: "bg-[oklch(0.92_0.08_12/0.6)] border border-[oklch(0.72_0.18_0/0.15)]"
-      });
-    recs.push({
-      icon: "💧",
-      title: "Stay Hydrated",
-      body: "Hydration directly affects energy, skin clarity, and hormonal balance throughout your cycle.",
-      why: "Consistently recommended across all cycle phases for reducing bloating and fatigue.",
-      gradient: "bg-[oklch(0.75_0.12_284/0.07)] border border-[oklch(0.75_0.12_284/0.2)]"
-    });
-    return recs.slice(0, 6);
-  }, [avgPain, dominantMood, scores, cycles.length]);
+  const allMoods = [
+    "happy",
+    "calm",
+    "energetic",
+    "neutral",
+    "tired",
+    "sad",
+    "anxious",
+    "irritable"
+  ];
+  const MOOD_COLOR = {
+    happy: "oklch(0.72 0.16 136)",
+    calm: "oklch(0.65 0.12 220)",
+    energetic: "oklch(0.78 0.14 70)",
+    neutral: "oklch(0.68 0.05 200)",
+    tired: "oklch(0.62 0.08 240)",
+    sad: "oklch(0.58 0.1 290)",
+    anxious: "oklch(0.66 0.18 30)",
+    irritable: "oklch(0.55 0.22 20)"
+  };
   if (!profile) return null;
   if (!hasData) {
     return /* @__PURE__ */ jsxRuntimeExports.jsx(Layout, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
@@ -31375,7 +32186,7 @@ function InsightsPage() {
         className: "flex flex-col items-center justify-center min-h-[70vh] text-center gap-6 px-4",
         "data-ocid": "insights-empty",
         children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-6xl", children: "🧠" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-20 h-20 rounded-3xl gradient-rose flex items-center justify-center shadow-card", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Brain, { className: "w-10 h-10 text-white" }) }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-xl font-display font-bold text-foreground mb-2", children: "Not Enough Data Yet" }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground leading-relaxed max-w-xs", children: "Log at least 1 cycle and 3 daily entries to unlock your personalized AI insights. Your data helps us understand you better." })
@@ -31384,7 +32195,7 @@ function InsightsPage() {
             Link,
             {
               to: "/log",
-              className: "inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold text-sm px-6 py-3 rounded-full transition-smooth hover:opacity-90 active:scale-95",
+              className: "inline-flex items-center gap-2 gradient-rose text-white font-semibold text-sm px-6 py-3 rounded-full shadow-card transition-smooth hover:opacity-90 active:scale-95",
               "data-ocid": "insights-empty-cta",
               children: [
                 /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, { size: 16 }),
@@ -31396,14 +32207,14 @@ function InsightsPage() {
       }
     ) });
   }
-  return /* @__PURE__ */ jsxRuntimeExports.jsx(Layout, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-5", "data-ocid": "insights-page", children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(Layout, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-5 pb-6", "data-ocid": "insights-page", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "pt-2", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground font-medium uppercase tracking-widest mb-1", children: format(today, "EEEE, MMMM d, yyyy") }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground font-medium uppercase tracking-widest mb-1", children: format(today, "EEEE, MMMM d") }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(Brain, { className: "w-5 h-5 text-primary" }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-2xl font-display font-bold text-foreground", children: "Your Health Insights" })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground mt-1", children: "Personalized analysis based on your data" })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground mt-0.5", children: "Based on your personal patterns" })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs(
       Section,
@@ -31412,42 +32223,42 @@ function InsightsPage() {
         title: "Wellness Score",
         subtitle: "A composite view of your cycle health, mood, and habits",
         children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(ScoreRing, { score: scores.total }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2.5 pt-2 border-t border-border", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(ScoreRing, { score: wellness.total }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2.5 pt-3 border-t border-border", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(
               SubScoreBar,
               {
                 label: "Cycle Regularity",
-                value: scores.regularity,
-                max: 30,
-                color: "oklch(0.75 0.12 284)"
+                value: wellness.regularity,
+                max: 25,
+                colorStyle: "oklch(0.65 0.12 220)"
               }
             ),
             /* @__PURE__ */ jsxRuntimeExports.jsx(
               SubScoreBar,
               {
-                label: "Mood (last 7 days)",
-                value: scores.mood,
+                label: "Mood Balance",
+                value: wellness.moodScore,
                 max: 25,
-                color: "oklch(0.82 0.15 136)"
+                colorStyle: "oklch(0.72 0.16 136)"
               }
             ),
             /* @__PURE__ */ jsxRuntimeExports.jsx(
               SubScoreBar,
               {
                 label: "Pain Management",
-                value: scores.pain,
+                value: wellness.painScore,
                 max: 25,
-                color: "oklch(0.72 0.18 0)"
+                colorStyle: "oklch(0.72 0.18 0)"
               }
             ),
             /* @__PURE__ */ jsxRuntimeExports.jsx(
               SubScoreBar,
               {
                 label: "Logging Consistency",
-                value: scores.consistency,
-                max: 20,
-                color: "oklch(0.68 0.14 80)"
+                value: wellness.consistency,
+                max: 25,
+                colorStyle: "oklch(0.68 0.14 80)"
               }
             )
           ] })
@@ -31455,151 +32266,35 @@ function InsightsPage() {
       }
     ),
     /* @__PURE__ */ jsxRuntimeExports.jsx(
+      NextPeriodCard,
+      {
+        nextPeriod,
+        cycleCount: cycles.length,
+        avgLength: avgCycleLen,
+        delayDays
+      }
+    ),
+    cycleLengths.length >= 2 && /* @__PURE__ */ jsxRuntimeExports.jsxs(
       Section,
       {
         emoji: "📅",
-        title: "Cycle Analysis",
-        subtitle: "Patterns and trends from your cycle history",
-        children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-2 gap-3", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(
-            StatCard,
-            {
-              icon: "⟳",
-              label: "Avg Cycle Length",
-              value: `${avgCycleLen} days`,
-              sub: cycleTrend === "up" ? "↑ Getting longer" : cycleTrend === "down" ? "↓ Getting shorter" : "→ Stable"
-            }
-          ),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(StatCard, { icon: "🏷️", label: "Regularity", value: cycleRegularity }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(
-            StatCard,
-            {
-              icon: "🩸",
-              label: "Avg Period Duration",
-              value: avgPeriodDuration ? `${avgPeriodDuration} days` : "Not enough data"
-            }
-          ),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(
-            StatCard,
-            {
-              icon: "📊",
-              label: "Cycle Range",
-              value: longestCycle && shortestCycle ? `${shortestCycle}–${longestCycle} days` : "Need more data"
-            }
-          ),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(
-            StatCard,
-            {
-              icon: "🔮",
-              label: "Next Period",
-              value: nextPeriod ? format(nextPeriod, "MMM d") : "—",
-              sub: nextPeriod && differenceInDays(nextPeriod, today) > 0 ? `In ${differenceInDays(nextPeriod, today)} days` : nextPeriod ? "May have started" : ""
-            }
-          ),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(
-            StatCard,
-            {
-              icon: "🌿",
-              label: "Fertile Window",
-              value: ovulationWindow ? `${format(ovulationWindow.start, "MMM d")} – ${format(ovulationWindow.end, "MMM d")}` : "—",
-              sub: "Predicted"
-            }
-          )
-        ] })
-      }
-    ),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(
-      Section,
-      {
-        emoji: "💜",
-        title: "Mood Trends",
-        subtitle: "How your emotional wellbeing has looked over the last 30 days",
-        children: last30Logs.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground text-center py-4", children: "No mood data for the last 30 days." }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "space-y-3", children: allMoods.map((m) => /* @__PURE__ */ jsxRuntimeExports.jsx(
-            MoodBar,
-            {
-              mood: m,
-              count: moodCounts[m] ?? 0,
-              total: last30Logs.length
-            },
-            m
-          )) }),
-          dominantMood && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-[oklch(0.75_0.12_284/0.08)] border border-[oklch(0.75_0.12_284/0.2)] rounded-xl p-3", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs font-semibold text-foreground", children: [
-              "Dominant mood: ",
-              MOOD_EMOJI[dominantMood],
-              " ",
-              MOOD_LABELS[dominantMood].split(" ")[0]
-            ] }),
-            bestPhase && worstPhase && /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground mt-1", children: [
-              "Your mood tends to be best during",
-              " ",
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium capitalize", children: bestPhase }),
-              " ",
-              "phase and lower during",
-              " ",
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium capitalize", children: worstPhase }),
-              " ",
-              "phase."
-            ] })
-          ] }),
-          worstPhase === "luteal" && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground italic", children: "💡 Mood Insight: Many women feel more anxious or irritable in the luteal phase — magnesium-rich foods like dark chocolate and spinach can help balance mood." })
-        ] })
-      }
-    ),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(
-      Section,
-      {
-        emoji: "🔍",
-        title: "Symptom Patterns",
-        subtitle: "Your most frequent symptoms and how they are trending",
-        children: symptomFreq.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground text-center py-4", children: "No symptoms logged yet." }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-wrap gap-2", children: symptomFreq.map(([sym, cnt]) => /* @__PURE__ */ jsxRuntimeExports.jsx(
-            SymptomChip,
-            {
-              symptom: sym,
-              count: cnt,
-              maxCount: maxSymFreq,
-              trend: symptomTrend
-            },
-            sym
-          )) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground italic", children: symptomTrend === "up" ? "⚠️ Your symptom frequency has been increasing lately. Consider discussing with a healthcare provider." : symptomTrend === "down" ? "✅ Your symptoms are improving over time — great progress!" : "→ Symptom patterns appear stable over recent cycles." })
-        ] })
-      }
-    ),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs(
-      Section,
-      {
-        emoji: "💊",
-        title: "Pain Analysis",
-        subtitle: "Your pain levels across time and cycle phases",
+        title: "Cycle Trends",
+        subtitle: "Your recent cycle lengths at a glance",
         children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-3xl font-display font-bold text-foreground", children: [
-                avgPain,
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-base text-muted-foreground font-normal", children: "/10" })
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "Average pain level" })
+          /* @__PURE__ */ jsxRuntimeExports.jsx(CycleTrendChart, { lengths: cycleLengths, avg: avgCycleLen }),
+          ovulationWindow && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-[oklch(0.82_0.15_136/0.08)] border border-[oklch(0.82_0.15_136/0.3)] rounded-xl px-4 py-3", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-semibold text-foreground mb-0.5", children: "🌿 Fertile Window (predicted)" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-sm font-bold text-foreground", children: [
+              format(ovulationWindow.start, "MMM d"),
+              " –",
+              " ",
+              format(ovulationWindow.end, "MMM d")
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-right", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-medium text-foreground", children: avgPain <= 3 ? "Low 🟢" : avgPain <= 6 ? "Moderate 🟡" : "High 🔴" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "Pain category" })
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground mt-0.5", children: [
+              "Est. ovulation:",
+              " ",
+              nextPeriod ? format(addDays(nextPeriod, -14), "MMM d") : "—"
             ] })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex items-end gap-1 pt-2", children: painDist.map((cnt, i) => /* @__PURE__ */ jsxRuntimeExports.jsx(
-            PainBar,
-            {
-              level: i + 1,
-              count: cnt,
-              maxCount: maxPainCount
-            },
-            `pain-${i + 1}`
-          )) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground italic mt-1", children: [
-            "💡 ",
-            painTip
           ] })
         ]
       }
@@ -31607,92 +32302,123 @@ function InsightsPage() {
     /* @__PURE__ */ jsxRuntimeExports.jsx(
       Section,
       {
-        emoji: "🔮",
-        title: "Predictive Insights",
-        subtitle: "What to expect in your upcoming cycle based on your history",
-        children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 gap-3", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs(
-            "div",
-            {
-              className: "bg-[oklch(0.72_0.18_0/0.07)] border border-[oklch(0.72_0.18_0/0.2)] rounded-xl p-4",
-              "data-ocid": "predictive-period",
-              children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-1", children: "Next Period" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-base font-bold text-foreground", children: nextPeriod ? format(nextPeriod, "MMMM d, yyyy") : "Not enough data" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground mt-1", children: [
-                  "Confidence: ",
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-semibold", children: confidence })
-                ] })
-              ]
-            }
-          ),
-          ovulationWindow && /* @__PURE__ */ jsxRuntimeExports.jsxs(
-            "div",
-            {
-              className: "bg-[oklch(0.82_0.15_136/0.07)] border border-[oklch(0.82_0.15_136/0.2)] rounded-xl p-4",
-              "data-ocid": "predictive-fertile",
-              children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-1", children: "Fertile Window" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-base font-bold text-foreground", children: [
-                  format(ovulationWindow.start, "MMM d"),
-                  " –",
-                  " ",
-                  format(ovulationWindow.end, "MMM d")
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground mt-1", children: [
-                  "Estimated ovulation:",
-                  " ",
-                  format(addDays(nextPeriod, -14), "MMM d")
-                ] })
-              ]
-            }
-          ),
-          dominantMood && /* @__PURE__ */ jsxRuntimeExports.jsxs(
-            "div",
-            {
-              className: "bg-[oklch(0.75_0.12_284/0.07)] border border-[oklch(0.75_0.12_284/0.2)] rounded-xl p-4",
-              "data-ocid": "predictive-mood",
-              children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-1", children: "Expected Mood Trend" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-sm text-foreground", children: [
-                  "Based on your history, you may feel",
-                  " ",
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-semibold", children: MOOD_LABELS[dominantMood].split(" ")[0] }),
-                  " ",
-                  "during your next follicular phase."
-                ] })
-              ]
-            }
-          ),
-          symptomFreq.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs(
-            "div",
-            {
-              className: "bg-[oklch(0.68_0.14_80/0.07)] border border-[oklch(0.68_0.14_80/0.2)] rounded-xl p-4",
-              "data-ocid": "predictive-symptoms",
-              children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-1", children: "Likely Symptoms" }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-wrap gap-1.5 mt-1", children: symptomFreq.slice(0, 3).map(([sym]) => /* @__PURE__ */ jsxRuntimeExports.jsx(
-                  "span",
-                  {
-                    className: "text-xs bg-card border border-border px-2 py-0.5 rounded-full text-foreground",
-                    children: SYMPTOM_LABELS[sym]
-                  },
-                  sym
-                )) }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mt-2", children: "Based on your most frequent logged symptoms." })
-              ]
-            }
-          )
-        ] })
+        emoji: "🧠",
+        title: "Pattern Analysis",
+        subtitle: "AI-powered observations from your data",
+        children: patternInsights.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground text-center py-4", children: "Keep logging daily to unlock insights." }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "space-y-3", children: patternInsights.map((card, i) => /* @__PURE__ */ jsxRuntimeExports.jsx(PatternInsightCard, { card, index: i }, card.title)) })
       }
     ),
     /* @__PURE__ */ jsxRuntimeExports.jsx(
       Section,
       {
-        emoji: "🌸",
-        title: "Personalized Recommendations",
-        subtitle: "Actionable steps based on your actual health patterns",
-        children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "space-y-3", children: recommendations.map((rec) => /* @__PURE__ */ jsxRuntimeExports.jsx(RecCard, { rec }, rec.title)) })
+        emoji: "💜",
+        title: "Mood & Symptoms",
+        subtitle: "Your emotional and physical patterns this month",
+        children: last30Logs.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground text-center py-4", children: "No data logged in the last 30 days." }) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-4", children: [
+          dominantMood && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3 bg-primary/8 border border-primary/20 rounded-xl px-4 py-3", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-2xl", children: MOOD_EMOJIS[dominantMood] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-semibold uppercase tracking-wider text-muted-foreground", children: "Most frequent mood" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-base font-bold text-foreground", children: MOOD_LABELS[dominantMood] }),
+              bestPhase && /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground mt-0.5", children: [
+                "Mood tends to peak during your",
+                " ",
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium capitalize", children: bestPhase }),
+                " ",
+                "phase"
+              ] })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "space-y-2", children: allMoods.map((m) => {
+            const count = moodFreq[m] ?? 0;
+            const pct = moodTotal > 0 ? Math.round(count / moodTotal * 100) : 0;
+            if (count === 0) return null;
+            return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+              "div",
+              {
+                className: "flex items-center gap-3",
+                "data-ocid": `mood-bar-${m}`,
+                children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-base w-6 shrink-0", children: MOOD_EMOJIS[m] }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs w-16 shrink-0 text-muted-foreground", children: MOOD_LABELS[m] }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex-1 h-3 rounded-full bg-muted overflow-hidden", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+                    "div",
+                    {
+                      className: "h-full rounded-full transition-all duration-700",
+                      style: {
+                        width: `${pct}%`,
+                        background: MOOD_COLOR[m]
+                      }
+                    }
+                  ) }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-xs font-medium text-foreground w-8 text-right shrink-0", children: [
+                    pct,
+                    "%"
+                  ] })
+                ]
+              },
+              m
+            );
+          }) }),
+          symptomFreq.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2", children: "Top Symptoms" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "space-y-2", children: symptomFreq.slice(0, 3).map(([sym, count]) => {
+              const pct = Math.round(count / maxSymFreq * 100);
+              return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                "div",
+                {
+                  className: "flex items-center gap-3",
+                  "data-ocid": `symptom-bar-${sym}`,
+                  children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs w-28 shrink-0 text-muted-foreground truncate", children: SYMPTOM_LABELS[sym] ?? sym }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex-1 h-2.5 rounded-full bg-muted overflow-hidden", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+                      "div",
+                      {
+                        className: "h-full rounded-full transition-all duration-700",
+                        style: {
+                          width: `${pct}%`,
+                          background: "oklch(0.72 0.18 0)"
+                        }
+                      }
+                    ) }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-xs font-medium text-foreground w-6 text-right shrink-0", children: [
+                      count,
+                      "x"
+                    ] })
+                  ]
+                },
+                sym
+              );
+            }) })
+          ] })
+        ] })
+      }
+    ),
+    logs.length >= 3 && /* @__PURE__ */ jsxRuntimeExports.jsx(
+      Section,
+      {
+        emoji: "💊",
+        title: "Pain Overview",
+        subtitle: "Your average discomfort levels",
+        children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-4", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-center", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-4xl font-bold font-display text-foreground", children: avgPain }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "/10 avg" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-1", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "h-3 rounded-full bg-muted overflow-hidden", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "div",
+              {
+                className: "h-full rounded-full transition-all duration-700",
+                style: {
+                  width: `${avgPain / 10 * 100}%`,
+                  background: avgPain <= 3 ? "oklch(0.68 0.16 136)" : avgPain <= 6 ? "oklch(0.75 0.14 70)" : "oklch(0.66 0.22 20)"
+                }
+              }
+            ) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mt-2", children: avgPain <= 3 ? "✅ Low — great pain management!" : avgPain <= 6 ? "🟡 Moderate — self-care can help" : "🔴 High — consider consulting a professional" })
+          ] })
+        ] })
       }
     ),
     /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground text-center pb-2 italic", children: "CyraSense provides informational insights, not medical diagnosis. Always consult a healthcare provider for health concerns." })
@@ -31889,21 +32615,21 @@ function removeItem(arr, item) {
   if (index2 > -1)
     arr.splice(index2, 1);
 }
-const clamp$1 = (min, max, v2) => {
-  if (v2 > max)
+const clamp$1 = (min, max, v) => {
+  if (v > max)
     return max;
-  if (v2 < min)
+  if (v < min)
     return min;
-  return v2;
+  return v;
 };
 let invariant = () => {
 };
 const MotionGlobalConfig = {};
-const isNumericalString = (v2) => /^-?(?:\d+(?:\.\d+)?|\.\d+)$/u.test(v2);
+const isNumericalString = (v) => /^-?(?:\d+(?:\.\d+)?|\.\d+)$/u.test(v);
 function isObject(value) {
   return typeof value === "object" && value !== null;
 }
-const isZeroValueString = (v2) => /^0[^.\s]+$/u.test(v2);
+const isZeroValueString = (v) => /^0[^.\s]+$/u.test(v);
 // @__NO_SIDE_EFFECTS__
 function memo(callback) {
   let result;
@@ -31914,7 +32640,7 @@ function memo(callback) {
   };
 }
 const noop = /* @__NO_SIDE_EFFECTS__ */ (any) => any;
-const combineFunctions = (a, b) => (v2) => b(a(v2));
+const combineFunctions = (a, b) => (v) => b(a(v));
 const pipe = (...transformers) => transformers.reduce(combineFunctions);
 const progress = /* @__NO_SIDE_EFFECTS__ */ (from, to, value) => {
   const toFromDifference = to - from;
@@ -32192,31 +32918,31 @@ function containsCSSVariable(value) {
   return value.split("/*")[0].includes("var(--");
 }
 const number = {
-  test: (v2) => typeof v2 === "number",
+  test: (v) => typeof v === "number",
   parse: parseFloat,
-  transform: (v2) => v2
+  transform: (v) => v
 };
 const alpha = {
   ...number,
-  transform: (v2) => clamp$1(0, 1, v2)
+  transform: (v) => clamp$1(0, 1, v)
 };
 const scale = {
   ...number,
   default: 1
 };
-const sanitize = (v2) => Math.round(v2 * 1e5) / 1e5;
+const sanitize = (v) => Math.round(v * 1e5) / 1e5;
 const floatRegex = /-?(?:\d+(?:\.\d+)?|\.\d+)/gu;
-function isNullish(v2) {
-  return v2 == null;
+function isNullish(v) {
+  return v == null;
 }
 const singleColorRegex = /^(?:#[\da-f]{3,8}|(?:rgb|hsl)a?\((?:-?[\d.]+%?[,\s]+){2}-?[\d.]+%?\s*(?:[,/]\s*)?(?:\b\d+(?:\.\d+)?|\.\d+)?%?\))$/iu;
-const isColorString = (type, testProp) => (v2) => {
-  return Boolean(typeof v2 === "string" && singleColorRegex.test(v2) && v2.startsWith(type) || testProp && !isNullish(v2) && Object.prototype.hasOwnProperty.call(v2, testProp));
+const isColorString = (type, testProp) => (v) => {
+  return Boolean(typeof v === "string" && singleColorRegex.test(v) && v.startsWith(type) || testProp && !isNullish(v) && Object.prototype.hasOwnProperty.call(v, testProp));
 };
-const splitColor = (aName, bName, cName) => (v2) => {
-  if (typeof v2 !== "string")
-    return v2;
-  const [a, b, c, alpha2] = v2.match(floatRegex);
+const splitColor = (aName, bName, cName) => (v) => {
+  if (typeof v !== "string")
+    return v;
+  const [a, b, c, alpha2] = v.match(floatRegex);
   return {
     [aName]: parseFloat(a),
     [bName]: parseFloat(b),
@@ -32224,31 +32950,31 @@ const splitColor = (aName, bName, cName) => (v2) => {
     alpha: alpha2 !== void 0 ? parseFloat(alpha2) : 1
   };
 };
-const clampRgbUnit = (v2) => clamp$1(0, 255, v2);
+const clampRgbUnit = (v) => clamp$1(0, 255, v);
 const rgbUnit = {
   ...number,
-  transform: (v2) => Math.round(clampRgbUnit(v2))
+  transform: (v) => Math.round(clampRgbUnit(v))
 };
 const rgba = {
   test: /* @__PURE__ */ isColorString("rgb", "red"),
   parse: /* @__PURE__ */ splitColor("red", "green", "blue"),
   transform: ({ red, green, blue, alpha: alpha$1 = 1 }) => "rgba(" + rgbUnit.transform(red) + ", " + rgbUnit.transform(green) + ", " + rgbUnit.transform(blue) + ", " + sanitize(alpha.transform(alpha$1)) + ")"
 };
-function parseHex(v2) {
+function parseHex(v) {
   let r2 = "";
   let g = "";
   let b = "";
   let a = "";
-  if (v2.length > 5) {
-    r2 = v2.substring(1, 3);
-    g = v2.substring(3, 5);
-    b = v2.substring(5, 7);
-    a = v2.substring(7, 9);
+  if (v.length > 5) {
+    r2 = v.substring(1, 3);
+    g = v.substring(3, 5);
+    b = v.substring(5, 7);
+    a = v.substring(7, 9);
   } else {
-    r2 = v2.substring(1, 2);
-    g = v2.substring(2, 3);
-    b = v2.substring(3, 4);
-    a = v2.substring(4, 5);
+    r2 = v.substring(1, 2);
+    g = v.substring(2, 3);
+    b = v.substring(3, 4);
+    a = v.substring(4, 5);
     r2 += r2;
     g += g;
     b += b;
@@ -32267,9 +32993,9 @@ const hex = {
   transform: rgba.transform
 };
 const createUnitType = /* @__NO_SIDE_EFFECTS__ */ (unit) => ({
-  test: (v2) => typeof v2 === "string" && v2.endsWith(unit) && v2.split(" ").length === 1,
+  test: (v) => typeof v === "string" && v.endsWith(unit) && v.split(" ").length === 1,
   parse: parseFloat,
-  transform: (v2) => `${v2}${unit}`
+  transform: (v) => `${v}${unit}`
 });
 const degrees = /* @__PURE__ */ createUnitType("deg");
 const percent = /* @__PURE__ */ createUnitType("%");
@@ -32278,8 +33004,8 @@ const vh = /* @__PURE__ */ createUnitType("vh");
 const vw = /* @__PURE__ */ createUnitType("vw");
 const progressPercentage = /* @__PURE__ */ (() => ({
   ...percent,
-  parse: (v2) => percent.parse(v2) / 100,
-  transform: (v2) => percent.transform(v2 * 100)
+  parse: (v) => percent.parse(v) / 100,
+  transform: (v) => percent.transform(v * 100)
 }))();
 const hsla = {
   test: /* @__PURE__ */ isColorString("hsl", "hue"),
@@ -32289,29 +33015,29 @@ const hsla = {
   }
 };
 const color = {
-  test: (v2) => rgba.test(v2) || hex.test(v2) || hsla.test(v2),
-  parse: (v2) => {
-    if (rgba.test(v2)) {
-      return rgba.parse(v2);
-    } else if (hsla.test(v2)) {
-      return hsla.parse(v2);
+  test: (v) => rgba.test(v) || hex.test(v) || hsla.test(v),
+  parse: (v) => {
+    if (rgba.test(v)) {
+      return rgba.parse(v);
+    } else if (hsla.test(v)) {
+      return hsla.parse(v);
     } else {
-      return hex.parse(v2);
+      return hex.parse(v);
     }
   },
-  transform: (v2) => {
-    return typeof v2 === "string" ? v2 : v2.hasOwnProperty("red") ? rgba.transform(v2) : hsla.transform(v2);
+  transform: (v) => {
+    return typeof v === "string" ? v : v.hasOwnProperty("red") ? rgba.transform(v) : hsla.transform(v);
   },
-  getAnimatableNone: (v2) => {
-    const parsed = color.parse(v2);
+  getAnimatableNone: (v) => {
+    const parsed = color.parse(v);
     parsed.alpha = 0;
     return color.transform(parsed);
   }
 };
 const colorRegex = /(?:#[\da-f]{3,8}|(?:rgb|hsl)a?\((?:-?[\d.]+%?[,\s]+){2}-?[\d.]+%?\s*(?:[,/]\s*)?(?:\b\d+(?:\.\d+)?|\.\d+)?%?\))/giu;
-function test(v2) {
+function test(v) {
   var _a2, _b2;
-  return isNaN(v2) && typeof v2 === "string" && (((_a2 = v2.match(floatRegex)) == null ? void 0 : _a2.length) || 0) + (((_b2 = v2.match(colorRegex)) == null ? void 0 : _b2.length) || 0) > 0;
+  return isNaN(v) && typeof v === "string" && (((_a2 = v.match(floatRegex)) == null ? void 0 : _a2.length) || 0) + (((_b2 = v.match(colorRegex)) == null ? void 0 : _b2.length) || 0) > 0;
 }
 const NUMBER_TOKEN = "number";
 const COLOR_TOKEN = "color";
@@ -32349,23 +33075,23 @@ function analyseComplexValue(value) {
   const split2 = tokenised.split(SPLIT_TOKEN);
   return { values, split: split2, indexes, types };
 }
-function parseComplexValue(v2) {
-  return analyseComplexValue(v2).values;
+function parseComplexValue(v) {
+  return analyseComplexValue(v).values;
 }
 function buildTransformer({ split: split2, types }) {
   const numSections = split2.length;
-  return (v2) => {
+  return (v) => {
     let output = "";
     for (let i = 0; i < numSections; i++) {
       output += split2[i];
-      if (v2[i] !== void 0) {
+      if (v[i] !== void 0) {
         const type = types[i];
         if (type === NUMBER_TOKEN) {
-          output += sanitize(v2[i]);
+          output += sanitize(v[i]);
         } else if (type === COLOR_TOKEN) {
-          output += color.transform(v2[i]);
+          output += color.transform(v[i]);
         } else {
-          output += v2[i];
+          output += v[i];
         }
       }
     }
@@ -32375,15 +33101,15 @@ function buildTransformer({ split: split2, types }) {
 function createTransformer(source) {
   return buildTransformer(analyseComplexValue(source));
 }
-const convertNumbersToZero = (v2) => typeof v2 === "number" ? 0 : color.test(v2) ? color.getAnimatableNone(v2) : v2;
+const convertNumbersToZero = (v) => typeof v === "number" ? 0 : color.test(v) ? color.getAnimatableNone(v) : v;
 const convertToZero = (value, splitBefore) => {
   if (typeof value === "number") {
     return (splitBefore == null ? void 0 : splitBefore.trim().endsWith("/")) ? value : 0;
   }
   return convertNumbersToZero(value);
 };
-function getAnimatableNone$1(v2) {
-  const info = analyseComplexValue(v2);
+function getAnimatableNone$1(v) {
+  const info = analyseComplexValue(v);
   const transformer = buildTransformer(info);
   return transformer(info.values.map((value, i) => convertToZero(value, info.split[i])));
 }
@@ -32435,13 +33161,13 @@ function mixImmediate(a, b) {
 const mixNumber$1 = (from, to, progress2) => {
   return from + (to - from) * progress2;
 };
-const mixLinearColor = (from, to, v2) => {
+const mixLinearColor = (from, to, v) => {
   const fromExpo = from * from;
-  const expo = v2 * (to * to - fromExpo) + fromExpo;
+  const expo = v * (to * to - fromExpo) + fromExpo;
   return expo < 0 ? 0 : Math.sqrt(expo);
 };
 const colorTypes = [hex, rgba, hsla];
-const getColorType = (v2) => colorTypes.find((type) => type.test(v2));
+const getColorType = (v) => colorTypes.find((type) => type.test(v));
 function asRGBA(color2) {
   const type = getColorType(color2);
   if (!Boolean(type))
@@ -32459,11 +33185,11 @@ const mixColor = (from, to) => {
     return mixImmediate(from, to);
   }
   const blended = { ...fromRGBA };
-  return (v2) => {
-    blended.red = mixLinearColor(fromRGBA.red, toRGBA.red, v2);
-    blended.green = mixLinearColor(fromRGBA.green, toRGBA.green, v2);
-    blended.blue = mixLinearColor(fromRGBA.blue, toRGBA.blue, v2);
-    blended.alpha = mixNumber$1(fromRGBA.alpha, toRGBA.alpha, v2);
+  return (v) => {
+    blended.red = mixLinearColor(fromRGBA.red, toRGBA.red, v);
+    blended.green = mixLinearColor(fromRGBA.green, toRGBA.green, v);
+    blended.blue = mixLinearColor(fromRGBA.blue, toRGBA.blue, v);
+    blended.alpha = mixNumber$1(fromRGBA.alpha, toRGBA.alpha, v);
     return rgba.transform(blended);
   };
 };
@@ -32493,7 +33219,7 @@ function getMixer(a) {
 function mixArray(a, b) {
   const output = [...a];
   const numValues = output.length;
-  const blendValue = a.map((v2, i) => getMixer(v2)(v2, b[i]));
+  const blendValue = a.map((v, i) => getMixer(v)(v, b[i]));
   return (p) => {
     for (let i = 0; i < numValues; i++) {
       output[i] = blendValue[i](p);
@@ -32509,9 +33235,9 @@ function mixObject(a, b) {
       blendValue[key] = getMixer(a[key])(a[key], b[key]);
     }
   }
-  return (v2) => {
+  return (v) => {
     for (const key in blendValue) {
-      output[key] = blendValue[key](v2);
+      output[key] = blendValue[key](v);
     }
     return output;
   };
@@ -32838,13 +33564,13 @@ function inertia({ keyframes: keyframes2, velocity = 0, power = 0.8, timeConstan
     done: false,
     value: origin
   };
-  const isOutOfBounds = (v2) => min !== void 0 && v2 < min || max !== void 0 && v2 > max;
-  const nearestBoundary = (v2) => {
+  const isOutOfBounds = (v) => min !== void 0 && v < min || max !== void 0 && v > max;
+  const nearestBoundary = (v) => {
     if (min === void 0)
       return max;
     if (max === void 0)
       return min;
-    return Math.abs(min - v2) < Math.abs(max - v2) ? min : max;
+    return Math.abs(min - v) < Math.abs(max - v) ? min : max;
   };
   let amplitude = power * velocity;
   const ideal = origin + amplitude;
@@ -32922,20 +33648,20 @@ function interpolate(input, output, { clamp: isClamp = true, ease: ease2, mixer 
   }
   const mixers = createMixers(output, ease2, mixer);
   const numMixers = mixers.length;
-  const interpolator = (v2) => {
-    if (isZeroDeltaRange && v2 < input[0])
+  const interpolator = (v) => {
+    if (isZeroDeltaRange && v < input[0])
       return output[0];
     let i = 0;
     if (numMixers > 1) {
       for (; i < input.length - 2; i++) {
-        if (v2 < input[i + 1])
+        if (v < input[i + 1])
           break;
       }
     }
-    const progressInRange = /* @__PURE__ */ progress(input[i], input[i + 1], v2);
+    const progressInRange = /* @__PURE__ */ progress(input[i], input[i + 1], v);
     return mixers[i](progressInRange);
   };
-  return isClamp ? (v2) => interpolator(clamp$1(input[0], input[inputLength - 1], v2)) : interpolator;
+  return isClamp ? (v) => interpolator(clamp$1(input[0], input[inputLength - 1], v)) : interpolator;
 }
 function fillOffset(offset, remaining) {
   const min = offset[offset.length - 1];
@@ -33307,8 +34033,8 @@ function fillWildcards(keyframes2) {
   }
 }
 const radToDeg = (rad) => rad * 180 / Math.PI;
-const rotate = (v2) => {
-  const angle = radToDeg(Math.atan2(v2[1], v2[0]));
+const rotate = (v) => {
+  const angle = radToDeg(Math.atan2(v[1], v[0]));
   return rebaseAngle(angle);
 };
 const matrix2dParsers = {
@@ -33318,12 +34044,12 @@ const matrix2dParsers = {
   translateY: 5,
   scaleX: 0,
   scaleY: 3,
-  scale: (v2) => (Math.abs(v2[0]) + Math.abs(v2[3])) / 2,
+  scale: (v) => (Math.abs(v[0]) + Math.abs(v[3])) / 2,
   rotate,
   rotateZ: rotate,
-  skewX: (v2) => radToDeg(Math.atan(v2[1])),
-  skewY: (v2) => radToDeg(Math.atan(v2[2])),
-  skew: (v2) => (Math.abs(v2[1]) + Math.abs(v2[2])) / 2
+  skewX: (v) => radToDeg(Math.atan(v[1])),
+  skewY: (v) => radToDeg(Math.atan(v[2])),
+  skew: (v) => (Math.abs(v[1]) + Math.abs(v[2])) / 2
 };
 const rebaseAngle = (angle) => {
   angle = angle % 360;
@@ -33332,8 +34058,8 @@ const rebaseAngle = (angle) => {
   return angle;
 };
 const rotateZ = rotate;
-const scaleX = (v2) => Math.sqrt(v2[0] * v2[0] + v2[1] * v2[1]);
-const scaleY = (v2) => Math.sqrt(v2[4] * v2[4] + v2[5] * v2[5]);
+const scaleX = (v) => Math.sqrt(v[0] * v[0] + v[1] * v[1]);
+const scaleY = (v) => Math.sqrt(v[4] * v[4] + v[5] * v[5]);
 const matrix3dParsers = {
   x: 12,
   y: 13,
@@ -33343,14 +34069,14 @@ const matrix3dParsers = {
   translateZ: 14,
   scaleX,
   scaleY,
-  scale: (v2) => (scaleX(v2) + scaleY(v2)) / 2,
-  rotateX: (v2) => rebaseAngle(radToDeg(Math.atan2(v2[6], v2[5]))),
-  rotateY: (v2) => rebaseAngle(radToDeg(Math.atan2(-v2[2], v2[0]))),
+  scale: (v) => (scaleX(v) + scaleY(v)) / 2,
+  rotateX: (v) => rebaseAngle(radToDeg(Math.atan2(v[6], v[5]))),
+  rotateY: (v) => rebaseAngle(radToDeg(Math.atan2(-v[2], v[0]))),
   rotateZ,
   rotate: rotateZ,
-  skewX: (v2) => radToDeg(Math.atan(v2[4])),
-  skewY: (v2) => radToDeg(Math.atan(v2[1])),
-  skew: (v2) => (Math.abs(v2[1]) + Math.abs(v2[4])) / 2
+  skewX: (v) => radToDeg(Math.atan(v[4])),
+  skewY: (v) => radToDeg(Math.atan(v[1])),
+  skew: (v) => (Math.abs(v[1]) + Math.abs(v[4])) / 2
 };
 function defaultTransformValue(name) {
   return name.includes("scale") ? 1 : 0;
@@ -33404,7 +34130,7 @@ const transformPropOrder = [
   "skewY"
 ];
 const transformProps = /* @__PURE__ */ (() => new Set(transformPropOrder))();
-const isNumOrPxType = (v2) => v2 === number || v2 === px;
+const isNumOrPxType = (v) => v === number || v === px;
 const transformKeys = /* @__PURE__ */ new Set(["x", "y", "z"]);
 const nonTranslationalTransformKeys = transformPropOrder.filter((key) => !transformKeys.has(key));
 function removeNonTranslationalTransform(visualElement) {
@@ -34181,9 +34907,9 @@ const animateMotionValue = (name, value, target, transition = {}, element, isHan
     velocity: value.getVelocity(),
     ...valueTransition,
     delay: -elapsed,
-    onUpdate: (v2) => {
-      value.set(v2);
-      valueTransition.onUpdate && valueTransition.onUpdate(v2);
+    onUpdate: (v) => {
+      value.set(v);
+      valueTransition.onUpdate && valueTransition.onUpdate(v);
     },
     onComplete: () => {
       onComplete();
@@ -34275,14 +35001,14 @@ class MotionValue {
   constructor(init, options = {}) {
     this.canTrackVelocity = null;
     this.events = {};
-    this.updateAndNotify = (v2) => {
+    this.updateAndNotify = (v) => {
       var _a2;
       const currentTime = time.now();
       if (this.updatedAt !== currentTime) {
         this.setPrevFrameValue();
       }
       this.prev = this.current;
-      this.setCurrent(v2);
+      this.setCurrent(v);
       if (this.current !== this.prev) {
         (_a2 = this.events.change) == null ? void 0 : _a2.notify(this.current);
         if (this.dependents) {
@@ -34394,11 +35120,11 @@ class MotionValue {
    *
    * @public
    */
-  set(v2) {
+  set(v) {
     if (!this.passiveEffect) {
-      this.updateAndNotify(v2);
+      this.updateAndNotify(v);
     } else {
-      this.passiveEffect(v2, this.updateAndNotify);
+      this.passiveEffect(v, this.updateAndNotify);
     }
   }
   setWithVelocity(prev, current, delta) {
@@ -34411,9 +35137,9 @@ class MotionValue {
    * Set the state of the `MotionValue`, stopping any active animations,
    * effects, and resets velocity to `0`.
    */
-  jump(v2, endAnimation = true) {
-    this.updateAndNotify(v2);
-    this.prev = v2;
+  jump(v, endAnimation = true) {
+    this.updateAndNotify(v);
+    this.prev = v;
     this.prevUpdatedAt = this.prevFrameValue = void 0;
     endAnimation && this.stop();
     if (this.stopPassiveEffect)
@@ -34538,8 +35264,8 @@ class MotionValue {
 function motionValue(init, options) {
   return new MotionValue(init, options);
 }
-const isKeyframesTarget = (v2) => {
-  return Array.isArray(v2);
+const isKeyframesTarget = (v) => {
+  return Array.isArray(v);
 };
 function setMotionValue(visualElement, key, value) {
   if (visualElement.hasValue(key)) {
@@ -34548,8 +35274,8 @@ function setMotionValue(visualElement, key, value) {
     visualElement.addValue(key, motionValue(value));
   }
 }
-function resolveFinalValueInKeyframes(v2) {
-  return isKeyframesTarget(v2) ? v2[v2.length - 1] || 0 : v2;
+function resolveFinalValueInKeyframes(v) {
+  return isKeyframesTarget(v) ? v[v.length - 1] || 0 : v;
 }
 function setTarget(visualElement, definition) {
   const resolved = resolveVariant(visualElement, definition);
@@ -34690,12 +35416,12 @@ function animateVisualElement(visualElement, definition, options = {}) {
   });
 }
 const auto = {
-  test: (v2) => v2 === "auto",
-  parse: (v2) => v2
+  test: (v) => v === "auto",
+  parse: (v) => v
 };
-const testValueType = (v2) => (type) => type.test(v2);
+const testValueType = (v) => (type) => type.test(v);
 const dimensionValueTypes = [number, px, percent, degrees, vw, vh, auto];
-const findDimensionValueType = (v2) => dimensionValueTypes.find(testValueType(v2));
+const findDimensionValueType = (v) => dimensionValueTypes.find(testValueType(v));
 function isNone(value) {
   if (typeof value === "number") {
     return value === 0;
@@ -34706,13 +35432,13 @@ function isNone(value) {
   }
 }
 const maxDefaults = /* @__PURE__ */ new Set(["brightness", "contrast", "saturate", "opacity"]);
-function applyDefaultFilter(v2) {
-  const [name, value] = v2.slice(0, -1).split("(");
+function applyDefaultFilter(v) {
+  const [name, value] = v.slice(0, -1).split("(");
   if (name === "drop-shadow")
-    return v2;
+    return v;
   const [number2] = value.match(floatRegex) || [];
   if (!number2)
-    return v2;
+    return v;
   const unit = value.replace(number2, "");
   let defaultValue = maxDefaults.has(name) ? 1 : 0;
   if (number2 !== value)
@@ -34722,17 +35448,17 @@ function applyDefaultFilter(v2) {
 const functionRegex = /\b([a-z-]*)\(.*?\)/gu;
 const filter = {
   ...complex,
-  getAnimatableNone: (v2) => {
-    const functions = v2.match(functionRegex);
-    return functions ? functions.map(applyDefaultFilter).join(" ") : v2;
+  getAnimatableNone: (v) => {
+    const functions = v.match(functionRegex);
+    return functions ? functions.map(applyDefaultFilter).join(" ") : v;
   }
 };
 const mask = {
   ...complex,
-  getAnimatableNone: (v2) => {
-    const parsed = complex.parse(v2);
-    const transformer = complex.createTransformer(v2);
-    return transformer(parsed.map((v3) => typeof v3 === "number" ? 0 : typeof v3 === "object" ? { ...v3, alpha: 1 } : v3));
+  getAnimatableNone: (v) => {
+    const parsed = complex.parse(v);
+    const transformer = complex.createTransformer(v);
+    return transformer(parsed.map((v2) => typeof v2 === "number" ? 0 : typeof v2 === "object" ? { ...v2, alpha: 1 } : v2));
   }
 };
 const int = {
@@ -35290,7 +36016,7 @@ function isSVGSVGElement(element) {
   return isSVGElement(element) && element.tagName === "svg";
 }
 const valueTypes = [...dimensionValueTypes, color, complex];
-const findValueType = (v2) => valueTypes.find(testValueType(v2));
+const findValueType = (v) => valueTypes.find(testValueType(v));
 const createAxisDelta = () => ({
   translate: 0,
   scale: 1,
@@ -35307,11 +36033,11 @@ const createBox = () => ({
   y: createAxis()
 });
 const visualElementStore = /* @__PURE__ */ new WeakMap();
-function isAnimationControls(v2) {
-  return v2 !== null && typeof v2 === "object" && typeof v2.start === "function";
+function isAnimationControls(v) {
+  return v !== null && typeof v === "object" && typeof v.start === "function";
 }
-function isVariantLabel(v2) {
-  return typeof v2 === "string" || Array.isArray(v2);
+function isVariantLabel(v) {
+  return typeof v === "string" || Array.isArray(v);
 }
 const variantPriorityOrder = [
   "animate",
@@ -40622,8 +41348,8 @@ function LearnPage() {
     const p = getQuizProgress();
     setProgressState(p);
     if ((p == null ? void 0 : p.lastQuizDate) === today) {
-      setSessionScore(p.todayScore);
-      setSessionPoints(p.todayScore * POINTS_PER_CORRECT);
+      setSessionScore(p.todayScore ?? 0);
+      setSessionPoints((p.todayScore ?? 0) * POINTS_PER_CORRECT);
       setQuizState("already_done");
     } else {
       const dailyPool = seededShuffle(ALL_QUESTIONS, today).slice(
@@ -41923,87 +42649,111 @@ function Slider({
 const MOODS = [
   "happy",
   "calm",
-  "anxious",
+  "energetic",
+  "neutral",
+  "tired",
   "sad",
-  "irritable",
-  "energetic"
+  "anxious",
+  "irritable"
 ];
 const MOOD_DISPLAY = {
   happy: {
-    bg: "bg-amber-50 border-amber-200 text-amber-700",
-    ring: "bg-amber-100 border-amber-400 text-amber-800 shadow-sm",
     emoji: "😊",
-    name: "Happy"
+    name: "Happy",
+    activeBg: "rgba(251,191,36,0.2)",
+    activeText: "#92400e",
+    inactiveBg: "rgba(251,191,36,0.06)"
   },
   calm: {
-    bg: "bg-sky-50 border-sky-200 text-sky-700",
-    ring: "bg-sky-100 border-sky-400 text-sky-800 shadow-sm",
     emoji: "😌",
-    name: "Calm"
-  },
-  anxious: {
-    bg: "bg-orange-50 border-orange-200 text-orange-700",
-    ring: "bg-orange-100 border-orange-400 text-orange-800 shadow-sm",
-    emoji: "😰",
-    name: "Anxious"
-  },
-  sad: {
-    bg: "bg-indigo-50 border-indigo-200 text-indigo-700",
-    ring: "bg-indigo-100 border-indigo-400 text-indigo-800 shadow-sm",
-    emoji: "😢",
-    name: "Sad"
-  },
-  irritable: {
-    bg: "bg-red-50 border-red-200 text-red-700",
-    ring: "bg-rose-100 border-rose-400 text-rose-800 shadow-sm",
-    emoji: "😤",
-    name: "Irritable"
+    name: "Calm",
+    activeBg: "rgba(56,189,248,0.2)",
+    activeText: "#0369a1",
+    inactiveBg: "rgba(56,189,248,0.06)"
   },
   energetic: {
-    bg: "bg-emerald-50 border-emerald-200 text-emerald-700",
-    ring: "bg-emerald-100 border-emerald-400 text-emerald-800 shadow-sm",
     emoji: "⚡",
-    name: "Energetic"
+    name: "Energetic",
+    activeBg: "rgba(52,211,153,0.22)",
+    activeText: "#065f46",
+    inactiveBg: "rgba(52,211,153,0.06)"
+  },
+  neutral: {
+    emoji: "😐",
+    name: "Neutral",
+    activeBg: "rgba(148,163,184,0.22)",
+    activeText: "#374151",
+    inactiveBg: "rgba(148,163,184,0.06)"
+  },
+  tired: {
+    emoji: "😴",
+    name: "Tired",
+    activeBg: "rgba(139,92,246,0.15)",
+    activeText: "#4c1d95",
+    inactiveBg: "rgba(139,92,246,0.05)"
+  },
+  sad: {
+    emoji: "😢",
+    name: "Sad",
+    activeBg: "rgba(99,102,241,0.15)",
+    activeText: "#312e81",
+    inactiveBg: "rgba(99,102,241,0.05)"
+  },
+  anxious: {
+    emoji: "😰",
+    name: "Anxious",
+    activeBg: "rgba(249,115,22,0.15)",
+    activeText: "#7c2d12",
+    inactiveBg: "rgba(249,115,22,0.05)"
+  },
+  irritable: {
+    emoji: "😤",
+    name: "Irritable",
+    activeBg: "rgba(225,29,72,0.15)",
+    activeText: "#881337",
+    inactiveBg: "rgba(225,29,72,0.05)"
   }
 };
-const SYMPTOMS = [
-  "cramping",
+const CORE_SYMPTOMS = [
+  "cramps",
   "bloating",
-  "fatigue",
   "headache",
-  "backache",
-  "breast_tenderness",
-  "spotting",
+  "backPain",
   "nausea",
-  "clear_discharge",
-  "heavy_flow"
+  "fatigue",
+  "spotting",
+  "breastTenderness",
+  "moodSwings",
+  "acne",
+  "insomnia"
 ];
-const SYMPTOM_ICONS = {
-  cramping: "🌀",
+const SYMPTOM_ICONS$1 = {
+  cramps: "🌀",
   bloating: "💨",
   fatigue: "😴",
   headache: "🤕",
-  backache: "🫀",
-  breast_tenderness: "💗",
+  backPain: "🫀",
+  breastTenderness: "💗",
   spotting: "🩸",
   nausea: "🤢",
-  clear_discharge: "💧",
-  heavy_flow: "🌊"
+  moodSwings: "🌊",
+  acne: "✨",
+  insomnia: "🌙"
 };
 const DEFAULT_PAIN = 5;
-function getPainLabel(v2) {
-  if (v2 === 1) return { label: "No pain", color: "text-emerald-600" };
-  if (v2 <= 2) return { label: "Very mild", color: "text-emerald-500" };
-  if (v2 <= 4) return { label: "Mild", color: "text-amber-500" };
-  if (v2 <= 6) return { label: "Moderate", color: "text-orange-500" };
-  if (v2 <= 8) return { label: "Severe", color: "text-red-500" };
-  return { label: "Very severe", color: "text-red-700" };
+function getPainInfo(v) {
+  if (v <= 1) return { label: "No pain", color: "#16a34a" };
+  if (v <= 3) return { label: "Mild", color: "#d97706" };
+  if (v <= 5) return { label: "Moderate", color: "#ea580c" };
+  if (v <= 7) return { label: "Significant", color: "#dc2626" };
+  return { label: "Severe", color: "#b91c1c" };
 }
-function getPainGradient(v2) {
-  if (v2 <= 2) return "from-emerald-400 to-emerald-500";
-  if (v2 <= 4) return "from-amber-400 to-yellow-500";
-  if (v2 <= 6) return "from-orange-400 to-orange-500";
-  return "from-rose-500 to-red-600";
+function getPainTrackColor(v) {
+  if (v <= 2) return "#22c55e";
+  if (v <= 4) return "#fbbf24";
+  if (v <= 6) return "#f97316";
+  if (v <= 8) return "#ef4444";
+  return "#b91c1c";
 }
 function LogPage() {
   const today = format(/* @__PURE__ */ new Date(), "yyyy-MM-dd");
@@ -42011,16 +42761,19 @@ function LogPage() {
   const [painLevel, setPainLevel] = reactExports.useState(DEFAULT_PAIN);
   const [mood, setMood] = reactExports.useState(null);
   const [symptoms, setSymptoms] = reactExports.useState([]);
+  const [customSymptomInput, setCustomSymptomInput] = reactExports.useState("");
+  const [showCustomInput, setShowCustomInput] = reactExports.useState(false);
   const [notes, setNotes] = reactExports.useState("");
   const [saved, setSaved] = reactExports.useState(false);
   const [error, setError] = reactExports.useState("");
   const [existing, setExisting] = reactExports.useState(null);
   const savedTimerRef = reactExports.useRef(null);
+  const customInputRef = reactExports.useRef(null);
   reactExports.useEffect(() => {
     const log2 = getDailyLogByDate(selectedDate);
     if (log2) {
       setExisting(log2);
-      setPainLevel(log2.painLevel);
+      setPainLevel(log2.painLevel ?? log2.pain ?? DEFAULT_PAIN);
       setMood(log2.mood ?? null);
       setSymptoms(log2.symptoms);
       setNotes(log2.notes);
@@ -42033,28 +42786,41 @@ function LogPage() {
     }
     setError("");
     setSaved(false);
+    setShowCustomInput(false);
+    setCustomSymptomInput("");
   }, [selectedDate]);
   reactExports.useEffect(() => {
     return () => {
       if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
     };
   }, []);
+  reactExports.useEffect(() => {
+    if (showCustomInput && customInputRef.current) {
+      customInputRef.current.focus();
+    }
+  }, [showCustomInput]);
   function toggleSymptom(s) {
     setError("");
     setSymptoms(
       (prev) => prev.includes(s) ? prev.filter((x) => x !== s) : [...prev, s]
     );
   }
+  function addCustomSymptom() {
+    const trimmed = customSymptomInput.trim();
+    if (!trimmed) return;
+    if (!symptoms.includes(trimmed)) {
+      setSymptoms((prev) => [...prev, trimmed]);
+    }
+    setCustomSymptomInput("");
+    setShowCustomInput(false);
+    setError("");
+  }
   function hasAnyInput() {
     return mood !== null || symptoms.length > 0 || painLevel !== DEFAULT_PAIN || notes.trim().length > 0;
   }
   function handleSave() {
     if (!hasAnyInput()) {
-      setError("Please add at least one input before saving.");
-      return;
-    }
-    if (!mood) {
-      setError("Please select your mood to complete the log.");
+      setError("Please add at least one detail before saving.");
       return;
     }
     setError("");
@@ -42062,22 +42828,27 @@ function LogPage() {
       id: (existing == null ? void 0 : existing.id) ?? crypto.randomUUID(),
       date: selectedDate,
       painLevel,
+      pain: painLevel,
       mood,
       symptoms,
-      notes: notes.trim()
+      notes: notes.trim(),
+      createdAt: (/* @__PURE__ */ new Date()).toISOString()
     };
     addDailyLog(log2);
     setSaved(true);
     if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
-    savedTimerRef.current = setTimeout(() => setSaved(false), 4e3);
+    savedTimerRef.current = setTimeout(() => setSaved(false), 5e3);
   }
-  const { label: painLabel, color: painColor } = getPainLabel(painLevel);
-  const painGradient = getPainGradient(painLevel);
+  const { label: painLabel, color: painColor } = getPainInfo(painLevel);
+  const trackColor = getPainTrackColor(painLevel);
   const isDateToday = selectedDate === today;
+  const customSymptoms = symptoms.filter(
+    (s) => !CORE_SYMPTOMS.includes(s)
+  );
   return /* @__PURE__ */ jsxRuntimeExports.jsx(Layout, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-5 pb-6 animate-fade-in-up", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pt-2", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-2xl font-bold text-foreground font-display", children: "Daily Health Log" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground mt-0.5", children: "Track how you're feeling today — every log helps you understand your body." })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground mt-0.5", children: "Track how you're feeling — every log builds your personal health picture." })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs(
       "div",
@@ -42091,7 +42862,7 @@ function LogPage() {
               "label",
               {
                 htmlFor: "log-date",
-                className: "text-xs font-medium text-muted-foreground block mb-1",
+                className: "text-xs font-medium text-muted-foreground block mb-0.5",
                 children: "Logging for"
               }
             ),
@@ -42109,7 +42880,18 @@ function LogPage() {
             )
           ] }),
           existing && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs bg-primary/10 text-primary px-2.5 py-1 rounded-full font-medium flex-shrink-0", children: isDateToday ? "Editing today" : "Editing past" }),
-          !existing && isDateToday && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs bg-emerald-50 text-emerald-600 border border-emerald-200 px-2.5 py-1 rounded-full font-medium flex-shrink-0", children: "Today" })
+          !existing && isDateToday && /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "span",
+            {
+              className: "text-xs px-2.5 py-1 rounded-full font-medium flex-shrink-0",
+              style: {
+                background: "rgba(52,211,153,0.12)",
+                color: "#065f46",
+                border: "1px solid rgba(52,211,153,0.3)"
+              },
+              children: "Today"
+            }
+          )
         ]
       }
     ),
@@ -42122,21 +42904,43 @@ function LogPage() {
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start justify-between mb-4", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "font-semibold text-sm text-foreground", children: "Pain Level" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mt-0.5", children: "How much physical discomfort are you feeling?" })
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mt-0.5", children: "1 = None · 10 = Severe" })
             ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-right", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: `text-2xl font-bold font-display ${painColor}`, children: painLevel }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-muted-foreground text-sm", children: "/10" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: `text-xs font-semibold mt-0.5 ${painColor}`, children: painLabel })
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-end gap-0.5 justify-end", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "span",
+                  {
+                    className: "text-3xl font-bold font-display leading-none",
+                    style: { color: trackColor },
+                    children: painLevel
+                  }
+                ),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-muted-foreground text-sm pb-0.5", children: "/10" })
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "p",
+                {
+                  className: "text-xs font-semibold mt-1",
+                  style: { color: painColor },
+                  children: painLabel
+                }
+              )
             ] })
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex gap-1 mb-3", children: Array.from({ length: 10 }, (_, i) => i + 1).map((n) => /* @__PURE__ */ jsxRuntimeExports.jsx(
             "button",
             {
               type: "button",
-              onClick: () => setPainLevel(n),
+              onClick: () => {
+                setPainLevel(n);
+                setError("");
+              },
               "aria-label": `Pain level ${n}`,
-              className: `flex-1 h-2.5 rounded-full transition-smooth ${n <= painLevel ? `bg-gradient-to-r ${painGradient}` : "bg-muted"}`
+              className: "flex-1 h-2.5 rounded-full transition-smooth hover:opacity-80",
+              style: {
+                background: n <= painLevel ? getPainTrackColor(n) : "rgba(0,0,0,0.07)"
+              }
             },
             n
           )) }),
@@ -42144,7 +42948,10 @@ function LogPage() {
             Slider,
             {
               value: [painLevel],
-              onValueChange: ([v2]) => setPainLevel(v2),
+              onValueChange: ([v]) => {
+                setPainLevel(v);
+                setError("");
+              },
               min: 1,
               max: 10,
               step: 1,
@@ -42152,10 +42959,10 @@ function LogPage() {
               className: "my-2"
             }
           ),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex justify-between text-xs text-muted-foreground mt-2", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-emerald-600 font-medium", children: "1 — No pain" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-orange-500 font-medium", children: "5–6 — Moderate" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-red-600 font-medium", children: "8–10 — Severe" })
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex justify-between text-xs mt-2", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium", style: { color: "#16a34a" }, children: "1 — None" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium", style: { color: "#ea580c" }, children: "5 — Moderate" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-medium", style: { color: "#b91c1c" }, children: "10 — Severe" })
           ] })
         ]
       }
@@ -42166,24 +42973,35 @@ function LogPage() {
         className: "bg-card rounded-2xl shadow-card p-5",
         "data-ocid": "mood-section",
         children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "font-semibold text-sm text-foreground mb-1", children: "How are you feeling emotionally?" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "font-semibold text-sm text-foreground mb-0.5", children: "How are you feeling emotionally?" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mb-3", children: "Select the mood that best describes you right now." }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-3 gap-2.5", children: MOODS.map((m) => {
-            const colors = MOOD_DISPLAY[m];
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-4 gap-2", children: MOODS.map((m) => {
+            const d = MOOD_DISPLAY[m];
             const selected = mood === m;
             return /* @__PURE__ */ jsxRuntimeExports.jsxs(
               "button",
               {
                 type: "button",
                 onClick: () => {
-                  setMood(m);
+                  setMood(mood === m ? null : m);
                   setError("");
                 },
                 "data-ocid": `mood-${m}`,
-                className: `py-3 px-2 rounded-2xl text-xs font-semibold transition-smooth border-2 flex flex-col items-center gap-1.5 min-h-[72px] justify-center ${selected ? colors.ring : `${colors.bg} hover:opacity-90`}`,
+                "aria-pressed": selected,
+                className: "py-3 rounded-2xl text-xs font-semibold transition-smooth border-2 flex flex-col items-center gap-1.5 min-h-[70px] justify-center",
+                style: selected ? {
+                  background: d.activeBg,
+                  borderColor: d.activeText,
+                  color: d.activeText,
+                  boxShadow: `0 2px 8px ${d.activeBg}`
+                } : {
+                  background: d.inactiveBg,
+                  borderColor: "transparent",
+                  color: "oklch(0.45 0.02 20)"
+                },
                 children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-2xl leading-none", children: colors.emoji }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: colors.name })
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-2xl leading-none", children: d.emoji }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: d.name })
                 ]
               },
               m
@@ -42198,26 +43016,135 @@ function LogPage() {
         className: "bg-card rounded-2xl shadow-card p-5",
         "data-ocid": "symptoms-section",
         children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "font-semibold text-sm text-foreground mb-1", children: "Symptoms" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "font-semibold text-sm text-foreground mb-0.5", children: "Symptoms" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mb-3", children: "Select all that apply — tap to toggle." }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-2 gap-2", children: SYMPTOMS.map((s) => {
-            const selected = symptoms.includes(s);
-            return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-2 gap-2", children: [
+            CORE_SYMPTOMS.map((s) => {
+              const selected = symptoms.includes(s);
+              const label = SYMPTOM_LABELS[s] ?? s;
+              const icon = SYMPTOM_ICONS$1[s] ?? "💊";
+              return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                "button",
+                {
+                  type: "button",
+                  onClick: () => toggleSymptom(s),
+                  "data-ocid": `symptom-${s}`,
+                  "aria-pressed": selected,
+                  className: "px-3 py-2.5 rounded-xl text-xs font-medium transition-smooth border flex items-center gap-2 text-left",
+                  style: selected ? {
+                    background: "rgba(225,29,72,0.1)",
+                    borderColor: "rgba(225,29,72,0.35)",
+                    color: "#be123c",
+                    boxShadow: "0 1px 4px rgba(225,29,72,0.12)"
+                  } : {
+                    background: "rgba(0,0,0,0.03)",
+                    borderColor: "rgba(0,0,0,0.08)",
+                    color: "oklch(0.45 0.02 20)"
+                  },
+                  children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-base leading-none flex-shrink-0", children: icon }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "leading-tight flex-1 min-w-0", children: label }),
+                    selected && /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { className: "w-3.5 h-3.5 flex-shrink-0 text-primary" })
+                  ]
+                },
+                s
+              );
+            }),
+            customSymptoms.map((s) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
               "button",
               {
                 type: "button",
                 onClick: () => toggleSymptom(s),
-                "data-ocid": `symptom-${s}`,
-                className: `px-3 py-2.5 rounded-xl text-xs font-medium transition-smooth border flex items-center gap-2 text-left ${selected ? "bg-primary/10 text-primary border-primary/40 shadow-sm" : "border-border bg-muted/30 text-muted-foreground hover:border-primary/30 hover:bg-primary/5"}`,
+                "data-ocid": `symptom-custom-${s}`,
+                "aria-pressed": true,
+                className: "px-3 py-2.5 rounded-xl text-xs font-medium transition-smooth border flex items-center gap-2 text-left",
+                style: {
+                  background: "rgba(225,29,72,0.1)",
+                  borderColor: "rgba(225,29,72,0.35)",
+                  color: "#be123c"
+                },
                 children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-base leading-none flex-shrink-0", children: SYMPTOM_ICONS[s] }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "leading-tight", children: SYMPTOM_LABELS[s] }),
-                  selected && /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { className: "w-3.5 h-3.5 ml-auto flex-shrink-0 text-primary" })
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-base leading-none flex-shrink-0", children: "💊" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "leading-tight flex-1 min-w-0 capitalize", children: s }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(X, { className: "w-3.5 h-3.5 flex-shrink-0 text-primary" })
                 ]
               },
               s
-            );
-          }) })
+            )),
+            !showCustomInput && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+              "button",
+              {
+                type: "button",
+                onClick: () => setShowCustomInput(true),
+                "data-ocid": "add-custom-symptom-btn",
+                className: "px-3 py-2.5 rounded-xl text-xs font-medium transition-smooth border-2 border-dashed flex items-center gap-2",
+                style: {
+                  borderColor: "rgba(225,29,72,0.25)",
+                  color: "oklch(0.55 0.12 5)",
+                  background: "rgba(225,29,72,0.03)"
+                },
+                children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(Plus, { className: "w-3.5 h-3.5 flex-shrink-0 text-primary" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Add custom" })
+                ]
+              }
+            )
+          ] }),
+          showCustomInput && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "div",
+            {
+              className: "mt-3 flex items-center gap-2 animate-fade-in",
+              "data-ocid": "custom-symptom-input-row",
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "input",
+                  {
+                    ref: customInputRef,
+                    type: "text",
+                    value: customSymptomInput,
+                    onChange: (e) => setCustomSymptomInput(e.target.value),
+                    onKeyDown: (e) => {
+                      if (e.key === "Enter") addCustomSymptom();
+                      if (e.key === "Escape") {
+                        setShowCustomInput(false);
+                        setCustomSymptomInput("");
+                      }
+                    },
+                    placeholder: "Type a symptom...",
+                    "data-ocid": "custom-symptom-input",
+                    className: "flex-1 px-3 py-2 rounded-xl border border-border bg-muted/20 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/30 transition-smooth"
+                  }
+                ),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: addCustomSymptom,
+                    className: "px-3 py-2 rounded-xl text-sm font-semibold text-white transition-smooth active:scale-95",
+                    style: {
+                      background: "linear-gradient(135deg, #e11d48 0%, #c026d3 100%)"
+                    },
+                    "data-ocid": "add-custom-symptom-confirm",
+                    children: "Add"
+                  }
+                ),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: () => {
+                      setShowCustomInput(false);
+                      setCustomSymptomInput("");
+                    },
+                    className: "p-2 rounded-xl border border-border hover:bg-muted transition-smooth text-muted-foreground",
+                    "aria-label": "Cancel",
+                    "data-ocid": "cancel-custom-symptom",
+                    children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { className: "w-4 h-4" })
+                  }
+                )
+              ]
+            }
+          )
         ]
       }
     ),
@@ -42227,11 +43154,12 @@ function LogPage() {
         className: "bg-card rounded-2xl shadow-card p-5",
         "data-ocid": "notes-section",
         children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { className: "font-semibold text-sm text-foreground mb-1", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("h3", { className: "font-semibold text-sm text-foreground mb-0.5", children: [
             "Notes",
             " ",
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-muted-foreground font-normal", children: "(optional)" })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-muted-foreground font-normal text-xs", children: "(optional)" })
           ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mb-3", children: "Anything else you'd like to remember about today?" }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(
             "textarea",
             {
@@ -42253,8 +43181,14 @@ function LogPage() {
     error && /* @__PURE__ */ jsxRuntimeExports.jsxs(
       "div",
       {
-        className: "flex items-center gap-2 px-4 py-3 rounded-xl bg-destructive/8 border border-destructive/20 text-xs text-destructive font-medium animate-fade-in",
+        className: "flex items-center gap-2 px-4 py-3 rounded-xl border text-xs font-medium animate-fade-in",
+        style: {
+          background: "rgba(225,29,72,0.06)",
+          borderColor: "rgba(225,29,72,0.2)",
+          color: "#be123c"
+        },
         "data-ocid": "log-error",
+        role: "alert",
         children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-base", children: "⚠️" }),
           error
@@ -42264,11 +43198,23 @@ function LogPage() {
     saved && /* @__PURE__ */ jsxRuntimeExports.jsxs(
       "div",
       {
-        className: "flex items-center gap-2.5 px-4 py-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-700 font-medium animate-fade-in",
+        className: "flex items-center gap-2.5 px-4 py-3.5 rounded-xl border text-sm font-medium animate-fade-in",
+        style: {
+          background: "rgba(52,211,153,0.1)",
+          borderColor: "rgba(52,211,153,0.3)",
+          color: "#065f46"
+        },
         "data-ocid": "log-saved",
+        "aria-live": "polite",
         children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(CircleCheck, { className: "w-5 h-5 text-emerald-500 flex-shrink-0" }),
-          "Your health log has been saved!"
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            CircleCheck,
+            {
+              className: "w-5 h-5 flex-shrink-0",
+              style: { color: "#10b981" }
+            }
+          ),
+          "Log saved! 💕 Your health data has been recorded."
         ]
       }
     ),
@@ -42278,48 +43224,16 @@ function LogPage() {
         type: "button",
         onClick: handleSave,
         "data-ocid": "save-log",
-        className: "w-full py-4 rounded-2xl text-sm font-bold text-primary-foreground shadow-md transition-smooth active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2",
+        className: "w-full py-4 rounded-2xl text-sm font-bold text-white shadow-md transition-smooth active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2",
         style: {
           background: "linear-gradient(135deg, oklch(0.72 0.18 0) 0%, oklch(0.55 0.22 25) 100%)"
         },
-        children: existing ? "Update Today's Log" : "Save Today's Log"
+        children: existing ? "✏️ Update Today's Log" : "💾 Save Today's Log"
       }
     ),
     /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground text-center pb-2", children: "🔒 Your logs are stored privately on your device." })
   ] }) });
 }
-const RECOMMENDATION_CONFIG = {
-  continue_monitoring: {
-    label: "Continue Monitoring",
-    sublabel: "Your patterns are within a healthy range.",
-    colorClass: "text-emerald-700",
-    bgClass: "bg-emerald-50 border-emerald-200",
-    gradientClass: "from-emerald-50 to-emerald-50/60",
-    borderClass: "border-emerald-300",
-    icon: CircleCheck,
-    iconColor: "text-emerald-600"
-  },
-  lifestyle_adjustments: {
-    label: "Focus on Lifestyle Adjustments",
-    sublabel: "Mild patterns detected. Small changes can make a difference.",
-    colorClass: "text-amber-700",
-    bgClass: "bg-amber-50 border-amber-200",
-    gradientClass: "from-amber-50 to-amber-50/60",
-    borderClass: "border-amber-300",
-    icon: Leaf,
-    iconColor: "text-amber-600"
-  },
-  professional_consultation: {
-    label: "Consider Professional Consultation",
-    sublabel: "Some patterns benefit from a professional perspective. You're being proactive.",
-    colorClass: "text-rose-700",
-    bgClass: "bg-rose-50 border-rose-200",
-    gradientClass: "from-rose-50 to-rose-50/60",
-    borderClass: "border-rose-300",
-    icon: Stethoscope,
-    iconColor: "text-rose-600"
-  }
-};
 const SEVERITY_LEFT_BORDER = {
   mild: "border-l-emerald-400",
   moderate: "border-l-amber-400",
@@ -42338,6 +43252,7 @@ const SEVERITY_LABEL = {
 const ANOMALY_ICONS = {
   delayed_cycle: "🕐",
   consecutive_irregular: "📊",
+  irregular_pattern: "📊",
   severe_pain: "💗",
   repeated_spotting: "🩸"
 };
@@ -42346,6 +43261,69 @@ const ANALYZING_STEPS = [
   "Checking symptom patterns…",
   "Comparing to your baseline…",
   "Preparing your insights…"
+];
+const QUICK_CHECK_ITEMS = [
+  {
+    id: "cycle-irregularity",
+    title: "About Cycle Irregularity",
+    icon: "📅",
+    content: [
+      "A typical menstrual cycle ranges from 21 to 35 days.",
+      "Cycles shorter than 21 days or longer than 35 days are considered irregular.",
+      "Occasional irregularity is common and can be caused by stress, illness, travel, or lifestyle changes.",
+      "If irregularity persists for 3 or more consecutive cycles, consider speaking with a gynecologist.",
+      "Teenagers and those approaching perimenopause often experience naturally irregular cycles."
+    ]
+  },
+  {
+    id: "pain-levels",
+    title: "Pain Levels Explained",
+    icon: "💊",
+    content: [
+      "Mild discomfort (1–3): Subtle cramping or aching that doesn't interrupt daily activities. Common and normal.",
+      "Moderate discomfort (4–6): Noticeable pain that may affect concentration. Heat therapy, gentle movement, and over-the-counter relief can help.",
+      "Severe discomfort (7–10): Significant pain that interferes with daily life. If this recurs across multiple cycles, a healthcare provider can help identify the cause.",
+      "Pain that begins before the period and lasts more than 2–3 days is worth discussing with a professional.",
+      "Note: pain tolerance varies — your experience is valid regardless of the number you choose."
+    ]
+  },
+  {
+    id: "spotting-vs-period",
+    title: "Spotting vs Period",
+    icon: "🩸",
+    content: [
+      "Spotting refers to very light bleeding — usually pink or brown — outside of your regular period.",
+      "A period is typically heavier, lasts 3–7 days, and follows a predictable cycle.",
+      "Common causes of spotting: ovulation, hormonal changes, implantation (early pregnancy), or cycle adjustments.",
+      "Occasional mid-cycle spotting is often harmless. Recurring spotting that is unexplained is worth monitoring.",
+      "If spotting comes with significant pain or happens very frequently, a healthcare check-in is a good idea."
+    ]
+  },
+  {
+    id: "ovulation-signs",
+    title: "Ovulation Signs",
+    icon: "🌿",
+    content: [
+      "Ovulation typically occurs around day 12–16 of a 28-day cycle (earlier or later for different cycle lengths).",
+      "Signs include a mild, one-sided pelvic ache (known as mittelschmerz), increased clear or stretchy discharge, and a slight rise in basal body temperature.",
+      "Some people also notice heightened energy, mood elevation, or increased libido around ovulation.",
+      "Ovulation predictor kits (OPKs) can help pinpoint your fertile window if you're tracking closely.",
+      "Irregular ovulation can make tracking harder — consistent logging helps identify patterns over time."
+    ]
+  },
+  {
+    id: "when-to-see-doctor",
+    title: "When to See a Doctor",
+    icon: "🏥",
+    content: [
+      "Periods that are consistently shorter than 21 days or longer than 35 days.",
+      "Very heavy flow (soaking through a pad/tampon every 1–2 hours for several hours).",
+      "Severe cramps or pelvic pain that don't improve with standard relief methods.",
+      "Bleeding or spotting between periods, after intercourse, or after menopause.",
+      "Complete absence of periods for 3 or more months (when not pregnant).",
+      "Symptoms that disrupt your daily life or seem to be getting worse over time."
+    ]
+  }
 ];
 function buildWhyReasons(anomalies, cycles, logs) {
   return anomalies.map((anomaly) => {
@@ -42359,7 +43337,8 @@ function buildWhyReasons(anomalies, cycles, logs) {
           dataPoint: `Expected ${delay2} day${delay2 !== 1 ? "s" : ""} ago · Average cycle: ${avg} days`
         };
       }
-      case "consecutive_irregular": {
+      case "consecutive_irregular":
+      case "irregular_pattern": {
         const lengths = cycles.filter((c) => c.cycleLength).map((c) => c.cycleLength);
         const irregular = lengths.filter((l) => l < 21 || l > 35);
         return {
@@ -42370,9 +43349,9 @@ function buildWhyReasons(anomalies, cycles, logs) {
       }
       case "severe_pain": {
         const recent = logs.slice(-14);
-        const severe = recent.filter((l) => l.painLevel >= 7);
+        const severe = recent.filter((l) => (l.painLevel ?? l.pain ?? 0) >= 7);
         const avgPain = severe.length ? Math.round(
-          severe.reduce((s, l) => s + l.painLevel, 0) / severe.length
+          severe.reduce((s, l) => s + (l.painLevel ?? l.pain ?? 0), 0) / severe.length
         ) : 0;
         return {
           ...anomaly,
@@ -42389,15 +43368,18 @@ function buildWhyReasons(anomalies, cycles, logs) {
           dataPoint: `${spotting.length} spotting entries in last 14 days`
         };
       }
+      default:
+        return { ...anomaly, why: "", dataPoint: "" };
     }
   });
 }
 function AnalyzingLoader() {
   const [step, setStep] = reactExports.useState(0);
   reactExports.useEffect(() => {
-    const interval = setInterval(() => {
-      setStep((s) => (s + 1) % ANALYZING_STEPS.length);
-    }, 600);
+    const interval = setInterval(
+      () => setStep((s) => (s + 1) % ANALYZING_STEPS.length),
+      600
+    );
     return () => clearInterval(interval);
   }, []);
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col items-center justify-center py-16 gap-6", children: [
@@ -42424,16 +43406,17 @@ function AnalyzingLoader() {
     /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex gap-1.5", children: ANALYZING_STEPS.map((stepText, i) => /* @__PURE__ */ jsxRuntimeExports.jsx(
       "div",
       {
-        className: `w-1.5 h-1.5 rounded-full transition-all duration-300 ${i === step ? "bg-primary w-4" : "bg-muted-foreground/30"}`
+        className: `h-1.5 rounded-full transition-all duration-300 ${i === step ? "bg-primary w-4" : "bg-muted-foreground/30 w-1.5"}`
       },
       stepText
     )) })
   ] });
 }
-function AnomalyCard({ anomaly, index: index2 }) {
+function AnomalyCard({
+  anomaly,
+  index: index2
+}) {
   const [expanded, setExpanded] = reactExports.useState(false);
-  const recConfig = RECOMMENDATION_CONFIG[anomaly.recommendation];
-  const RecIcon = recConfig.icon;
   return /* @__PURE__ */ jsxRuntimeExports.jsx(
     motion.div,
     {
@@ -42456,22 +43439,13 @@ function AnomalyCard({ anomaly, index: index2 }) {
             }
           )
         ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs(
-          "div",
-          {
-            className: `inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-full border ${recConfig.bgClass} ${recConfig.colorClass} mb-3`,
-            children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(RecIcon, { className: "w-3 h-3" }),
-              recConfig.label
-            ]
-          }
-        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "bg-muted/60 rounded-lg px-3 py-2 mb-3", children: /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed", children: anomaly.recommendation }) }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs(
           "button",
           {
             type: "button",
             onClick: () => setExpanded((e) => !e),
-            className: "flex items-center gap-1.5 text-xs text-primary/80 hover:text-primary transition-colors mt-1",
+            className: "flex items-center gap-1.5 text-xs text-primary/80 hover:text-primary transition-colors",
             "aria-label": expanded ? "Hide explanation" : "Show why this was flagged",
             "data-ocid": `anomaly-why-toggle-${anomaly.type}`,
             children: [
@@ -42491,7 +43465,7 @@ function AnomalyCard({ anomaly, index: index2 }) {
             className: "overflow-hidden",
             children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-2 pt-2 border-t border-border/60", children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed", children: anomaly.why }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-2 flex items-center gap-1.5", children: [
+              anomaly.dataPoint && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-2 flex items-center gap-1.5", children: [
                 /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-1 h-1 rounded-full bg-primary/40 shrink-0" }),
                 /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-primary/70 font-medium", children: anomaly.dataPoint })
               ] })
@@ -42502,12 +43476,111 @@ function AnomalyCard({ anomaly, index: index2 }) {
     }
   );
 }
+function DoctorSuggestionSection({ city }) {
+  const mapsUrl = `https://www.google.com/maps/search/gynecologist+in+${encodeURIComponent(city)}`;
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    motion.div,
+    {
+      initial: { opacity: 0, y: 10 },
+      animate: { opacity: 1, y: 0 },
+      transition: { delay: 0.25 },
+      className: "bg-card border border-amber-200 rounded-2xl p-5 shadow-sm",
+      "data-ocid": "doctor-suggestion",
+      children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start gap-3 mb-4", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center shrink-0", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Stethoscope, { className: "w-5 h-5 text-amber-600" }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "font-semibold text-foreground text-sm", children: "Consider Talking to a Professional" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground mt-0.5 leading-relaxed", children: [
+              "Based on patterns we've observed, it may be helpful to consult a gynecologist",
+              city ? ` in ${city}` : "",
+              "."
+            ] })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-amber-50 rounded-xl p-3 mb-4", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-semibold text-amber-800 mb-2", children: "Types of specialists who can help:" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-wrap gap-2", children: ["Gynecologist", "General Physician", "Endocrinologist"].map(
+            (specialist) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "span",
+              {
+                className: "text-xs bg-white border border-amber-200 text-amber-700 px-3 py-1 rounded-full font-medium",
+                children: specialist
+              },
+              specialist
+            )
+          ) })
+        ] }),
+        city && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "a",
+          {
+            href: mapsUrl,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            className: "w-full flex items-center justify-center gap-2 gradient-rose text-white text-sm font-semibold py-3 px-4 rounded-xl shadow-sm transition-smooth hover:opacity-90 active:scale-95",
+            "data-ocid": "find-doctors-btn",
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(MapPin, { className: "w-4 h-4" }),
+              "Find nearby doctors in ",
+              city
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[10px] text-muted-foreground text-center mt-3 italic", children: "CyraSense provides wellness insights only and does not diagnose medical conditions." })
+      ]
+    }
+  );
+}
+function QuickCheckAccordion({ item }) {
+  const [open, setOpen] = reactExports.useState(false);
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    "div",
+    {
+      className: "border border-border rounded-xl overflow-hidden",
+      "data-ocid": `quick-check-${item.id}`,
+      children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            type: "button",
+            onClick: () => setOpen((p) => !p),
+            className: "w-full flex items-center justify-between px-4 py-3.5 text-left bg-card hover:bg-muted/50 transition-colors",
+            "aria-expanded": open,
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2.5", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-lg", "aria-hidden": true, children: item.icon }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm font-semibold text-foreground", children: item.title })
+              ] }),
+              open ? /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronUp, { className: "w-4 h-4 text-muted-foreground shrink-0" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronDown, { className: "w-4 h-4 text-muted-foreground shrink-0" })
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(AnimatePresence, { children: open && /* @__PURE__ */ jsxRuntimeExports.jsx(
+          motion.div,
+          {
+            initial: { height: 0 },
+            animate: { height: "auto" },
+            exit: { height: 0 },
+            transition: { duration: 0.25 },
+            className: "overflow-hidden",
+            children: /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "px-4 py-3 bg-muted/30 space-y-2 border-t border-border", children: item.content.map((line) => /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: "flex items-start gap-2", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed", children: line })
+            ] }, line)) })
+          }
+        ) })
+      ]
+    }
+  );
+}
 function NormalPage() {
   const [isAnalyzing, setIsAnalyzing] = reactExports.useState(true);
   const [anomalies, setAnomalies] = reactExports.useState([]);
   const [delayDays, setDelayDays] = reactExports.useState(0);
   const [hasSufficientData, setHasSufficientData] = reactExports.useState(false);
   const [avgCycleLength, setAvgCycleLength] = reactExports.useState(28);
+  const profile = getProfile();
+  const city = (profile == null ? void 0 : profile.city) ?? "";
   reactExports.useEffect(() => {
     const timer = setTimeout(() => {
       const cycles = getCycles();
@@ -42526,14 +43599,39 @@ function NormalPage() {
     }, 1800);
     return () => clearTimeout(timer);
   }, []);
-  const topRecommendation = anomalies.length === 0 ? "continue_monitoring" : anomalies.reduce((worst, a) => {
-    if (a.severity === "high") return "professional_consultation";
-    if (a.severity === "moderate" && worst !== "professional_consultation")
-      return "lifestyle_adjustments";
-    return worst;
-  }, "continue_monitoring");
-  const topRec = RECOMMENDATION_CONFIG[topRecommendation];
-  const TopRecIcon = topRec.icon;
+  const hasHighSeverity = anomalies.some((a) => a.severity === "high");
+  const overallStatus = anomalies.length === 0 ? "clear" : anomalies.some((a) => a.severity === "high") ? "concern" : anomalies.some((a) => a.severity === "moderate") ? "watch" : "mild";
+  const statusConfig = {
+    clear: {
+      label: "Looking Good",
+      sublabel: "No unusual patterns detected. Keep tracking consistently.",
+      icon: "✨",
+      bg: "bg-emerald-50 border-emerald-200",
+      text: "text-emerald-700"
+    },
+    mild: {
+      label: "Minor Patterns Noted",
+      sublabel: "Some mild patterns were observed. Small lifestyle adjustments may help.",
+      icon: "🌿",
+      bg: "bg-emerald-50 border-emerald-200",
+      text: "text-emerald-700"
+    },
+    watch: {
+      label: "Worth Monitoring",
+      sublabel: "Some patterns merit attention. Keep logging and consider lifestyle adjustments.",
+      icon: "🟡",
+      bg: "bg-amber-50 border-amber-200",
+      text: "text-amber-700"
+    },
+    concern: {
+      label: "Consider Professional Guidance",
+      sublabel: "Certain patterns suggest a professional check-in may be helpful. You're being proactive.",
+      icon: "💜",
+      bg: "bg-rose-50 border-rose-200",
+      text: "text-rose-700"
+    }
+  };
+  const status = statusConfig[overallStatus];
   return /* @__PURE__ */ jsxRuntimeExports.jsx(Layout, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-5 pb-6", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs(
       motion.div,
@@ -42547,7 +43645,7 @@ function NormalPage() {
             /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-8 h-8 rounded-xl gradient-rose flex items-center justify-center shadow-sm", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Shield, { className: "w-4 h-4 text-white" }) }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-2xl font-bold text-foreground font-display", children: "Is This Normal?" })
           ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground pl-10", children: "Personalized analysis based on your tracked data" })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground pl-10", children: "Understanding your body's signals" })
         ]
       }
     ),
@@ -42592,7 +43690,7 @@ function NormalPage() {
               initial: { opacity: 0, y: 10 },
               animate: { opacity: 1, y: 0 },
               transition: { delay: 0.1 },
-              className: "bg-card rounded-2xl shadow-card p-4 border-l-4 border-l-violet-400 overflow-hidden",
+              className: "bg-card rounded-2xl shadow-card p-4 border-l-4 border-l-violet-400",
               "data-ocid": "cycle-delay-card",
               children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start gap-3", children: [
                 /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-9 h-9 rounded-xl bg-violet-100 flex items-center justify-center shrink-0", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Clock, { className: "w-5 h-5 text-violet-600" }) }),
@@ -42629,26 +43727,14 @@ function NormalPage() {
                 initial: { opacity: 0, y: 10 },
                 animate: { opacity: 1, y: 0 },
                 transition: { delay: 0.15 },
-                className: `rounded-2xl border p-4 bg-gradient-to-br ${topRec.gradientClass} ${topRec.borderClass}`,
-                "data-ocid": "recommendation-card",
-                children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start gap-3", children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "div",
-                    {
-                      className: `w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${topRec.bgClass}`,
-                      children: /* @__PURE__ */ jsxRuntimeExports.jsx(TopRecIcon, { className: `w-5 h-5 ${topRec.iconColor}` })
-                    }
-                  ),
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-1 min-w-0", children: [
-                    /* @__PURE__ */ jsxRuntimeExports.jsx(
-                      "p",
-                      {
-                        className: `font-bold text-sm ${topRec.colorClass} mb-0.5`,
-                        children: topRec.label
-                      }
-                    ),
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed", children: topRec.sublabel }),
-                    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-medium text-muted-foreground/70 mt-2 italic", children: "This is guidance, not diagnosis." })
+                className: `rounded-2xl border p-4 ${status.bg}`,
+                "data-ocid": "analysis-status-card",
+                children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-2xl", "aria-hidden": true, children: status.icon }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: `font-bold text-sm ${status.text}`, children: status.label }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mt-0.5 leading-relaxed", children: status.sublabel }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground/60 mt-1.5 italic", children: "Guidance only, not a diagnosis." })
                   ] })
                 ] })
               }
@@ -42663,8 +43749,8 @@ function NormalPage() {
                 "data-ocid": "no-anomalies",
                 children: [
                   /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-12 h-12 rounded-2xl bg-emerald-100 flex items-center justify-center mx-auto mb-3", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Heart, { className: "w-6 h-6 text-emerald-600" }) }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold text-foreground mb-1", children: "✨ Looking Good" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground leading-relaxed", children: "No unusual patterns detected in your recent data. Keep tracking consistently for deeper insights." })
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold text-foreground mb-1", children: "Your patterns look consistent ✨" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground leading-relaxed", children: "No unusual patterns detected in your recent data. Keep maintaining your healthy routine." })
                 ]
               }
             ) : /* @__PURE__ */ jsxRuntimeExports.jsxs(
@@ -42691,8 +43777,24 @@ function NormalPage() {
                   ))
                 ]
               }
-            )
+            ),
+            hasHighSeverity && /* @__PURE__ */ jsxRuntimeExports.jsx(DoctorSuggestionSection, { city })
           ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            motion.div,
+            {
+              initial: { opacity: 0, y: 10 },
+              animate: { opacity: 1, y: 0 },
+              transition: { delay: 0.3 },
+              className: "bg-card rounded-2xl border border-border shadow-sm p-5",
+              "data-ocid": "quick-check-section",
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "font-display font-bold text-foreground text-base mb-1", children: "Quick Health Reference" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground italic mb-4", children: "Tap any topic to learn more" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "space-y-2", children: QUICK_CHECK_ITEMS.map((item) => /* @__PURE__ */ jsxRuntimeExports.jsx(QuickCheckAccordion, { item }, item.id)) })
+              ]
+            }
+          ),
           /* @__PURE__ */ jsxRuntimeExports.jsx(
             motion.div,
             {
@@ -42714,22 +43816,6 @@ function NormalPage() {
       }
     ) })
   ] }) });
-}
-function Input({ className, type, ...props }) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsx(
-    "input",
-    {
-      type,
-      "data-slot": "input",
-      className: cn(
-        "file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 border-input flex h-9 w-full min-w-0 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
-        "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]",
-        "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
-        className
-      ),
-      ...props
-    }
-  );
 }
 var NAME = "Label";
 var Label$1 = reactExports.forwardRef((props, forwardedRef) => {
@@ -42766,1326 +43852,1125 @@ function Label({
     }
   );
 }
-const LIFE_STAGE_DESCRIPTIONS = {
-  regular: "Track your monthly cycle and predict upcoming periods with ease.",
-  ttc: "Get insights tailored for your conception journey and fertile window.",
-  irregular: "Identify patterns in your cycles and understand your body better.",
-  awareness: "Learn about reproductive health and how your body works."
-};
-const LIFE_STAGE_ICONS = {
-  regular: "🌸",
-  ttc: "🌟",
-  irregular: "🌀",
-  awareness: "💡"
-};
-const LIFE_STAGES = ["regular", "ttc", "irregular", "awareness"];
-function getAgeFromForm(form) {
-  if (form.dobMode === "age") {
-    const n = Number(form.dobOrAge);
-    return Number.isNaN(n) || form.dobOrAge.trim() === "" ? null : n;
+const LIFE_STAGES = [
+  { value: "teen", label: "Teen", subtitle: "Ages 13–17", emoji: "🌸" },
+  { value: "adult", label: "Adult", subtitle: "Ages 18–45", emoji: "💫" },
+  {
+    value: "expecting",
+    label: "Expecting",
+    subtitle: "Pregnancy Aware",
+    emoji: "🌿"
+  },
+  {
+    value: "perimenopause",
+    label: "Perimenopause",
+    subtitle: "Hormonal Transition",
+    emoji: "🌙"
   }
-  if (!form.dobOrAge) return null;
-  const birth = new Date(form.dobOrAge);
-  if (Number.isNaN(birth.getTime())) return null;
-  const today = /* @__PURE__ */ new Date();
-  let age = today.getFullYear() - birth.getFullYear();
-  const mDiff = today.getMonth() - birth.getMonth();
-  if (mDiff < 0 || mDiff === 0 && today.getDate() < birth.getDate()) age--;
-  return age;
-}
-function getHeightCm(form) {
-  if (form.heightMode === "cm") {
-    const v2 = Number.parseFloat(form.heightCm);
-    return Number.isNaN(v2) ? null : v2;
-  }
-  const ft = Number.parseFloat(form.heightFt);
-  if (Number.isNaN(ft)) return null;
-  const inch = Number.parseFloat(form.heightIn || "0");
-  return ft * 30.48 + (Number.isNaN(inch) ? 0 : inch) * 2.54;
-}
-function validateStep(step, form) {
-  switch (step) {
-    case 1: {
-      if (!form.name.trim()) return "Please enter your name.";
-      if (form.name.trim().length < 2)
-        return "Name must be at least 2 characters.";
-      return null;
-    }
-    case 2: {
-      const age = getAgeFromForm(form);
-      if (age === null) {
-        return form.dobMode === "age" ? "Please enter your age." : "Please enter a valid date of birth.";
-      }
-      if (age < 10 || age > 60) return "Age must be between 10 and 60 years.";
-      if (form.dobMode === "dob" && new Date(form.dobOrAge) > /* @__PURE__ */ new Date()) {
-        return "Date of birth cannot be in the future.";
-      }
-      return null;
-    }
-    case 3: {
-      const cm = getHeightCm(form);
-      if (cm === null) return "Please enter your height.";
-      if (cm < 100 || cm > 250)
-        return `Height must be between 100–250 cm (3'3" – 8'2").`;
-      return null;
-    }
-    case 4: {
-      const cm = getHeightCm(form);
-      const w = Number.parseFloat(form.weightKg);
-      if (Number.isNaN(w) || form.weightKg.trim() === "")
-        return "Please enter your weight.";
-      if (w < 20 || w > 300)
-        return "Please enter a realistic weight (20–300 kg).";
-      if (cm !== null) {
-        const minWeight = (cm - 100) * 0.4;
-        if (w < minWeight) {
-          return "Your entered details seem unusual. Please recheck your height and weight for accuracy.";
-        }
-      }
-      if (!form.city.trim()) return "Please enter your city.";
-      return null;
-    }
-    case 5: {
-      if (!form.lifeStage) return "Please select your life stage to continue.";
-      return null;
-    }
-    default:
-      return null;
-  }
-}
-function StepIndicator({ current, total }) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col items-center gap-2 mb-7", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex items-center", children: Array.from({ length: total }, (_, i) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        "div",
-        {
-          className: `w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-smooth ${i + 1 < current ? "bg-primary text-primary-foreground" : i + 1 === current ? "bg-primary text-primary-foreground ring-4 ring-primary/20 scale-110" : "bg-muted text-muted-foreground"}`,
-          children: i + 1 < current ? /* @__PURE__ */ jsxRuntimeExports.jsx(Check, { size: 12 }) : i + 1
-        }
-      ),
-      i < total - 1 && /* @__PURE__ */ jsxRuntimeExports.jsx(
-        "div",
-        {
-          className: `h-0.5 w-7 transition-smooth ${i + 1 < current ? "bg-primary" : "bg-border"}`
-        }
-      )
-    ] }, `step-${i + 1}`)) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground", children: [
-      "Step ",
-      current,
-      " of ",
-      total
-    ] })
-  ] });
-}
-function Step1({
-  form,
-  onUpdate,
-  error
-}) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col items-center text-center gap-5", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-5xl", "aria-hidden": "true", children: "🌺" }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "font-display text-2xl font-bold text-foreground mb-1.5", children: "Welcome to CyraSense" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground leading-relaxed", children: "Your intelligent companion for understanding your body and making empowered health decisions." })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "w-full text-left", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        Label,
-        {
-          htmlFor: "ob-name",
-          className: "text-sm font-semibold text-foreground mb-1.5 block",
-          children: "What's your name?"
-        }
-      ),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        Input,
-        {
-          id: "ob-name",
-          "data-ocid": "onboarding-name",
-          type: "text",
-          placeholder: "e.g. Priya",
-          value: form.name,
-          onChange: (e) => onUpdate({ name: e.target.value }),
-          className: "h-12 rounded-xl text-base border-input bg-card/70 focus:ring-2 focus:ring-primary/30",
-          autoFocus: true,
-          autoComplete: "given-name"
-        }
-      ),
-      error && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-2 text-sm text-destructive font-medium animate-fade-in", children: error })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-2 gap-2.5 w-full", children: ["Cycle Tracking", "Daily Logging", "Smart Insights", "Self-Care"].map(
-      (f) => /* @__PURE__ */ jsxRuntimeExports.jsx(
-        "div",
-        {
-          className: "rounded-xl px-3 py-2.5 text-xs font-medium text-foreground/80 border border-border/50",
-          style: { background: "oklch(0.96 0.03 12 / 0.5)" },
-          children: f
-        },
-        f
-      )
-    ) })
-  ] });
-}
-function Step2({
-  form,
-  onUpdate,
-  error
-}) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-5", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-center", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-5xl mb-2", "aria-hidden": "true", children: "🎂" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "font-display text-2xl font-bold text-foreground mb-1", children: "Your Age" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: "This helps personalise your cycle insights." })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex rounded-xl border border-input overflow-hidden", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        "button",
-        {
-          type: "button",
-          onClick: () => onUpdate({ dobMode: "dob", dobOrAge: "" }),
-          className: `flex-1 py-2.5 text-sm font-semibold transition-smooth ${form.dobMode === "dob" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted"}`,
-          children: "Date of Birth"
-        }
-      ),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        "button",
-        {
-          type: "button",
-          onClick: () => onUpdate({ dobMode: "age", dobOrAge: "" }),
-          className: `flex-1 py-2.5 text-sm font-semibold transition-smooth ${form.dobMode === "age" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted"}`,
-          children: "Enter Age"
-        }
-      )
-    ] }),
-    form.dobMode === "dob" ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        Label,
-        {
-          htmlFor: "ob-dob",
-          className: "text-sm font-semibold text-foreground mb-1.5 block",
-          children: "Date of Birth"
-        }
-      ),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        Input,
-        {
-          id: "ob-dob",
-          "data-ocid": "onboarding-dob",
-          type: "date",
-          value: form.dobOrAge,
-          onChange: (e) => onUpdate({ dobOrAge: e.target.value }),
-          max: (/* @__PURE__ */ new Date()).toISOString().split("T")[0],
-          className: "h-12 rounded-xl text-base border-input bg-card/70"
-        }
-      )
-    ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        Label,
-        {
-          htmlFor: "ob-age",
-          className: "text-sm font-semibold text-foreground mb-1.5 block",
-          children: "Your Age (years)"
-        }
-      ),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        Input,
-        {
-          id: "ob-age",
-          "data-ocid": "onboarding-age",
-          type: "number",
-          placeholder: "e.g. 24",
-          min: 10,
-          max: 60,
-          value: form.dobOrAge,
-          onChange: (e) => onUpdate({ dobOrAge: e.target.value }),
-          className: "h-12 rounded-xl text-base border-input bg-card/70"
-        }
-      )
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground text-center", children: "Valid age range: 10–60 years" }),
-    error && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-destructive font-medium animate-fade-in", children: error })
-  ] });
-}
-function Step3({
-  form,
-  onUpdate,
-  error
-}) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-5", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-center", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-5xl mb-2", "aria-hidden": "true", children: "📏" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "font-display text-2xl font-bold text-foreground mb-1", children: "Your Height" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: "Helps calculate BMI and personalise guidance." })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex rounded-xl border border-input overflow-hidden", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        "button",
-        {
-          type: "button",
-          onClick: () => onUpdate({ heightMode: "cm" }),
-          className: `flex-1 py-2.5 text-sm font-semibold transition-smooth ${form.heightMode === "cm" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted"}`,
-          children: "Centimetres"
-        }
-      ),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        "button",
-        {
-          type: "button",
-          onClick: () => onUpdate({ heightMode: "ft" }),
-          className: `flex-1 py-2.5 text-sm font-semibold transition-smooth ${form.heightMode === "ft" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted"}`,
-          children: "Feet / Inches"
-        }
-      )
-    ] }),
-    form.heightMode === "cm" ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        Label,
-        {
-          htmlFor: "ob-height-cm",
-          className: "text-sm font-semibold text-foreground mb-1.5 block",
-          children: "Height (cm)"
-        }
-      ),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(
-          Input,
-          {
-            id: "ob-height-cm",
-            "data-ocid": "onboarding-height-cm",
-            type: "number",
-            placeholder: "e.g. 163",
-            min: 100,
-            max: 250,
-            value: form.heightCm,
-            onChange: (e) => onUpdate({ heightCm: e.target.value }),
-            className: "h-12 rounded-xl text-base border-input bg-card/70 pr-14"
-          }
-        ),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground text-sm font-medium", children: "cm" })
-      ] })
-    ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex gap-3", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-1", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(
-          Label,
-          {
-            htmlFor: "ob-height-ft",
-            className: "text-sm font-semibold text-foreground mb-1.5 block",
-            children: "Feet"
-          }
-        ),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(
-            Input,
-            {
-              id: "ob-height-ft",
-              "data-ocid": "onboarding-height-ft",
-              type: "number",
-              placeholder: "5",
-              min: 3,
-              max: 8,
-              value: form.heightFt,
-              onChange: (e) => onUpdate({ heightFt: e.target.value }),
-              className: "h-12 rounded-xl text-base border-input bg-card/70 pr-10"
-            }
-          ),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm", children: "ft" })
-        ] })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-1", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(
-          Label,
-          {
-            htmlFor: "ob-height-in",
-            className: "text-sm font-semibold text-foreground mb-1.5 block",
-            children: "Inches"
-          }
-        ),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(
-            Input,
-            {
-              id: "ob-height-in",
-              "data-ocid": "onboarding-height-in",
-              type: "number",
-              placeholder: "4",
-              min: 0,
-              max: 11,
-              value: form.heightIn,
-              onChange: (e) => onUpdate({ heightIn: e.target.value }),
-              className: "h-12 rounded-xl text-base border-input bg-card/70 pr-10"
-            }
-          ),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm", children: "in" })
-        ] })
-      ] })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground text-center", children: `Valid range: 100–250 cm (3'3" – 8'2")` }),
-    error && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-destructive font-medium animate-fade-in", children: error })
-  ] });
-}
-function Step4({
-  form,
-  onUpdate,
-  error
-}) {
-  const heightCm = getHeightCm(form);
-  const heightDisplay = form.heightMode === "cm" ? `${form.heightCm} cm` : `${form.heightFt}' ${form.heightIn || "0"}"`;
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-5", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-center", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-5xl mb-2", "aria-hidden": "true", children: "⚖️" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "font-display text-2xl font-bold text-foreground mb-1", children: "Weight & Location" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: "Used to personalise insights and find nearby care." })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs(
-      "div",
-      {
-        className: "rounded-xl px-4 py-3 flex items-center gap-3 border border-border/50",
-        style: { background: "oklch(0.96 0.04 12 / 0.4)" },
-        children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-primary text-xl", children: "📏" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "Your height" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-sm font-semibold text-foreground", children: [
-              heightDisplay,
-              heightCm ? ` ≈ ${Math.round(heightCm)} cm` : ""
-            ] })
-          ] })
-        ]
-      }
-    ),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        Label,
-        {
-          htmlFor: "ob-weight",
-          className: "text-sm font-semibold text-foreground mb-1.5 block",
-          children: "Weight (kg)"
-        }
-      ),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(
-          Input,
-          {
-            id: "ob-weight",
-            "data-ocid": "onboarding-weight",
-            type: "number",
-            placeholder: "e.g. 58",
-            min: 20,
-            max: 300,
-            step: 0.1,
-            value: form.weightKg,
-            onChange: (e) => onUpdate({ weightKg: e.target.value }),
-            className: "h-12 rounded-xl text-base border-input bg-card/70 pr-14"
-          }
-        ),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground text-sm font-medium", children: "kg" })
-      ] })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        Label,
-        {
-          htmlFor: "ob-city",
-          className: "text-sm font-semibold text-foreground mb-1.5 block",
-          children: "City"
-        }
-      ),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        Input,
-        {
-          id: "ob-city",
-          "data-ocid": "onboarding-city",
-          type: "text",
-          placeholder: "e.g. Mumbai",
-          value: form.city,
-          onChange: (e) => onUpdate({ city: e.target.value }),
-          className: "h-12 rounded-xl text-base border-input bg-card/70",
-          autoComplete: "address-level2"
-        }
-      )
-    ] }),
-    error && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-destructive font-medium animate-fade-in", children: error })
-  ] });
-}
-function Step5({
-  form,
-  onUpdate,
-  error
-}) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-5", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-center", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-5xl mb-2", "aria-hidden": "true", children: "✨" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "font-display text-2xl font-bold text-foreground mb-1", children: "Your Journey" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: "What brings you to CyraSense?" })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-col gap-2.5", children: LIFE_STAGES.map((stage) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
-      "button",
-      {
-        type: "button",
-        "data-ocid": `onboarding-stage-${stage}`,
-        onClick: () => onUpdate({ lifeStage: stage }),
-        className: `w-full text-left p-4 rounded-2xl border-2 transition-smooth flex items-start gap-3.5 ${form.lifeStage === stage ? "border-primary bg-primary/10" : "border-border bg-card/60 hover:border-primary/40 hover:bg-card/80"}`,
-        children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-2xl flex-shrink-0 mt-0.5", "aria-hidden": "true", children: LIFE_STAGE_ICONS[stage] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0 flex-1", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "p",
-              {
-                className: `font-semibold text-sm leading-tight ${form.lifeStage === stage ? "text-primary" : "text-foreground"}`,
-                children: LIFE_STAGE_LABELS[stage]
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mt-1 leading-relaxed", children: LIFE_STAGE_DESCRIPTIONS[stage] })
-          ] }),
-          form.lifeStage === stage && /* @__PURE__ */ jsxRuntimeExports.jsx(Check, { size: 16, className: "text-primary flex-shrink-0 mt-0.5" })
-        ]
-      },
-      stage
-    )) }),
-    error && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-destructive font-medium animate-fade-in", children: error })
-  ] });
-}
-const TOTAL_STEPS = 5;
+];
 function OnboardingPage() {
   const navigate = useNavigate();
   const [step, setStep] = reactExports.useState(1);
-  const [direction, setDirection] = reactExports.useState(1);
-  const [error, setError] = reactExports.useState(null);
+  const [error, setError] = reactExports.useState("");
   const [form, setForm] = reactExports.useState({
     name: "",
-    dobMode: "dob",
-    dobOrAge: "",
-    heightMode: "cm",
+    age: "",
     heightCm: "",
     heightFt: "",
     heightIn: "",
     weightKg: "",
+    weightLbs: "",
     city: "",
-    lifeStage: ""
+    lifeStage: "",
+    unitSystem: "metric"
   });
-  function update(updates) {
-    setForm((prev) => ({ ...prev, ...updates }));
-    setError(null);
+  function update(field, value) {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    setError("");
   }
-  function handleNext() {
-    const err = validateStep(step, form);
-    if (err) {
-      setError(err);
-      return;
+  function validateStep() {
+    switch (step) {
+      case 2: {
+        const name = form.name.trim();
+        if (name.length < 2) {
+          setError("Please enter a name with at least 2 characters.");
+          return false;
+        }
+        if (name.length > 50) {
+          setError("Name must be under 50 characters.");
+          return false;
+        }
+        return true;
+      }
+      case 3: {
+        const age = Number.parseInt(form.age, 10);
+        if (Number.isNaN(age) || form.age.trim() === "") {
+          setError("Please enter a valid age.");
+          return false;
+        }
+        if (age < 13) {
+          setError("CyraSense is designed for users aged 13 and older.");
+          return false;
+        }
+        if (age > 60) {
+          setError("Please enter an age between 13 and 60.");
+          return false;
+        }
+        return true;
+      }
+      case 4: {
+        const { unitSystem } = form;
+        let heightCm = 0;
+        let weightKg = 0;
+        if (unitSystem === "metric") {
+          heightCm = Number.parseFloat(form.heightCm);
+          weightKg = Number.parseFloat(form.weightKg);
+          if (Number.isNaN(heightCm) || heightCm < 100 || heightCm > 250) {
+            setError("Please enter a valid height between 100cm and 250cm.");
+            return false;
+          }
+          if (Number.isNaN(weightKg) || weightKg < 25 || weightKg > 300) {
+            setError("Please enter a valid weight between 25kg and 300kg.");
+            return false;
+          }
+        } else {
+          const ft = Number.parseFloat(form.heightFt);
+          const inch = Number.parseFloat(form.heightIn || "0");
+          const lbs = Number.parseFloat(form.weightLbs);
+          if (Number.isNaN(ft) || ft < 3 || ft > 8) {
+            setError("Please enter a valid height (3–8 feet).");
+            return false;
+          }
+          if (Number.isNaN(lbs) || lbs < 55 || lbs > 660) {
+            setError("Please enter a valid weight (55–660 lbs).");
+            return false;
+          }
+          heightCm = ft * 30.48 + (Number.isNaN(inch) ? 0 : inch) * 2.54;
+          weightKg = lbs * 0.453592;
+        }
+        const bmi = weightKg / (heightCm / 100) ** 2;
+        if (bmi < 10 || bmi > 60) {
+          setError("These values seem unusual. Please check your inputs.");
+          return false;
+        }
+        return true;
+      }
+      case 5: {
+        const city = form.city.trim();
+        if (!city) {
+          setError("Please enter your city.");
+          return false;
+        }
+        if (!/^[a-zA-Z\s,'.()-]+$/.test(city)) {
+          setError("City name should only contain letters and spaces.");
+          return false;
+        }
+        return true;
+      }
+      case 6: {
+        if (!form.lifeStage) {
+          setError("Please select your life stage to continue.");
+          return false;
+        }
+        return true;
+      }
+      default:
+        return true;
     }
-    setError(null);
-    if (step < TOTAL_STEPS) {
-      setDirection(1);
+  }
+  function nextStep() {
+    if (!validateStep()) return;
+    if (step < 6) {
       setStep((s) => s + 1);
+      setError("");
     } else {
-      handleSubmit();
+      handleComplete();
     }
   }
-  function handleBack() {
-    setError(null);
-    setDirection(-1);
-    setStep((s) => s - 1);
-  }
-  function handleSubmit() {
-    const heightCm = getHeightCm(form);
-    if (!heightCm || !form.lifeStage) return;
-    let dob;
-    if (form.dobMode === "dob") {
-      dob = form.dobOrAge;
+  function handleComplete() {
+    const { unitSystem } = form;
+    let heightCm;
+    let weightKg;
+    if (unitSystem === "metric") {
+      heightCm = Number.parseFloat(form.heightCm);
+      weightKg = Number.parseFloat(form.weightKg);
     } else {
-      const year = (/* @__PURE__ */ new Date()).getFullYear() - Number(form.dobOrAge);
-      dob = `${year}-06-15`;
+      const ft = Number.parseFloat(form.heightFt);
+      const inch = Number.parseFloat(form.heightIn || "0");
+      heightCm = ft * 30.48 + (Number.isNaN(inch) ? 0 : inch) * 2.54;
+      weightKg = Number.parseFloat(form.weightLbs) * 0.453592;
     }
     const profile = {
-      id: crypto.randomUUID(),
+      id: `user_${Date.now()}`,
       name: form.name.trim(),
-      dob,
-      heightCm: Math.round(heightCm * 10) / 10,
-      weightKg: Number.parseFloat(form.weightKg),
+      age: Number.parseInt(form.age, 10),
+      height: Math.round(heightCm),
+      heightUnit: "cm",
+      heightCm: Math.round(heightCm),
+      weight: Math.round(weightKg),
+      weightUnit: "kg",
+      weightKg: Math.round(weightKg),
       city: form.city.trim(),
       lifeStage: form.lifeStage,
       createdAt: (/* @__PURE__ */ new Date()).toISOString(),
-      notificationsEnabled: true,
-      dataSharing: false
+      settings: { theme: "light", notifications: true, dataSharing: false }
     };
     setProfile(profile);
     navigate({ to: "/dashboard" });
   }
-  const stepProps = { form, onUpdate: update, error };
-  const STEP_COMPONENTS = [
-    /* @__PURE__ */ jsxRuntimeExports.jsx(Step1, { ...stepProps }, 1),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(Step2, { ...stepProps }, 2),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(Step3, { ...stepProps }, 3),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(Step4, { ...stepProps }, 4),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(Step5, { ...stepProps }, 5)
-  ];
+  const progressPercent = (step - 1) / 5 * 100;
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(
     "div",
     {
-      className: "min-h-screen flex items-start justify-center px-4 py-8 sm:items-center",
+      className: "min-h-screen flex flex-col",
       style: {
-        background: "linear-gradient(145deg, oklch(0.97 0.04 55) 0%, oklch(0.96 0.05 10) 55%, oklch(0.95 0.035 285) 100%)"
+        background: "linear-gradient(160deg, oklch(0.98 0.025 355) 0%, oklch(0.97 0.04 12) 40%, oklch(0.98 0.028 57) 100%)"
       },
       children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-full h-1.5 bg-border/30", "aria-hidden": "true", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
           "div",
           {
-            className: "fixed top-[-5%] right-[-5%] w-80 h-80 rounded-full pointer-events-none opacity-25",
+            className: "h-full transition-all duration-500 ease-out rounded-full",
             style: {
-              background: "radial-gradient(circle, oklch(0.72 0.18 0) 0%, transparent 70%)"
-            },
-            "aria-hidden": "true"
+              width: `${progressPercent}%`,
+              background: "linear-gradient(90deg, oklch(0.72 0.18 5) 0%, oklch(0.55 0.22 28) 100%)"
+            }
           }
-        ),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(
-          "div",
-          {
-            className: "fixed bottom-[-8%] left-[-5%] w-64 h-64 rounded-full pointer-events-none opacity-15",
-            style: {
-              background: "radial-gradient(circle, oklch(0.75 0.12 284) 0%, transparent 70%)"
-            },
-            "aria-hidden": "true"
-          }
-        ),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "w-full max-w-md", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-center mb-5 animate-fade-in", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "inline-flex items-center gap-2", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-2xl", "aria-hidden": "true", children: "🌸" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-display font-bold text-xl text-gradient-primary tracking-tight", children: "CyraSense" })
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mt-0.5", children: "Smart Women's Health" })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-card/90 backdrop-blur-sm rounded-3xl card-premium p-6 sm:p-7 border border-white/30", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(StepIndicator, { current: step, total: TOTAL_STEPS }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "overflow-hidden", style: { minHeight: "340px" }, children: /* @__PURE__ */ jsxRuntimeExports.jsx(AnimatePresence, { mode: "wait", custom: direction, children: /* @__PURE__ */ jsxRuntimeExports.jsx(
-              motion.div,
-              {
-                custom: direction,
-                variants: {
-                  enter: (d) => ({ x: d * 36, opacity: 0 }),
-                  center: { x: 0, opacity: 1 },
-                  exit: (d) => ({ x: d * -36, opacity: 0 })
-                },
-                initial: "enter",
-                animate: "center",
-                exit: "exit",
-                transition: { duration: 0.22, ease: [0.4, 0, 0.2, 1] },
-                children: STEP_COMPONENTS[step - 1]
+        ) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between px-5 pt-4 pb-2", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: step > 1 && /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              onClick: () => {
+                setStep((s) => s - 1);
+                setError("");
               },
-              step
-            ) }) }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex gap-3 mt-5", children: [
-              step > 1 && /* @__PURE__ */ jsxRuntimeExports.jsx(
-                Button,
+              className: "p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-smooth",
+              "aria-label": "Go back",
+              "data-ocid": "onboarding-back",
+              children: /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowLeft, { size: 18 })
+            }
+          ) }),
+          step > 1 && /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-xs font-medium text-muted-foreground", children: [
+            "Step ",
+            step,
+            " of 6"
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-8" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex-1 flex flex-col items-center justify-center px-6 pb-12", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "div",
+          {
+            className: "w-full max-w-sm animate-fade-in-up",
+            children: [
+              step === 1 && /* @__PURE__ */ jsxRuntimeExports.jsx(StepWelcome, { onStart: nextStep }),
+              step === 2 && /* @__PURE__ */ jsxRuntimeExports.jsx(
+                StepName,
                 {
-                  type: "button",
-                  variant: "outline",
-                  onClick: handleBack,
-                  "data-ocid": "onboarding-back",
-                  className: "flex-1 h-12 rounded-xl font-semibold border-border hover:bg-muted transition-smooth",
-                  children: "Back"
+                  value: form.name,
+                  onChange: (v) => update("name", v),
+                  error,
+                  onNext: nextStep
                 }
               ),
-              /* @__PURE__ */ jsxRuntimeExports.jsx(
-                Button,
+              step === 3 && /* @__PURE__ */ jsxRuntimeExports.jsx(
+                StepAge,
                 {
-                  type: "button",
-                  onClick: handleNext,
-                  "data-ocid": step === TOTAL_STEPS ? "onboarding-submit" : "onboarding-next",
-                  className: "flex-1 h-12 rounded-xl font-semibold transition-smooth text-white",
-                  style: {
-                    background: "linear-gradient(135deg, oklch(0.67 0.20 5) 0%, oklch(0.55 0.22 25) 100%)"
-                  },
-                  children: step === TOTAL_STEPS ? "Start My Journey 🌸" : /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "flex items-center justify-center gap-1.5", children: [
-                    "Continue ",
-                    /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronRight, { size: 16 })
-                  ] })
+                  value: form.age,
+                  onChange: (v) => update("age", v),
+                  error,
+                  onNext: nextStep
+                }
+              ),
+              step === 4 && /* @__PURE__ */ jsxRuntimeExports.jsx(
+                StepBodyMetrics,
+                {
+                  form,
+                  onChange: update,
+                  error,
+                  onNext: nextStep
+                }
+              ),
+              step === 5 && /* @__PURE__ */ jsxRuntimeExports.jsx(
+                StepCity,
+                {
+                  value: form.city,
+                  onChange: (v) => update("city", v),
+                  error,
+                  onNext: nextStep
+                }
+              ),
+              step === 6 && /* @__PURE__ */ jsxRuntimeExports.jsx(
+                StepLifeStage,
+                {
+                  selected: form.lifeStage,
+                  onChange: (v) => update("lifeStage", v),
+                  error,
+                  onNext: nextStep
                 }
               )
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-center text-xs text-muted-foreground mt-4", children: "All data stays private and secure on your device." })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-center text-xs text-muted-foreground mt-4 px-4", children: "This is informational guidance, not medical advice." })
-        ] })
+            ]
+          },
+          `step-${step}`
+        ) })
       ]
     }
   );
 }
-const PHASE_DATA = {
-  menstrual: {
-    videos: [
+function StepWelcome({ onStart }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-center", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "div",
       {
-        title: "Gentle Yoga for Period Pain",
-        embedUrl: "https://www.youtube.com/embed/ZSuqBjPHCVE?rel=0&modestbranding=1",
-        description: "Yoga with Adriene guides you through calming poses that ease cramps and tension. Perfect for low-energy days.",
-        duration: "~20 min"
-      },
-      {
-        title: "Yin Yoga for Menstruation",
-        embedUrl: "https://www.youtube.com/embed/8jNSSeIFIAE?rel=0&modestbranding=1",
-        description: "Long-held passive poses targeting the hips and lower back to relieve menstrual discomfort.",
-        duration: "~30 min"
-      },
-      {
-        title: "Period Stretches for Cramp Relief",
-        embedUrl: "https://www.youtube.com/embed/nt_R8EcS-5E?rel=0&modestbranding=1",
-        description: "Simple stretches you can do in bed or on the floor to ease lower abdominal cramps instantly.",
-        duration: "~15 min"
+        className: "w-24 h-24 rounded-3xl mx-auto mb-6 flex items-center justify-center shadow-lg",
+        style: {
+          background: "linear-gradient(135deg, oklch(0.72 0.18 5) 0%, oklch(0.55 0.22 28) 100%)"
+        },
+        children: /* @__PURE__ */ jsxRuntimeExports.jsx(Flower2, { size: 44, className: "text-primary-foreground" })
       }
-    ],
-    nutrition: [
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "h1",
       {
-        emoji: "🥬",
-        name: "Spinach & Leafy Greens",
-        why: "Iron-rich — replenishes what you lose during menstruation",
-        type: "eat"
-      },
-      {
-        emoji: "🍫",
-        name: "Dark Chocolate (70%+)",
-        why: "Magnesium reduces cramps and boosts mood naturally",
-        type: "eat"
-      },
-      {
-        emoji: "🫚",
-        name: "Turmeric & Ginger",
-        why: "Powerful anti-inflammatory that calms prostaglandins causing cramps",
-        type: "eat"
-      },
-      {
-        emoji: "🍜",
-        name: "Warm Soups & Broths",
-        why: "Easy to digest and provide hydration + minerals",
-        type: "eat"
-      },
-      {
-        emoji: "🫘",
-        name: "Lentils & Legumes",
-        why: "Plant-based iron with fiber for digestive comfort",
-        type: "eat"
-      },
-      {
-        emoji: "☕",
-        name: "Caffeine & Alcohol",
-        why: "Worsen cramps, cause bloating and worsen mood swings",
-        type: "avoid"
+        className: "text-4xl font-display font-bold mb-2 text-gradient-primary",
+        style: { fontFamily: "var(--font-display)" },
+        children: "CyraSense"
       }
-    ],
-    hygiene: [
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-muted-foreground text-base mb-2 font-medium", children: "Your Intelligent Health Companion" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground/80 mb-10 leading-relaxed px-2", children: "Empowering you with personalized cycle insights, self-care guidance, and wellness support — all in one place." }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      Button,
       {
-        icon: "🔄",
-        title: "Change Every 4–6 Hours",
-        detail: "Even on light days — prevents bacterial buildup and odor regardless of flow level."
-      },
-      {
-        icon: "🌿",
-        title: "Fragrance-Free Products Only",
-        detail: "Scented pads, sprays, and wipes disrupt your natural pH. Stick to unscented options."
-      },
-      {
-        icon: "🚿",
-        title: "Rinse with Warm Water",
-        detail: "Gentle warm water is the best cleanser during menstruation. No harsh soaps internally."
-      },
-      {
-        icon: "👗",
-        title: "Cotton Underwear",
-        detail: "Breathable cotton reduces moisture buildup and irritation during your period."
+        onClick: onStart,
+        className: "w-full py-4 text-base font-semibold rounded-2xl text-white",
+        style: {
+          background: "linear-gradient(135deg, oklch(0.72 0.18 5) 0%, oklch(0.55 0.22 28) 100%)"
+        },
+        "data-ocid": "onboarding-get-started",
+        children: [
+          "Get Started",
+          /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronRight, { size: 18, className: "ml-1" })
+        ]
       }
-    ],
-    mental: [
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground/60 mt-4", children: "Your data stays private and secure on your device" })
+  ] });
+}
+function StepName({
+  value,
+  onChange,
+  error,
+  onNext
+}) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      StepHeader,
       {
-        emoji: "🛌",
-        title: "Permission to Rest",
-        body: "Your body is doing extraordinary work. Slowing down is not laziness — it's intelligence."
-      },
-      {
-        emoji: "✍️",
-        title: "Gentle Journaling",
-        body: "Write what you're feeling without judgment. This phase often brings emotional clarity worth capturing."
-      },
-      {
-        emoji: "🎵",
-        title: "Soothing Music + Heat",
-        body: "A heating pad with calming music is a powerful combo for both physical and emotional tension."
-      },
-      {
-        emoji: "🚫",
-        title: "Zero Guilt Rule",
-        body: "Cancel plans if needed. Your energy is precious. Protecting it during menstruation is self-respect."
+        emoji: "👋",
+        title: "What's your name?",
+        subtitle: "We'll use this to personalize your experience."
       }
-    ],
-    sleep: [
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      Label,
       {
-        emoji: "⏰",
-        title: "Aim for 8–9 Hours",
-        body: "Your body recovers and repairs during menstruation. Extra sleep is genuinely needed."
-      },
-      {
-        emoji: "🔥",
-        title: "Heating Pad Before Bed",
-        body: "Apply gentle heat to your abdomen for 15 minutes before sleeping to reduce cramping."
-      },
-      {
-        emoji: "🌿",
-        title: "Chamomile Tea Ritual",
-        body: "A warm cup of chamomile 30 min before bed relaxes muscles and promotes deeper sleep."
-      },
-      {
-        emoji: "🤸",
-        title: "Fetal Position",
-        body: "Lying on your side in fetal position reduces pressure on abdominal muscles and eases cramps."
+        htmlFor: "ob-name",
+        className: "text-sm font-medium text-foreground/80 mb-2 block",
+        children: "Full Name"
       }
-    ],
-    skincare: [
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      Input,
       {
-        step: 1,
-        emoji: "🧼",
-        product: "Gentle Milk Cleanser",
-        note: "Your skin is more sensitive now — no foaming or exfoliating cleansers."
+        id: "ob-name",
+        value,
+        onChange: (e) => onChange(e.target.value),
+        placeholder: "e.g. Priya Sharma",
+        className: "rounded-xl py-3 text-base",
+        autoFocus: true,
+        onKeyDown: (e) => e.key === "Enter" && onNext(),
+        "data-ocid": "onboarding-name",
+        "aria-describedby": error ? "name-error" : void 0
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(ErrorMsg, { id: "name-error", message: error }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(NextButton, { onNext })
+  ] });
+}
+function StepAge({
+  value,
+  onChange,
+  error,
+  onNext
+}) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      StepHeader,
+      {
+        emoji: "🎂",
+        title: "How old are you?",
+        subtitle: "We use your age to tailor cycle insights and health guidance."
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      Label,
+      {
+        htmlFor: "ob-age",
+        className: "text-sm font-medium text-foreground/80 mb-2 block",
+        children: "Age (years)"
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      Input,
+      {
+        id: "ob-age",
+        type: "number",
+        min: 13,
+        max: 60,
+        value,
+        onChange: (e) => onChange(e.target.value),
+        placeholder: "e.g. 25",
+        className: "rounded-xl py-3 text-base",
+        autoFocus: true,
+        onKeyDown: (e) => e.key === "Enter" && onNext(),
+        "data-ocid": "onboarding-age",
+        "aria-describedby": error ? "age-error" : void 0
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mt-1.5", children: "Valid range: 13–60 years" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(ErrorMsg, { id: "age-error", message: error }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(NextButton, { onNext })
+  ] });
+}
+function StepBodyMetrics({
+  form,
+  onChange,
+  error,
+  onNext
+}) {
+  const isMetric = form.unitSystem === "metric";
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      StepHeader,
+      {
+        emoji: "📏",
+        title: "Height & Weight",
+        subtitle: "Used to personalize health insights. All data stays private on your device."
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex rounded-xl border border-border overflow-hidden mb-5", children: ["metric", "imperial"].map((unit) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "button",
+      {
+        type: "button",
+        onClick: () => onChange("unitSystem", unit),
+        className: "flex-1 py-2.5 text-sm font-medium transition-smooth",
+        style: form.unitSystem === unit ? {
+          background: "oklch(0.72 0.18 5)",
+          color: "oklch(0.99 0 0)"
+        } : {},
+        "data-ocid": `onboarding-unit-${unit}`,
+        children: unit === "metric" ? "Metric (cm/kg)" : "Imperial (ft/lbs)"
+      },
+      unit
+    )) }),
+    isMetric ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-4", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          Label,
+          {
+            htmlFor: "ob-height-cm",
+            className: "text-sm font-medium text-foreground/80 mb-1.5 block",
+            children: "Height (cm)"
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          Input,
+          {
+            id: "ob-height-cm",
+            type: "number",
+            value: form.heightCm,
+            onChange: (e) => onChange("heightCm", e.target.value),
+            placeholder: "e.g. 163",
+            min: 100,
+            max: 250,
+            className: "rounded-xl",
+            "data-ocid": "onboarding-height-cm"
+          }
+        )
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          Label,
+          {
+            htmlFor: "ob-weight-kg",
+            className: "text-sm font-medium text-foreground/80 mb-1.5 block",
+            children: "Weight (kg)"
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          Input,
+          {
+            id: "ob-weight-kg",
+            type: "number",
+            value: form.weightKg,
+            onChange: (e) => onChange("weightKg", e.target.value),
+            placeholder: "e.g. 58",
+            min: 25,
+            max: 300,
+            className: "rounded-xl",
+            "data-ocid": "onboarding-weight-kg"
+          }
+        )
+      ] })
+    ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-4", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Label, { className: "text-sm font-medium text-foreground/80 mb-1.5 block", children: "Height" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex gap-3", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            Input,
+            {
+              type: "number",
+              value: form.heightFt,
+              onChange: (e) => onChange("heightFt", e.target.value),
+              placeholder: "ft",
+              min: 3,
+              max: 8,
+              className: "rounded-xl",
+              "data-ocid": "onboarding-height-ft"
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            Input,
+            {
+              type: "number",
+              value: form.heightIn,
+              onChange: (e) => onChange("heightIn", e.target.value),
+              placeholder: "in",
+              min: 0,
+              max: 11,
+              className: "rounded-xl",
+              "data-ocid": "onboarding-height-in"
+            }
+          )
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          Label,
+          {
+            htmlFor: "ob-weight-lbs",
+            className: "text-sm font-medium text-foreground/80 mb-1.5 block",
+            children: "Weight (lbs)"
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          Input,
+          {
+            id: "ob-weight-lbs",
+            type: "number",
+            value: form.weightLbs,
+            onChange: (e) => onChange("weightLbs", e.target.value),
+            placeholder: "e.g. 128",
+            min: 55,
+            max: 660,
+            className: "rounded-xl",
+            "data-ocid": "onboarding-weight-lbs"
+          }
+        )
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(ErrorMsg, { id: "body-error", message: error }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(NextButton, { onNext })
+  ] });
+}
+function StepCity({
+  value,
+  onChange,
+  error,
+  onNext
+}) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      StepHeader,
+      {
+        emoji: "📍",
+        title: "Which city are you in?",
+        subtitle: "We'll use this to suggest healthcare options near you when needed."
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      Label,
+      {
+        htmlFor: "ob-city",
+        className: "text-sm font-medium text-foreground/80 mb-2 block",
+        children: "City"
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      Input,
+      {
+        id: "ob-city",
+        value,
+        onChange: (e) => onChange(e.target.value),
+        placeholder: "e.g. Mumbai",
+        className: "rounded-xl py-3 text-base",
+        autoFocus: true,
+        onKeyDown: (e) => e.key === "Enter" && onNext(),
+        "data-ocid": "onboarding-city",
+        "aria-describedby": error ? "city-error" : void 0
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(ErrorMsg, { id: "city-error", message: error }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(NextButton, { onNext })
+  ] });
+}
+function StepLifeStage({
+  selected,
+  onChange,
+  error,
+  onNext
+}) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      StepHeader,
+      {
+        emoji: "🌺",
+        title: "Your life stage",
+        subtitle: "This helps us tailor insights, tone, and recommendations just for you."
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-2 gap-3 mb-5", children: LIFE_STAGES.map((stage) => {
+      const isSelected = selected === stage.value;
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "button",
+        {
+          type: "button",
+          onClick: () => onChange(stage.value),
+          "data-ocid": `onboarding-stage-${stage.value}`,
+          className: "p-4 rounded-2xl border-2 text-left transition-smooth flex flex-col gap-1.5",
+          style: isSelected ? {
+            borderColor: "oklch(0.72 0.18 5)",
+            background: "oklch(0.72 0.18 5 / 0.08)"
+          } : {
+            borderColor: "oklch(0.918 0.038 55)",
+            background: "oklch(0.992 0.015 50)"
+          },
+          "aria-pressed": isSelected,
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-2xl", children: stage.emoji }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "span",
+              {
+                className: "text-sm font-semibold",
+                style: {
+                  color: isSelected ? "oklch(0.62 0.18 5)" : "oklch(0.178 0.038 12)"
+                },
+                children: stage.label
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs text-muted-foreground leading-tight", children: stage.subtitle }),
+            isSelected && /* @__PURE__ */ jsxRuntimeExports.jsx(
+              CircleCheck,
+              {
+                size: 14,
+                style: { color: "oklch(0.62 0.18 5)" },
+                className: "mt-0.5"
+              }
+            )
+          ]
+        },
+        stage.value
+      );
+    }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(ErrorMsg, { id: "stage-error", message: error }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      Button,
+      {
+        onClick: onNext,
+        className: "w-full py-4 text-base font-semibold rounded-2xl mt-2 text-white",
+        style: {
+          background: "linear-gradient(135deg, oklch(0.72 0.18 5) 0%, oklch(0.55 0.22 28) 100%)"
+        },
+        "data-ocid": "onboarding-complete",
+        children: "Complete Setup 🌸"
+      }
+    )
+  ] });
+}
+function StepHeader({
+  emoji,
+  title,
+  subtitle
+}) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mb-6", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-4xl block mb-3", children: emoji }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "h2",
+      {
+        className: "text-2xl font-bold text-foreground mb-1",
+        style: { fontFamily: "var(--font-display)" },
+        children: title
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground leading-relaxed", children: subtitle })
+  ] });
+}
+function ErrorMsg({ id: id2, message: message2 }) {
+  if (!message2) return null;
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(
+    "p",
+    {
+      id: id2,
+      role: "alert",
+      className: "mt-2 text-sm rounded-xl px-3 py-2 animate-fade-in",
+      style: {
+        background: "oklch(0.95 0.03 28)",
+        color: "oklch(0.45 0.2 28)"
+      },
+      children: message2
+    }
+  );
+}
+function NextButton({ onNext }) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    Button,
+    {
+      onClick: onNext,
+      className: "w-full py-4 text-base font-semibold rounded-2xl mt-5 text-white",
+      style: {
+        background: "linear-gradient(135deg, oklch(0.72 0.18 5) 0%, oklch(0.55 0.22 28) 100%)"
+      },
+      "data-ocid": "onboarding-next",
+      children: [
+        "Continue",
+        /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronRight, { size: 18, className: "ml-1" })
+      ]
+    }
+  );
+}
+const PAIN_RELIEF = [
+  {
+    title: "Child's Pose",
+    videoId: "dqgossV5oFo",
+    description: "Gentle stretch that relieves lower back and pelvic cramping"
+  },
+  {
+    title: "Supine Twist",
+    videoId: "iqKE6J4PVQQ",
+    description: "Releases hip and lower back tension"
+  },
+  {
+    title: "Cat-Cow Stretch",
+    videoId: "kqnua4rHVVA",
+    description: "Rhythmic spine movement eases menstrual discomfort"
+  },
+  {
+    title: "Seated Forward Fold",
+    videoId: "9sJBzpWuVrQ",
+    description: "Stretches hamstrings and lower back, reduces bloating"
+  },
+  {
+    title: "Legs Up The Wall",
+    videoId: "CoP8PoTZqMw",
+    description: "Improves circulation, eases cramps and fatigue"
+  },
+  {
+    title: "Butterfly Pose",
+    videoId: "U_LqKBsLHiA",
+    description: "Opens hips, releases pelvic tension"
+  },
+  {
+    title: "Reclined Bound Angle",
+    videoId: "0w0pEaXMaLM",
+    description: "Deep hip opener, soothes menstrual discomfort"
+  },
+  {
+    title: "Standing Side Stretch",
+    videoId: "iqkzBIYhFms",
+    description: "Lengthens the torso, eases rib and back pain"
+  },
+  {
+    title: "Diaphragmatic Breathing",
+    videoId: "kgTL5GXfFMQ",
+    description: "Activates parasympathetic nervous system, reduces pain perception"
+  },
+  {
+    title: "Gentle Walking",
+    videoId: "sHJMkdRf7I0",
+    description: "Low-impact movement improves mood and reduces cramping"
+  }
+];
+const STRESS_RELIEF = [
+  {
+    title: "Sun Salutation Flow",
+    videoId: "oX6I6vs1EFs",
+    description: "Full-body flow that lifts mood and energizes"
+  },
+  {
+    title: "Yoga Nidra",
+    videoId: "M0u9GST_j3s",
+    description: "Deep relaxation technique for stress and anxiety"
+  },
+  {
+    title: "Box Breathing",
+    videoId: "tEmt1Znux58",
+    description: "4-4-4-4 breathwork calms the nervous system"
+  },
+  {
+    title: "Warrior Sequence",
+    videoId: "1dS4b2pZJsI",
+    description: "Builds strength and confidence, relieves anxiety"
+  },
+  {
+    title: "Dance Cardio",
+    videoId: "8OOdIYpFMaY",
+    description: "Uplifting movement that releases endorphins"
+  },
+  {
+    title: "Foam Rolling",
+    videoId: "ociKfpyHv3Q",
+    description: "Self-massage for muscle tension and stress relief"
+  },
+  {
+    title: "Yin Yoga",
+    videoId: "fVFRy8AXsBA",
+    description: "Passive, long-held poses that release deep stress"
+  },
+  {
+    title: "Progressive Muscle Relaxation",
+    videoId: "1nZEdqcGZzo",
+    description: "Systematic tensing and releasing releases physical tension"
+  }
+];
+const PREGNANCY_CARE = [
+  {
+    title: "Prenatal Yoga",
+    videoId: "oyEwLjUMEHg",
+    description: "Safe yoga for all trimesters, improves comfort"
+  },
+  {
+    title: "Pelvic Floor Kegels",
+    videoId: "EuHBBhkdOvY",
+    description: "Strengthens pelvic floor, essential during and after pregnancy"
+  },
+  {
+    title: "Cat-Cow for Pregnancy",
+    videoId: "kqnua4rHVVA",
+    description: "Spine mobility, back pain relief during pregnancy"
+  },
+  {
+    title: "Side-Lying Stretches",
+    videoId: "8JfjBuwmDLo",
+    description: "Safe stretching for later trimesters"
+  },
+  {
+    title: "Prenatal Walking Guide",
+    videoId: "sHJMkdRf7I0",
+    description: "Low-impact cardio safe throughout pregnancy"
+  },
+  {
+    title: "Breathing for Labor",
+    videoId: "9BcGJVIilxs",
+    description: "Techniques to manage contractions and stay calm"
+  }
+];
+const EXERCISE_CATEGORIES = [
+  {
+    key: "pain",
+    icon: "🌹",
+    label: "Pain Relief",
+    tagline: "Gentle moves to ease cramps and discomfort",
+    color: "oklch(0.55 0.22 25)",
+    exercises: PAIN_RELIEF
+  },
+  {
+    key: "stress",
+    icon: "🧘",
+    label: "Stress Relief",
+    tagline: "Breathwork and movement to calm your mind",
+    color: "oklch(0.55 0.18 284)",
+    exercises: STRESS_RELIEF
+  },
+  {
+    key: "pregnancy",
+    icon: "🤱",
+    label: "Pregnancy Care",
+    tagline: "Safe, nurturing exercises for every trimester",
+    color: "oklch(0.52 0.17 142)",
+    exercises: PREGNANCY_CARE
+  }
+];
+const HYGIENE_SECTIONS = [
+  {
+    id: "products",
+    icon: "🛍️",
+    title: "Menstrual Products Guide",
+    items: [
+      {
+        heading: "Pads",
+        body: "Pros: Easy to use, no insertion needed, great for beginners. Cons: Can feel damp, generates more environmental waste. Tip: Change every 4–6 hours regardless of flow."
       },
       {
-        step: 2,
-        emoji: "💧",
-        product: "Hydrating Toner",
-        note: "Alcohol-free toner to restore balance without stripping moisture."
+        heading: "Tampons",
+        body: "Pros: Discreet, swim-friendly, very comfortable when correctly placed. Cons: Risk of TSS if left >8 hours. Tip: Use the lowest absorbency for your flow and change every 4–8 hours."
       },
       {
-        step: 3,
-        emoji: "🌸",
-        product: "Soothing Serum (Centella/Aloe)",
-        note: "Calm inflammation and redness — skip retinol and acids this week."
+        heading: "Menstrual Cups",
+        body: "Pros: Eco-friendly, can stay in up to 12 hours, cost-effective long-term. Cons: Learning curve for insertion/removal. Tip: Sterilize before and after each period cycle."
       },
       {
-        step: 4,
-        emoji: "🧴",
-        product: "Rich Moisturizer",
-        note: "Generous hydration — your skin barrier needs extra support right now."
+        heading: "Menstrual Discs",
+        body: "Pros: Can be worn during intimacy, holds more than a cup. Cons: Removal can be messier for some users. Tip: Practice removal over the toilet for the first few times."
+      },
+      {
+        heading: "Period Underwear",
+        body: "Pros: Sustainable, incredibly comfortable, no insertion required. Cons: Must be rinsed and washed promptly to avoid odor. Tip: Use as backup with a cup, or solo on lighter days."
       }
     ]
   },
-  follicular: {
-    videos: [
+  {
+    id: "intimate",
+    icon: "💧",
+    title: "Intimate Hygiene Best Practices",
+    items: [
       {
-        title: "Full Body Cardio Workout",
-        embedUrl: "https://www.youtube.com/embed/ml6cT4AZdqI?rel=0&modestbranding=1",
-        description: "A beginner-friendly cardio session that channels your rising energy into an effective full-body burn.",
-        duration: "~25 min"
+        heading: "Why Less Is More",
+        body: "Your intimate area is self-cleaning — it maintains its own healthy pH and flora. Over-washing disrupts this natural balance."
       },
       {
-        title: "HIIT for Beginners – Energy Boost",
-        embedUrl: "https://www.youtube.com/embed/ml6cT4AZdqI?rel=0&modestbranding=1",
-        description: "POPSUGAR Fitness beginner HIIT that matches your growing stamina as estrogen climbs.",
-        duration: "~30 min"
+        heading: "Safe Cleansing",
+        body: "Warm water is the gold standard. If using a wash, choose fragrance-free, pH-balanced (4.5–5.5) options designed for intimate use."
       },
       {
-        title: "Strength Training for Women",
-        embedUrl: "https://www.youtube.com/embed/UItWltVZZmE?rel=0&modestbranding=1",
-        description: "Build lean muscle during your strongest recovery phase — muscles respond best to training now.",
-        duration: "~35 min"
-      }
-    ],
-    nutrition: [
-      {
-        emoji: "🥚",
-        name: "Eggs & Greek Yogurt",
-        why: "Light proteins fuel muscle building as your energy naturally rises",
-        type: "eat"
+        heading: "What to Avoid",
+        body: "Douching, scented wipes, fragrant soaps, and bubble baths all disrupt the natural microbiome and can cause irritation or infections."
       },
       {
-        emoji: "🥗",
-        name: "Leafy Greens & Sprouts",
-        why: "Folate and B-vitamins support estrogen metabolism and cell renewal",
-        type: "eat"
+        heading: "Cotton Underwear Benefits",
+        body: "Cotton is breathable, moisture-wicking, and less likely to trap heat. Change daily and after exercise. Avoid tight synthetic fabrics."
       },
       {
-        emoji: "🫙",
-        name: "Fermented Foods (Kefir, Kimchi)",
-        why: "Probiotics support gut health and improve estrogen balance",
-        type: "eat"
-      },
-      {
-        emoji: "🍊",
-        name: "Citrus Fruits",
-        why: "Vitamin C boosts iron absorption and collagen production",
-        type: "eat"
-      },
-      {
-        emoji: "💧",
-        name: "Hydration — 2L+ Daily",
-        why: "Supports rising energy levels and flushes out menstrual byproducts",
-        type: "eat"
-      },
-      {
-        emoji: "🍟",
-        name: "Processed & Fried Foods",
-        why: "Inflammatory oils disrupt estrogen balance during this key phase",
-        type: "avoid"
-      }
-    ],
-    hygiene: [
-      {
-        icon: "🛁",
-        title: "Consistent Cleansing Routine",
-        detail: "Your regular routine is all you need — morning and evening face + body wash."
-      },
-      {
-        icon: "🌺",
-        title: "pH-Balanced Feminine Wash",
-        detail: "A light, fragrance-free intimate wash keeps flora balanced as discharge normalizes."
-      },
-      {
-        icon: "🏃‍♀️",
-        title: "Post-Workout Freshness",
-        detail: "Shower within 30 minutes of working out to prevent bacterial growth in warm, sweaty clothes."
-      },
-      {
-        icon: "👗",
-        title: "Breathable Workout Gear",
-        detail: "Moisture-wicking fabrics during your more active follicular workouts keep you comfortable."
-      }
-    ],
-    mental: [
-      {
-        emoji: "🎯",
-        title: "Set Bold New Goals",
-        body: "Your mental clarity is sharpest now. Write down what you want to achieve this cycle."
-      },
-      {
-        emoji: "🆕",
-        title: "Try Something New",
-        body: "Take a class, explore a new hobby, or reach out to someone new — you'll feel naturally receptive."
-      },
-      {
-        emoji: "👯",
-        title: "Social Activities",
-        body: "Your social battery is recharging. Plan outings, lunches, or meaningful catch-ups."
-      },
-      {
-        emoji: "🎨",
-        title: "Creative Projects",
-        body: "Estrogen stimulates dopamine. Lean into creative work — painting, writing, designing."
-      }
-    ],
-    sleep: [
-      {
-        emoji: "⏰",
-        title: "7–8 Hours Is Ideal",
-        body: "No need for extra sleep — your body is in a more energetic, recovery-complete phase."
-      },
-      {
-        emoji: "🌅",
-        title: "Consistent Wake Time",
-        body: "A fixed wake time resets your circadian rhythm and amplifies natural follicular energy."
-      },
-      {
-        emoji: "☀️",
-        title: "Morning Sunlight",
-        body: "10 minutes of morning sun boosts serotonin and reinforces healthy sleep-wake cycles."
-      },
-      {
-        emoji: "📵",
-        title: "Limit Late-Night Screens",
-        body: "Even with rising energy, screens before bed reduce melatonin and sleep quality."
-      }
-    ],
-    skincare: [
-      {
-        step: 1,
-        emoji: "🧼",
-        product: "Gentle Foaming Cleanser",
-        note: "Your skin tolerates active ingredients better now. Start with a good clean base."
-      },
-      {
-        step: 2,
-        emoji: "🍊",
-        product: "Vitamin C Serum",
-        note: "Best phase to introduce Vitamin C — brightens and protects as skin renews."
-      },
-      {
-        step: 3,
-        emoji: "🔬",
-        product: "Retinol or AHA (Start Low)",
-        note: "Skin is more resilient now — introduce retinoids or acids with caution."
-      },
-      {
-        step: 4,
-        emoji: "☀️",
-        product: "Light SPF Moisturizer",
-        note: "Daily SPF 30+ is non-negotiable as actives increase photosensitivity."
+        heading: "When to Seek Help",
+        body: "If you notice unusual odor (strong or fishy), a change in discharge color or texture (yellow, green, chunky), or persistent irritation — speak with a healthcare provider."
       }
     ]
   },
-  ovulation: {
-    videos: [
+  {
+    id: "period",
+    icon: "🗓️",
+    title: "During Your Period",
+    items: [
       {
-        title: "High Intensity HIIT Workout",
-        embedUrl: "https://www.youtube.com/embed/mmq5zZfmIws?rel=0&modestbranding=1",
-        description: "Push your peak performance with this high-intensity session — your body handles stress best now.",
-        duration: "~25 min"
+        heading: "Changing Frequency",
+        body: "Change pads and tampons every 4–8 hours. More frequent changes on heavy days prevent leaks, odor, and bacterial buildup."
       },
       {
-        title: "Dance Cardio Full Body",
-        embedUrl: "https://www.youtube.com/embed/gjeGF2bSQHE?rel=0&modestbranding=1",
-        description: "Channel your peak confidence into a fun, expressive dance cardio routine that burns calories with joy.",
-        duration: "~30 min"
+        heading: "Cup & Disc Care",
+        body: "Rinse your cup or disc with clean, cold or lukewarm water between empties. Avoid soap inside — it can leave residue and affect pH."
       },
       {
-        title: "Power Yoga Flow",
-        embedUrl: "https://www.youtube.com/embed/9kOCY0KNByw?rel=0&modestbranding=1",
-        description: "A powerful vinyasa flow that builds strength and flexibility during your most energized phase.",
-        duration: "~40 min"
-      }
-    ],
-    nutrition: [
-      {
-        emoji: "🫘",
-        name: "Fiber-Rich Foods",
-        why: "Supports estrogen clearance and keeps digestion optimal at peak hormone levels",
-        type: "eat"
+        heading: "Nighttime Options",
+        body: "Period underwear, overnight pads, or a menstrual cup are all excellent overnight options. Cups can safely stay in up to 12 hours."
       },
       {
-        emoji: "🎃",
-        name: "Pumpkin Seeds (Zinc)",
-        why: "Zinc supports ovulation and reproductive hormone balance",
-        type: "eat"
-      },
-      {
-        emoji: "🫐",
-        name: "Berries (Antioxidants)",
-        why: "Protect eggs from oxidative stress during the ovulation window",
-        type: "eat"
-      },
-      {
-        emoji: "🌱",
-        name: "Flaxseeds",
-        why: "Lignans help modulate estrogen — especially important at ovulation peak",
-        type: "eat"
-      },
-      {
-        emoji: "🥑",
-        name: "Avocado & Healthy Fats",
-        why: "Supports hormone production and anti-inflammatory pathways",
-        type: "eat"
-      },
-      {
-        emoji: "🍔",
-        name: "Processed & Fast Foods",
-        why: "Trans fats disrupt ovulatory function and spike inflammation",
-        type: "avoid"
-      }
-    ],
-    hygiene: [
-      {
-        icon: "👙",
-        title: "Fresh Cotton Underwear Daily",
-        detail: "Ovulation discharge is at its peak — daily changes keep you comfortable and fresh."
-      },
-      {
-        icon: "🩹",
-        title: "Light Panty Liner if Needed",
-        detail: "A thin, breathable liner manages extra discharge without disrupting natural microbiome."
-      },
-      {
-        icon: "🌬️",
-        title: "Breathable Fabrics",
-        detail: "Loose, natural fibers reduce heat and moisture buildup around sensitive areas."
-      },
-      {
-        icon: "🚿",
-        title: "Post-Workout Shower",
-        detail: "You're working out harder now — shower promptly after intense sessions."
-      }
-    ],
-    mental: [
-      {
-        emoji: "💬",
-        title: "Communicate Boldly",
-        body: "Oxytocin and estrogen peak now — tackle difficult conversations, negotiations, and pitches."
-      },
-      {
-        emoji: "🎤",
-        title: "Presentations & Interviews",
-        body: "Schedule your most important professional moments during this window. You're at your most magnetic."
-      },
-      {
-        emoji: "🌟",
-        title: "Bold Decisions",
-        body: "Confidence is highest. Don't second-guess yourself — trust your instincts now."
-      },
-      {
-        emoji: "🎉",
-        title: "High-Energy Socializing",
-        body: "Attend events, host gatherings, and deepen connections. You're naturally charming this phase."
-      }
-    ],
-    sleep: [
-      {
-        emoji: "⏰",
-        title: "7–8 Hours is Sufficient",
-        body: "Your recovery efficiency peaks now — you likely feel well-rested with less sleep."
-      },
-      {
-        emoji: "🏃‍♀️",
-        title: "Active Days = Better Sleep",
-        body: "High-intensity workouts during the day dramatically improve sleep depth at night."
-      },
-      {
-        emoji: "🌙",
-        title: "Consistent Bedtime",
-        body: "Lock in your bedtime even as energy peaks — prevention of hormonal disruption."
-      },
-      {
-        emoji: "🌡️",
-        title: "Cool Bedroom Temperature",
-        body: "Your basal body temperature is elevated — keep the room cool (18–20°C) for best sleep."
-      }
-    ],
-    skincare: [
-      {
-        step: 1,
-        emoji: "🧼",
-        product: "Gentle Cleanser",
-        note: "Your skin is practically glowing — a simple cleanser is all you need."
-      },
-      {
-        step: 2,
-        emoji: "✨",
-        product: "Glow-Enhancing Serum",
-        note: "Niacinamide or hyaluronic acid amplifies your natural ovulation glow."
-      },
-      {
-        step: 3,
-        emoji: "☀️",
-        product: "SPF 50 Sunscreen (Essential!)",
-        note: "Non-negotiable. Estrogen increases UV sensitivity — protect your skin always."
-      },
-      {
-        step: 4,
-        emoji: "💧",
-        product: "Light Hydrating Moisturizer",
-        note: "Keep it minimal — your skin is naturally radiant this week."
+        heading: "Exercise Hygiene",
+        body: "Change products before and after workouts. Opt for a cup or disc for water sports. Shower within 30 minutes post-exercise."
       }
     ]
   },
-  luteal: {
-    videos: [
+  {
+    id: "skincare",
+    icon: "✨",
+    title: "Skin Care During Your Cycle",
+    items: [
       {
-        title: "Restorative Yoga for PMS",
-        embedUrl: "https://www.youtube.com/embed/v7AYKMP6rOE?rel=0&modestbranding=1",
-        description: "A gentle, supported yoga practice specifically for PMS symptoms — reduces anxiety, bloating, and irritability.",
-        duration: "~25 min"
+        heading: "Hormonal Acne",
+        body: "During the luteal phase, progesterone increases oil production. Use a gentle salicylic acid cleanser (0.5–2%) and avoid picking or squeezing spots."
       },
       {
-        title: "Gentle Pilates Flow",
-        embedUrl: "https://www.youtube.com/embed/g_tea8ZNk5A?rel=0&modestbranding=1",
-        description: "Core and glute-focused Pilates that keeps you active without overtaxing a body preparing for menstruation.",
-        duration: "~30 min"
+        heading: "Oilier Skin (Follicular / Ovulation)",
+        body: "Rising estrogen can make skin oilier. Use a lightweight, non-comedogenic moisturizer and blotting papers during the day."
       },
       {
-        title: "Relaxing Stretching Routine",
-        embedUrl: "https://www.youtube.com/embed/qULTwquOuT4?rel=0&modestbranding=1",
-        description: "Full-body stretches targeting the hips, back, and shoulders — classic tension spots during the luteal phase.",
-        duration: "~20 min"
+        heading: "Dry Skin (Luteal Phase)",
+        body: "As progesterone peaks before your period, skin may feel dry and dull. Switch to a richer cream and focus on barrier-support ingredients like ceramides."
+      },
+      {
+        heading: "During Menstruation",
+        body: "Skin is more sensitive. Avoid harsh physical scrubs, retinoids, and strong acids. Stick to a gentle, hydrating routine."
       }
-    ],
-    nutrition: [
+    ]
+  },
+  {
+    id: "signs",
+    icon: "🔍",
+    title: "Signs to Be Aware Of",
+    items: [
       {
-        emoji: "🍫",
-        name: "Dark Chocolate & Avocado",
-        why: "Magnesium reduces PMS symptoms, cramping, and mood fluctuations",
-        type: "eat"
+        heading: "Normal Discharge",
+        body: "Discharge varies throughout your cycle. Clear and stretchy near ovulation, white and creamy in the luteal phase — both are completely normal."
       },
       {
-        emoji: "🍌",
-        name: "Bananas & Chickpeas",
-        why: "Vitamin B6 supports serotonin production and reduces bloating",
-        type: "eat"
+        heading: "When to Pay Attention",
+        body: "Yellow or green discharge, a strong or unusual odor, or discharge with a cottage-cheese texture may suggest an imbalance worth checking."
       },
       {
-        emoji: "🥛",
-        name: "Calcium-Rich Dairy",
-        why: "Calcium reduces PMS mood symptoms by up to 50% (clinical studies support this)",
-        type: "eat"
+        heading: "Rashes or Irritation",
+        body: "If you develop a rash or irritation, try switching to fragrance-free, hypoallergenic products. Persistent irritation warrants a visit to your doctor."
       },
       {
-        emoji: "🌾",
-        name: "Complex Carbohydrates",
-        why: "Slow-release carbs stabilize blood sugar — key for managing luteal mood swings",
-        type: "eat"
-      },
-      {
-        emoji: "🥜",
-        name: "Nuts & Seeds",
-        why: "Healthy fats support progesterone production during the luteal dominance phase",
-        type: "eat"
-      },
-      {
-        emoji: "🧂",
-        name: "Salty & Sugary Snacks",
-        why: "Dramatically worsen bloating and intensify mood crashes in the luteal phase",
-        type: "avoid"
-      }
-    ],
-    hygiene: [
-      {
-        icon: "🌿",
-        title: "Mild Intimate Wash",
-        detail: "Progesterone-dominant phase can alter discharge consistency — use a gentle, pH-balanced wash."
-      },
-      {
-        icon: "💦",
-        title: "Extra Skin Hydration",
-        detail: "Skin tends to get drier as progesterone rises. Apply body lotion after every shower."
-      },
-      {
-        icon: "🛁",
-        title: "Epsom Salt Bath",
-        detail: "Magnesium absorbed through the skin reduces pre-menstrual muscle tension and cramps."
-      },
-      {
-        icon: "👘",
-        title: "Loose, Comfortable Clothing",
-        detail: "Soft fabrics without tight waistbands ease bloating discomfort throughout the day."
-      }
-    ],
-    mental: [
-      {
-        emoji: "🏠",
-        title: "Nesting & Quiet Time",
-        body: "Honor the natural inward pull. Cozy spaces, candles, and comfort activities are genuinely supportive."
-      },
-      {
-        emoji: "📉",
-        title: "Limit Social Commitments",
-        body: "Saying no is healthy this phase. Reserve energy for what matters — no explanation needed."
-      },
-      {
-        emoji: "💕",
-        title: "Self-Compassion Practice",
-        body: "Irritability and sensitivity are biological — not personal flaws. Treat yourself as you'd treat a dear friend."
-      },
-      {
-        emoji: "📔",
-        title: "Mood Journaling",
-        body: "Track what triggers your PMS — patterns often reveal manageable lifestyle adjustments."
-      }
-    ],
-    sleep: [
-      {
-        emoji: "⏰",
-        title: "Aim for 8–9 Hours",
-        body: "Progesterone is a natural sleep promoter, but PMS can disrupt sleep quality. Prioritize quantity."
-      },
-      {
-        emoji: "📱",
-        title: "No Screens 1hr Before Bed",
-        body: "Blue light suppresses melatonin — especially disruptive when hormones already affect sleep."
-      },
-      {
-        emoji: "🧴",
-        title: "Magnesium Supplement",
-        body: "A magnesium glycinate supplement before bed significantly improves sleep quality during PMS."
-      },
-      {
-        emoji: "❄️",
-        title: "Cooler Room Temperature",
-        body: "Your body temperature is slightly elevated pre-menstrually. A cool room (18°C) aids sleep onset."
-      }
-    ],
-    skincare: [
-      {
-        step: 1,
-        emoji: "🧼",
-        product: "Gentle Hydrating Cleanser",
-        note: "Hormonal acne can spike now. Avoid harsh stripping cleansers that trigger more oil production."
-      },
-      {
-        step: 2,
-        emoji: "🌿",
-        product: "Niacinamide Toner",
-        note: "Niacinamide reduces pore appearance and calms the sebum overproduction of luteal phase."
-      },
-      {
-        step: 3,
-        emoji: "🎭",
-        product: "Calming Face Mask (2x/week)",
-        note: "Clay or centella masks tackle congestion and redness — ideal for luteal breakout prevention."
-      },
-      {
-        step: 4,
-        emoji: "🧴",
-        product: "Rich Moisturizer + Spot Treatment",
-        note: "Generous moisture barrier prevents dryness while targeted benzoyl peroxide treats active spots gently."
+        heading: "Remember",
+        body: "Most changes are completely normal. This guide is for awareness only — your healthcare provider is always the best source of personal guidance."
       }
     ]
   }
-};
-const ALL_PHASES = [
-  "menstrual",
-  "follicular",
-  "ovulation",
-  "luteal"
 ];
-const PHASE_META = {
-  menstrual: {
-    label: "Menstrual",
-    emoji: "🌹",
-    tagline: "Rest, warmth, and deep nourishment",
-    gradient: "linear-gradient(135deg, oklch(0.97 0.04 12) 0%, oklch(0.94 0.07 5) 100%)",
-    pill: "oklch(0.55 0.22 25)"
+const KNOWLEDGE_CARDS = [
+  {
+    id: 1,
+    icon: "🌙",
+    title: "Understanding Your Cycle",
+    color: "oklch(0.55 0.22 25)",
+    bullets: [
+      "Menstrual (Days 1–5): Uterine lining sheds. Rest, warmth, and iron-rich foods are key.",
+      "Follicular (Days 6–13): Estrogen rises, energy builds. Great for new projects and workouts.",
+      "Ovulation (Day 14 ±2): LH surge releases an egg. Peak energy, confidence, and libido.",
+      "Luteal (Days 15–28): Progesterone dominates. PMS may appear; prioritize rest and nourishment."
+    ]
   },
-  follicular: {
-    label: "Follicular",
-    emoji: "🌸",
-    tagline: "Rising energy, new beginnings",
-    gradient: "linear-gradient(135deg, oklch(0.96 0.05 142) 0%, oklch(0.93 0.07 150) 100%)",
-    pill: "oklch(0.52 0.17 142)"
+  {
+    id: 2,
+    icon: "🔬",
+    title: "Hormones & How They Work",
+    color: "oklch(0.55 0.18 284)",
+    bullets: [
+      "Estrogen: Rises in the follicular phase, boosts mood, energy, and cognitive sharpness.",
+      "Progesterone: Dominates the luteal phase, promotes calm but can cause PMS symptoms.",
+      "LH (Luteinizing Hormone): Surges just before ovulation, triggering egg release.",
+      "FSH (Follicle-Stimulating Hormone): Signals follicles to mature and produce estrogen."
+    ]
   },
-  ovulation: {
-    label: "Ovulation",
-    emoji: "💫",
-    tagline: "Peak vitality and confidence",
-    gradient: "linear-gradient(135deg, oklch(0.94 0.07 280) 0%, oklch(0.91 0.09 295) 100%)",
-    pill: "oklch(0.55 0.18 284)"
+  {
+    id: 3,
+    icon: "💫",
+    title: "Ovulation 101",
+    color: "oklch(0.52 0.17 142)",
+    bullets: [
+      "Ovulation is when a mature egg is released from one of your ovaries.",
+      "Signs include clear, stretchy discharge (like egg white), mild pelvic ache, and a slight temp rise.",
+      "Your fertile window spans 5 days before ovulation and 1 day after.",
+      "Tracking ovulation helps with family planning and understanding your cycle patterns."
+    ]
   },
-  luteal: {
-    label: "Luteal",
-    emoji: "🍂",
-    tagline: "Reflection, comfort, and renewal",
-    gradient: "linear-gradient(135deg, oklch(0.96 0.07 60) 0%, oklch(0.94 0.08 48) 100%)",
-    pill: "oklch(0.56 0.15 60)"
+  {
+    id: 4,
+    icon: "🌊",
+    title: "PMS vs PMDD",
+    color: "oklch(0.55 0.22 25)",
+    bullets: [
+      "PMS (Premenstrual Syndrome) affects up to 75% of women with manageable mood and physical symptoms.",
+      "PMDD (Premenstrual Dysphoric Disorder) is severe PMS — symptoms significantly disrupt daily life.",
+      "PMDD symptoms: severe depression, anxiety, irritability lasting 1–2 weeks before your period.",
+      "If symptoms feel overwhelming or unmanageable, speaking with a gynecologist is always a good step."
+    ]
+  },
+  {
+    id: 5,
+    icon: "🥗",
+    title: "Nutrition Through Your Cycle",
+    color: "oklch(0.68 0.14 80)",
+    bullets: [
+      "Menstrual: Iron-rich foods (leafy greens, lentils), anti-inflammatory ginger and turmeric.",
+      "Follicular: Light proteins, fermented foods, Vitamin C-rich fruits for estrogen support.",
+      "Ovulation: Zinc (pumpkin seeds), berries, fiber to clear excess estrogen.",
+      "Luteal: Magnesium (dark chocolate, nuts), B6 (bananas), calcium to ease PMS."
+    ]
+  },
+  {
+    id: 6,
+    icon: "🏃‍♀️",
+    title: "Exercise & Your Cycle",
+    color: "oklch(0.52 0.17 142)",
+    bullets: [
+      "Menstrual: Gentle yoga, walking, and stretching — avoid high intensity when cramping.",
+      "Follicular: Great time to push harder — cardio, HIIT, and strength training all suit this phase.",
+      "Ovulation: Peak performance window. Tackle your most challenging workouts now.",
+      "Luteal: Moderate intensity. Pilates, swimming, and yin yoga are ideal as energy dips."
+    ]
+  },
+  {
+    id: 7,
+    icon: "😴",
+    title: "Sleep & Hormones",
+    color: "oklch(0.55 0.18 284)",
+    bullets: [
+      "Estrogen improves sleep quality in the follicular phase — many women feel most rested then.",
+      "Progesterone in the luteal phase has a sedative effect but can fragment sleep quality.",
+      "Before your period, a temperature rise of ~0.5°C can make it harder to fall asleep.",
+      "Consistent sleep times, a cool room, and limiting screens preserve hormonal sleep rhythms."
+    ]
+  },
+  {
+    id: 8,
+    icon: "😤",
+    title: "Stress & Your Period",
+    color: "oklch(0.55 0.22 25)",
+    bullets: [
+      "Cortisol (the stress hormone) competes with progesterone, disrupting cycle regularity.",
+      "Chronic stress can delay or skip ovulation, leading to irregular or missed periods.",
+      "Breathwork, gentle movement, and adequate sleep are the most effective cortisol regulators.",
+      "Tracking stressful periods alongside your cycle helps you spot patterns and plan ahead."
+    ]
+  },
+  {
+    id: 9,
+    icon: "🚫",
+    title: "Common Myths Debunked",
+    color: "oklch(0.68 0.14 80)",
+    bullets: [
+      "Myth: You shouldn't exercise on your period. Fact: Light movement actually reduces cramps.",
+      "Myth: Irregular cycles mean something is wrong. Fact: Stress and lifestyle commonly cause variation.",
+      "Myth: Tampons can get 'lost' inside you. Fact: There is nowhere for them to go — the cervix blocks the path.",
+      "Myth: PMS isn't real. Fact: It is a medically recognized condition with hormonal causes.",
+      "Myth: You can't get pregnant during your period. Fact: Sperm can survive 5 days — timing varies."
+    ]
+  },
+  {
+    id: 10,
+    icon: "🩺",
+    title: "When to See a Gynecologist",
+    color: "oklch(0.55 0.18 284)",
+    bullets: [
+      "Periods that are regularly shorter than 21 days or longer than 35 days apart.",
+      "Unusually heavy flow (soaking through a product every 1–2 hours for several hours).",
+      "Severe pain that disrupts daily activities or doesn't improve with pain relief.",
+      "Missed periods for 3+ months when you're not pregnant (rule out thyroid or PCOS).",
+      "Annual wellness visits are recommended for all women regardless of symptoms."
+    ]
   }
-};
-const CATEGORIES$1 = [
-  { key: "videos", emoji: "▶️", label: "Exercise Videos" },
-  { key: "nutrition", emoji: "🥗", label: "Nutrition" },
-  { key: "hygiene", emoji: "🌿", label: "Hygiene" },
-  { key: "mental", emoji: "🧠", label: "Mental" },
-  { key: "sleep", emoji: "🌙", label: "Sleep" },
-  { key: "skincare", emoji: "✨", label: "Skincare" }
 ];
-function VideoCard({
-  video,
-  phaseColor
+function ExerciseCard({
+  exercise,
+  accent
 }) {
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(
     "div",
     {
-      className: "rounded-2xl overflow-hidden border border-border/50 card-elevated bg-card",
-      "data-ocid": "video-card",
+      className: "rounded-2xl overflow-hidden border border-border/50 card-elevated bg-card animate-fade-in-up",
+      "data-ocid": "exercise-video-card",
       children: [
         /* @__PURE__ */ jsxRuntimeExports.jsx(
           "div",
           {
-            className: "relative w-full overflow-hidden rounded-t-2xl",
+            className: "relative w-full overflow-hidden",
             style: { aspectRatio: "16/9" },
             children: /* @__PURE__ */ jsxRuntimeExports.jsx(
               "iframe",
               {
-                src: video.embedUrl,
-                title: video.title,
+                src: `https://www.youtube.com/embed/${exercise.videoId}?rel=0&modestbranding=1`,
+                title: exercise.title,
                 width: "100%",
                 height: "100%",
                 className: "absolute inset-0 w-full h-full",
@@ -44099,314 +44984,293 @@ function VideoCard({
         ),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-4", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start justify-between gap-2 mb-1", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { className: "text-sm font-semibold text-foreground leading-snug", children: video.title }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { className: "text-sm font-semibold text-foreground leading-snug", children: exercise.title }),
             /* @__PURE__ */ jsxRuntimeExports.jsx(
               "span",
               {
-                className: "shrink-0 text-xs font-medium px-2 py-0.5 rounded-full text-white",
-                style: { background: phaseColor },
-                children: video.duration
+                className: "shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full text-white",
+                style: { background: accent },
+                children: "Video"
               }
             )
           ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed", children: video.description })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed", children: exercise.description })
         ] })
       ]
     }
   );
 }
-function NutritionCard({ item }) {
-  const isAvoid = item.type === "avoid";
+function AccordionSection({ section }) {
+  const [open, setOpen] = reactExports.useState(false);
+  const [expanded, setExpanded] = reactExports.useState(null);
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(
     "div",
     {
-      className: `rounded-2xl p-4 flex gap-3 border card-elevated ${isAvoid ? "bg-destructive/5 border-destructive/20" : "bg-card border-border/50"}`,
+      className: "rounded-2xl border border-border/50 bg-card card-elevated overflow-hidden",
+      "data-ocid": `hygiene-section-${section.id}`,
       children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-2xl shrink-0", children: item.emoji }),
-        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 mb-0.5", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-semibold text-foreground", children: item.name }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "span",
-              {
-                className: `text-xs px-1.5 py-0.5 rounded-full font-medium ${isAvoid ? "bg-destructive/15 text-destructive" : "bg-primary/15 text-primary"}`,
-                children: isAvoid ? "Avoid" : "Eat"
-              }
-            )
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed", children: item.why })
-        ] })
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            type: "button",
+            className: "w-full flex items-center gap-3 p-4 text-left transition-smooth hover:bg-muted/30",
+            onClick: () => {
+              setOpen(!open);
+              setExpanded(null);
+            },
+            "aria-expanded": open,
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-2xl shrink-0", children: section.icon }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "flex-1 text-sm font-bold text-foreground font-display", children: section.title }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "svg",
+                {
+                  className: `w-4 h-4 text-muted-foreground transition-smooth shrink-0 ${open ? "rotate-180" : ""}`,
+                  fill: "none",
+                  viewBox: "0 0 24 24",
+                  stroke: "currentColor",
+                  strokeWidth: 2,
+                  "aria-hidden": "true",
+                  children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+                    "path",
+                    {
+                      strokeLinecap: "round",
+                      strokeLinejoin: "round",
+                      d: "M19 9l-7 7-7-7"
+                    }
+                  )
+                }
+              )
+            ]
+          }
+        ),
+        open && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "border-t border-border/40 divide-y divide-border/30 animate-fade-in", children: section.items.map((item) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "button",
+            {
+              type: "button",
+              className: "w-full flex items-center justify-between gap-2 px-4 py-3 text-left transition-smooth hover:bg-muted/20",
+              onClick: () => setExpanded(expanded === item.heading ? null : item.heading),
+              "aria-expanded": expanded === item.heading,
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs font-semibold text-foreground", children: item.heading }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "svg",
+                  {
+                    className: `w-3.5 h-3.5 text-muted-foreground transition-smooth shrink-0 ${expanded === item.heading ? "rotate-180" : ""}`,
+                    fill: "none",
+                    viewBox: "0 0 24 24",
+                    stroke: "currentColor",
+                    strokeWidth: 2,
+                    "aria-hidden": "true",
+                    children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+                      "path",
+                      {
+                        strokeLinecap: "round",
+                        strokeLinejoin: "round",
+                        d: "M19 9l-7 7-7-7"
+                      }
+                    )
+                  }
+                )
+              ]
+            }
+          ),
+          expanded === item.heading && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "px-4 pb-3 animate-fade-in", children: /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed", children: item.body }) })
+        ] }, item.heading)) })
       ]
     }
   );
 }
-function HygieneCard({ item }) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rounded-2xl p-4 flex gap-3 bg-card border border-border/50 card-elevated", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0", children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-base", children: item.icon }) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-semibold text-foreground mb-0.5", children: item.title }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed", children: item.detail })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "shrink-0 ml-auto", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-5 h-5 rounded-full border-2 border-primary/40 bg-primary/10 flex items-center justify-center", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
-      "svg",
-      {
-        className: "w-3 h-3 text-primary",
-        fill: "currentColor",
-        viewBox: "0 0 12 12",
-        "aria-label": "Checked",
-        role: "img",
-        children: /* @__PURE__ */ jsxRuntimeExports.jsx(
-          "path",
+function KnowledgeCardItem({ card }) {
+  const [flipped, setFlipped] = reactExports.useState(false);
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(
+    "button",
+    {
+      type: "button",
+      className: "w-full text-left rounded-2xl border border-border/50 bg-card card-elevated overflow-hidden transition-smooth hover:shadow-md focus-visible:ring-2 focus-visible:ring-primary",
+      onClick: () => setFlipped(!flipped),
+      "data-ocid": `knowledge-card-${card.id}`,
+      "aria-expanded": flipped,
+      children: !flipped ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-5 flex flex-col gap-3 animate-fade-in", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "div",
+            {
+              className: "w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0",
+              style: { background: `${card.color}20` },
+              children: card.icon
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-semibold uppercase tracking-wide text-muted-foreground", children: "Tap to learn" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { className: "text-sm font-bold text-foreground font-display", children: card.title })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "div",
           {
-            d: "M10 3L5 8.5 2 5.5",
-            stroke: "currentColor",
-            strokeWidth: "1.5",
-            strokeLinecap: "round",
-            strokeLinejoin: "round",
-            fill: "none"
+            className: "h-1 w-12 rounded-full",
+            style: { background: card.color }
           }
         )
-      }
-    ) }) })
-  ] });
+      ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "div",
+        {
+          className: "p-5 animate-fade-in",
+          style: { background: `${card.color}08` },
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 mb-3", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-lg", children: card.icon }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("h4", { className: "text-sm font-bold text-foreground font-display", children: card.title })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "flex flex-col gap-2", children: card.bullets.map((bullet) => /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: "flex gap-2", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "span",
+                {
+                  className: "w-1.5 h-1.5 rounded-full shrink-0 mt-1.5",
+                  style: { background: card.color }
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs text-muted-foreground leading-relaxed", children: bullet })
+            ] }, bullet)) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground/60 mt-3 text-right", children: "Tap to close" })
+          ]
+        }
+      )
+    }
+  );
 }
-function TipCard({ item }) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rounded-2xl p-4 bg-card border border-border/50 card-elevated", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 mb-1.5", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-2xl", children: item.emoji }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-semibold text-foreground", children: item.title })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed pl-9", children: item.body })
-  ] });
-}
-function SkincareStepCard({ step }) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "rounded-2xl p-4 bg-card border border-border/50 card-elevated flex gap-3", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx(
-      "div",
-      {
-        className: "w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-white text-xs font-bold",
-        style: { background: "oklch(0.72 0.18 0)" },
-        children: step.step
-      }
-    ),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1.5 mb-0.5", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-base", children: step.emoji }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-semibold text-foreground", children: step.product })
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed", children: step.note })
-    ] })
-  ] });
-}
+const MAIN_TABS = [
+  { key: "exercise", icon: "🏃‍♀️", label: "Exercise" },
+  { key: "hygiene", icon: "🌿", label: "Hygiene" },
+  { key: "knowledge", icon: "📚", label: "Learn" }
+];
 function SelfCarePage() {
-  const [activePhase, setActivePhase] = reactExports.useState("follicular");
-  const [activeCategory, setActiveCategory] = reactExports.useState("videos");
-  reactExports.useEffect(() => {
-    const cycles = getCycles();
-    const info = getCurrentPhaseInfo(cycles);
-    if (info) setActivePhase(info.phase);
-  }, []);
-  const phaseData = PHASE_DATA[activePhase];
-  const phaseMeta = PHASE_META[activePhase];
+  const [activeTab, setActiveTab] = reactExports.useState("exercise");
+  const [activeExCategory, setActiveExCategory] = reactExports.useState("pain");
+  const activeCat = EXERCISE_CATEGORIES.find(
+    (c) => c.key === activeExCategory
+  );
   return /* @__PURE__ */ jsxRuntimeExports.jsx(Layout, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-5 animate-fade-in-up", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pt-2", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-2xl font-bold text-foreground font-display", children: "Self-Care Hub" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground mt-0.5", children: "Your phase-personalized wellness guide" })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground mt-0.5", children: "Your complete wellness guide" })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(
       "div",
       {
-        className: "grid grid-cols-2 gap-2",
+        className: "grid grid-cols-3 gap-1 bg-card rounded-2xl p-1.5 border border-border/50 card-elevated",
         role: "tablist",
-        "aria-label": "Select cycle phase",
-        children: ALL_PHASES.map((phase) => {
-          const meta = PHASE_META[phase];
-          const isActive = activePhase === phase;
-          return /* @__PURE__ */ jsxRuntimeExports.jsxs(
-            "button",
-            {
-              type: "button",
-              role: "tab",
-              "aria-selected": isActive,
-              onClick: () => {
-                setActivePhase(phase);
-                setActiveCategory("videos");
-              },
-              "data-ocid": `phase-tab-${phase}`,
-              className: `py-3 px-3 rounded-xl text-xs font-semibold transition-smooth flex items-center gap-2 border ${isActive ? "text-white shadow-md" : "bg-card text-muted-foreground border-border hover:border-primary/30 hover:bg-primary/5"}`,
-              style: isActive ? {
-                background: meta.pill,
-                borderColor: meta.pill
-              } : void 0,
-              children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-base", children: meta.emoji }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: meta.label })
-              ]
-            },
-            phase
-          );
-        })
+        "aria-label": "Self-care sections",
+        children: MAIN_TABS.map((tab) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            type: "button",
+            role: "tab",
+            "aria-selected": activeTab === tab.key,
+            onClick: () => setActiveTab(tab.key),
+            "data-ocid": `main-tab-${tab.key}`,
+            className: `flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-sm font-semibold transition-smooth ${activeTab === tab.key ? "gradient-rose text-white shadow-sm" : "text-muted-foreground hover:text-foreground hover:bg-muted/50"}`,
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: tab.icon }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: tab.label })
+            ]
+          },
+          tab.key
+        ))
       }
     ),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(
-      "div",
-      {
-        className: "rounded-3xl p-5 border border-border/40",
-        style: { background: phaseMeta.gradient },
-        "data-ocid": "phase-banner",
-        children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start gap-3", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-4xl", children: phaseMeta.emoji }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-0.5", children: "Currently in your" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("h2", { className: "text-xl font-bold text-foreground font-display", children: [
-              phaseMeta.label,
-              " Phase"
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground mt-1 leading-relaxed", children: phaseMeta.tagline }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex gap-2 mt-3 flex-wrap", children: CATEGORIES$1.map((cat) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    activeTab === "exercise" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-5 animate-fade-in", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "div",
+        {
+          className: "grid grid-cols-3 gap-2",
+          role: "tablist",
+          "aria-label": "Exercise categories",
+          children: EXERCISE_CATEGORIES.map((cat) => {
+            const isActive = activeExCategory === cat.key;
+            return /* @__PURE__ */ jsxRuntimeExports.jsxs(
               "button",
               {
                 type: "button",
-                onClick: () => setActiveCategory(cat.key),
-                className: "text-xs px-2 py-0.5 rounded-full border transition-smooth",
-                style: activeCategory === cat.key ? {
-                  background: phaseMeta.pill,
-                  borderColor: phaseMeta.pill,
-                  color: "white"
-                } : {
-                  background: "oklch(1 0 0 / 0.6)",
-                  borderColor: "oklch(0 0 0 / 0.15)",
-                  color: "oklch(0.3 0.02 20)"
-                },
+                role: "tab",
+                "aria-selected": isActive,
+                onClick: () => setActiveExCategory(cat.key),
+                "data-ocid": `exercise-cat-${cat.key}`,
+                className: `flex flex-col items-center gap-1 py-3 px-2 rounded-xl border text-xs font-semibold transition-smooth ${isActive ? "text-white shadow-md border-transparent" : "bg-card text-muted-foreground border-border hover:border-primary/30 hover:bg-muted/30"}`,
+                style: isActive ? { background: cat.color, borderColor: cat.color } : void 0,
                 children: [
-                  cat.emoji,
-                  " ",
-                  cat.label
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xl", children: cat.icon }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "leading-tight text-center", children: cat.label })
                 ]
               },
               cat.key
-            )) })
-          ] })
-        ] })
-      }
-    ),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(
-      "div",
-      {
-        className: "grid grid-cols-6 gap-1 bg-card rounded-2xl p-1.5 border border-border/50 card-elevated",
-        role: "tablist",
-        "aria-label": "Self-care categories",
-        children: CATEGORIES$1.map((cat) => {
-          const isActive = activeCategory === cat.key;
-          return /* @__PURE__ */ jsxRuntimeExports.jsxs(
-            "button",
-            {
-              type: "button",
-              role: "tab",
-              "aria-selected": isActive,
-              onClick: () => setActiveCategory(cat.key),
-              "data-ocid": `category-tab-${cat.key}`,
-              className: `flex flex-col items-center gap-0.5 py-2 px-1 rounded-xl text-center transition-smooth ${isActive ? "text-white shadow-sm" : "text-muted-foreground hover:text-foreground hover:bg-muted/50"}`,
-              style: isActive ? { background: phaseMeta.pill } : void 0,
-              title: cat.label,
-              children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-base leading-none", children: cat.emoji }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[9px] font-medium leading-tight truncate w-full text-center", children: cat.label.split(" ")[0] })
-              ]
-            },
-            cat.key
-          );
-        })
-      }
-    ),
-    activeCategory === "videos" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-4 animate-fade-in", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        SectionHeader,
-        {
-          emoji: "▶️",
-          title: "Exercise Videos",
-          tagline: `Guided workouts for your ${phaseMeta.label.toLowerCase()} phase`
+            );
+          })
         }
       ),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-4", children: phaseData.videos.map((video) => /* @__PURE__ */ jsxRuntimeExports.jsx(
-        VideoCard,
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "div",
         {
-          video,
-          phaseColor: phaseMeta.pill
+          className: "rounded-2xl p-4 border border-border/40",
+          style: { background: `${activeCat.color}12` },
+          children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-3xl", children: activeCat.icon }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "text-lg font-bold text-foreground font-display", children: activeCat.label }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mt-0.5", children: activeCat.tagline })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs(
+              "span",
+              {
+                className: "ml-auto text-xs font-semibold px-2 py-1 rounded-lg text-white shrink-0",
+                style: { background: activeCat.color },
+                children: [
+                  activeCat.exercises.length,
+                  " videos"
+                ]
+              }
+            )
+          ] })
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-4", children: activeCat.exercises.map((ex) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+        ExerciseCard,
+        {
+          exercise: ex,
+          accent: activeCat.color
         },
-        video.title
+        ex.videoId + ex.title
       )) })
     ] }),
-    activeCategory === "nutrition" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-4 animate-fade-in", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        SectionHeader,
-        {
-          emoji: "🥗",
-          title: "Nutrition Guide",
-          tagline: `What to eat (and avoid) during your ${phaseMeta.label.toLowerCase()} phase`
-        }
-      ),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-1 gap-3", children: phaseData.nutrition.map((item) => /* @__PURE__ */ jsxRuntimeExports.jsx(NutritionCard, { item }, item.name)) })
+    activeTab === "hygiene" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-4 animate-fade-in", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "rounded-2xl p-4 bg-primary/5 border border-primary/20", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-2xl", children: "🌿" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "text-base font-bold text-foreground font-display", children: "Hygiene Education" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mt-0.5", children: "Evidence-based guidance for your wellbeing" })
+        ] })
+      ] }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-col gap-3", children: HYGIENE_SECTIONS.map((section) => /* @__PURE__ */ jsxRuntimeExports.jsx(AccordionSection, { section }, section.id)) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "rounded-2xl p-4 bg-muted/40 border border-border/40 text-center", children: /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed", children: "These tips are for general wellness awareness. Always consult a healthcare professional for personal medical advice. 💕" }) })
     ] }),
-    activeCategory === "hygiene" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-4 animate-fade-in", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        SectionHeader,
-        {
-          emoji: "🌿",
-          title: "Hygiene & Body Care",
-          tagline: `Body care essentials for the ${phaseMeta.label.toLowerCase()} phase`
-        }
-      ),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-col gap-3", children: phaseData.hygiene.map((item) => /* @__PURE__ */ jsxRuntimeExports.jsx(HygieneCard, { item }, item.title)) })
-    ] }),
-    activeCategory === "mental" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-4 animate-fade-in", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        SectionHeader,
-        {
-          emoji: "🧠",
-          title: "Mental Wellness",
-          tagline: `Emotional and mental support for the ${phaseMeta.label.toLowerCase()} phase`
-        }
-      ),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3", children: phaseData.mental.map((item) => /* @__PURE__ */ jsxRuntimeExports.jsx(TipCard, { item }, item.title)) })
-    ] }),
-    activeCategory === "sleep" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-4 animate-fade-in", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        SectionHeader,
-        {
-          emoji: "🌙",
-          title: "Sleep Optimization",
-          tagline: `Rest and recovery for the ${phaseMeta.label.toLowerCase()} phase`
-        }
-      ),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3", children: phaseData.sleep.map((item) => /* @__PURE__ */ jsxRuntimeExports.jsx(TipCard, { item }, item.title)) })
-    ] }),
-    activeCategory === "skincare" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-4 animate-fade-in", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        SectionHeader,
-        {
-          emoji: "✨",
-          title: "Skincare Routine",
-          tagline: `Skin-synced routine for the ${phaseMeta.label.toLowerCase()} phase`
-        }
-      ),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-col gap-3", children: phaseData.skincare.map((step) => /* @__PURE__ */ jsxRuntimeExports.jsx(SkincareStepCard, { step }, step.step)) })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "rounded-2xl p-4 bg-muted/40 border border-border/40 text-center", children: /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed", children: "These recommendations are personalized to your cycle phase to support your well-being. Always listen to your body — it knows best. 💕" }) })
-  ] }) });
-}
-function SectionHeader({
-  emoji,
-  title,
-  tagline
-}) {
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start gap-3", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-2xl", children: emoji }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-base font-bold text-foreground font-display", children: title }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mt-0.5", children: tagline })
+    activeTab === "knowledge" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-4 animate-fade-in", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "rounded-2xl p-4 bg-primary/5 border border-primary/20", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-2xl", children: "📚" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "text-base font-bold text-foreground font-display", children: "Knowledge Center" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mt-0.5", children: "Tap any card to explore the topic" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "ml-auto text-xs font-semibold bg-primary/10 text-primary px-2 py-1 rounded-lg shrink-0", children: [
+          KNOWLEDGE_CARDS.length,
+          " cards"
+        ] })
+      ] }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3", children: KNOWLEDGE_CARDS.map((card) => /* @__PURE__ */ jsxRuntimeExports.jsx(KnowledgeCardItem, { card }, card.id)) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "rounded-2xl p-4 bg-muted/40 border border-border/40 text-center", children: /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed", children: "Knowledge is the first step to self-care. Keep learning, keep thriving. 🌸" }) })
     ] })
-  ] });
+  ] }) });
 }
 var SWITCH_NAME = "Switch";
 var [createSwitchContext] = createContextScope(SWITCH_NAME);
@@ -44574,6 +45438,7 @@ function Switch({
   );
 }
 function calcAgeFromDob(dob) {
+  if (!dob) return 0;
   const birth = new Date(dob);
   const today = /* @__PURE__ */ new Date();
   let a = today.getFullYear() - birth.getFullYear();
@@ -44600,6 +45465,13 @@ const LIFE_STAGE_OPTIONS = [
   "awareness"
 ];
 const inputCls = "w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-smooth placeholder:text-muted-foreground";
+function applyTheme(theme) {
+  if (theme === "dark") {
+    document.documentElement.classList.add("dark");
+  } else {
+    document.documentElement.classList.remove("dark");
+  }
+}
 function SectionCard({
   icon,
   title,
@@ -44659,6 +45531,54 @@ function ToggleRow({
     /* @__PURE__ */ jsxRuntimeExports.jsx(Switch, { checked, onCheckedChange: onChange, "data-ocid": ocid })
   ] });
 }
+function DeleteModal({
+  onCancel,
+  onConfirm
+}) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(
+    "dialog",
+    {
+      open: true,
+      className: "fixed inset-0 z-50 w-full h-full m-0 p-4 flex items-end justify-center bg-foreground/30 backdrop-blur-sm animate-fade-in border-0 max-w-none",
+      "aria-label": "Delete account confirmation",
+      onKeyDown: (e) => {
+        if (e.key === "Escape") onCancel();
+      },
+      children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-card w-full max-w-sm rounded-3xl p-5 border border-border card-premium animate-fade-in-up", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3 mb-3", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-11 h-11 rounded-2xl bg-destructive/10 flex items-center justify-center shrink-0", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { size: 20, className: "text-destructive" }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-bold text-foreground text-sm", children: "Delete Everything?" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mt-0.5", children: "This action cannot be undone" })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground leading-relaxed mb-4", children: "This will permanently delete all your health data, cycle history, logs, and profile. You cannot undo this." }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex gap-2", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              onClick: onCancel,
+              "data-ocid": "delete-cancel",
+              className: "flex-1 py-2.5 rounded-xl border border-border text-sm text-muted-foreground hover:bg-muted/40 transition-smooth",
+              children: "Cancel"
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              onClick: onConfirm,
+              "data-ocid": "delete-confirm",
+              className: "flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-destructive hover:opacity-90 transition-smooth",
+              children: "Delete Everything"
+            }
+          )
+        ] })
+      ] })
+    }
+  );
+}
 function SettingsPage() {
   const router2 = useRouter();
   const [profile, setProfileState] = reactExports.useState(null);
@@ -44677,33 +45597,40 @@ function SettingsPage() {
   const [citySaved, setCitySaved] = reactExports.useState(false);
   const [stageVal, setStageVal] = reactExports.useState("regular");
   const [stageSaved, setStageSaved] = reactExports.useState(false);
+  const [darkMode, setDarkMode] = reactExports.useState(false);
   const [periodReminders, setPeriodReminders] = reactExports.useState(false);
   const [ovulationAlerts, setOvulationAlerts] = reactExports.useState(false);
+  const [dailyTips, setDailyTips] = reactExports.useState(true);
   const [dataSharing, setDataSharing] = reactExports.useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = reactExports.useState(false);
+  const [showDeleteModal, setShowDeleteModal] = reactExports.useState(false);
+  const [exportSuccess, setExportSuccess] = reactExports.useState(false);
   reactExports.useEffect(() => {
+    var _a2, _b2;
     const p = getProfile();
-    if (p) {
-      setProfileState(p);
-      setPName(p.name);
-      setPDob(p.dob);
-      setPHeightCm(p.heightCm);
-      const { ft, inches } = heightCmToFtIn(p.heightCm);
-      setPFt(ft);
-      setPIn(inches);
-      setPWeight(p.weightKg);
-      setCityVal(p.city);
-      setStageVal(p.lifeStage);
-      setPeriodReminders(
-        p.periodReminders ?? true
-      );
-      setOvulationAlerts(
-        p.ovulationAlerts ?? true
-      );
-      setDataSharing(p.dataSharing);
-    }
+    if (!p) return;
+    setProfileState(p);
+    setPName(p.name);
+    setPDob(p.dob ?? p.dateOfBirth ?? "");
+    const hcm = p.heightCm ?? p.height ?? 160;
+    setPHeightCm(hcm);
+    const { ft, inches } = heightCmToFtIn(hcm);
+    setPFt(ft);
+    setPIn(inches);
+    setPWeight(p.weightKg ?? p.weight ?? 60);
+    setCityVal(p.city ?? "");
+    setStageVal(p.lifeStage);
+    const savedTheme = ((_a2 = p.settings) == null ? void 0 : _a2.theme) ?? "light";
+    const isDark = savedTheme === "dark";
+    setDarkMode(isDark);
+    applyTheme(isDark ? "dark" : "light");
+    const notifs = p;
+    setPeriodReminders(notifs.periodReminders ?? true);
+    setOvulationAlerts(notifs.ovulationAlerts ?? true);
+    setDailyTips(notifs.dailyTips ?? true);
+    setDataSharing(p.dataSharing ?? ((_b2 = p.settings) == null ? void 0 : _b2.dataSharing) ?? false);
   }, []);
-  const age = profile ? calcAgeFromDob(profile.dob) : 0;
+  const age = profile ? calcAgeFromDob(profile.dob ?? profile.dateOfBirth ?? "") : 0;
   function getEffectiveHeightCm() {
     return heightUnit === "cm" ? pHeightCm : ftInToCm(pFt, pIn);
   }
@@ -44728,7 +45655,7 @@ function SettingsPage() {
     const minW = minRealisticWeight(heightCm);
     if (pWeight < minW) {
       setProfileError(
-        "Your entered details seem unusual. Please recheck your height and weight for accuracy."
+        "Your entered details seem unusual. Please recheck height and weight."
       );
       return;
     }
@@ -44765,26 +45692,66 @@ function SettingsPage() {
     setTimeout(() => setStageSaved(false), 2e3);
     setLifeStageOpen(false);
   }
+  function handleDarkMode(val) {
+    setDarkMode(val);
+    applyTheme(val ? "dark" : "light");
+    if (!profile) return;
+    const updated = {
+      ...profile,
+      settings: {
+        ...profile.settings ?? { notifications: true, dataSharing: false },
+        theme: val ? "dark" : "light"
+      }
+    };
+    setProfile(updated);
+    setProfileState(updated);
+  }
   function saveToggle(key, val) {
     if (!profile) return;
     const updated = { ...profile, [key]: val };
     setProfile(updated);
     setProfileState(updated);
   }
-  function handlePeriodReminders(v2) {
-    setPeriodReminders(v2);
-    saveToggle("periodReminders", v2);
+  function handlePeriodReminders(v) {
+    if (v && "Notification" in window) {
+      Notification.requestPermission().catch(() => {
+      });
+    }
+    setPeriodReminders(v);
+    saveToggle("periodReminders", v);
   }
-  function handleOvulationAlerts(v2) {
-    setOvulationAlerts(v2);
-    saveToggle("ovulationAlerts", v2);
+  function handleOvulationAlerts(v) {
+    setOvulationAlerts(v);
+    saveToggle("ovulationAlerts", v);
   }
-  function handleDataSharing(v2) {
-    setDataSharing(v2);
-    saveToggle("dataSharing", v2);
+  function handleDailyTips(v) {
+    setDailyTips(v);
+    saveToggle("dailyTips", v);
   }
-  function handleLogoutConfirm() {
-    clearAll();
+  function handleDataSharing(v) {
+    setDataSharing(v);
+    saveToggle("dataSharing", v);
+  }
+  function handleExportData() {
+    const data = getAllData();
+    const blob = new Blob([JSON.stringify(data, null, 2)], {
+      type: "application/json"
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `cyrasense-data-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setExportSuccess(true);
+    setTimeout(() => setExportSuccess(false), 3e3);
+  }
+  function handleLogout() {
+    clearUserData();
+    router2.navigate({ to: "/onboarding" });
+  }
+  function handleDeleteConfirm() {
+    clearUserData();
     router2.navigate({ to: "/onboarding" });
   }
   if (!profile) return null;
@@ -44798,504 +45765,599 @@ function SettingsPage() {
     d.setFullYear(d.getFullYear() - 60);
     return d.toISOString().slice(0, 10);
   })();
-  return /* @__PURE__ */ jsxRuntimeExports.jsx(Layout, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-4 animate-fade-in-up pb-2", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pt-2 pb-1", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-2xl font-bold text-foreground", children: "Settings" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: "Manage your account and preferences" })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(
-      "div",
-      {
-        className: "rounded-3xl p-4 card-premium",
-        style: {
-          background: "linear-gradient(135deg, oklch(0.95 0.06 355 / 0.9), oklch(0.93 0.05 290 / 0.8))"
-        },
-        "data-ocid": "profile-banner",
-        children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-4", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(
-            "div",
-            {
-              className: "w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shrink-0",
-              style: {
-                background: "linear-gradient(135deg, oklch(0.72 0.18 0), oklch(0.55 0.22 25))"
-              },
-              children: "🌸"
-            }
-          ),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-bold text-foreground text-lg truncate", children: profile.name }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-sm text-muted-foreground", children: [
-              age,
-              " years · ",
-              profile.city
-            ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-primary font-medium mt-0.5", children: LIFE_STAGE_LABELS[profile.lifeStage] })
-          ] })
-        ] })
-      }
-    ),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(
-      SectionCard,
-      {
-        icon: /* @__PURE__ */ jsxRuntimeExports.jsx(User, { size: 18 }),
-        title: "Edit Profile",
-        expandable: true,
-        expanded: profileOpen,
-        onToggle: () => {
-          setProfileOpen((v2) => !v2);
-          setProfileError("");
-        },
-        "data-ocid": "section-edit-profile",
-        children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-3 pt-2", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "label",
-              {
-                htmlFor: "sp-name",
-                className: "text-xs font-medium text-muted-foreground block mb-1",
-                children: "Full Name"
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "input",
-              {
-                id: "sp-name",
-                type: "text",
-                value: pName,
-                onChange: (e) => setPName(e.target.value),
-                className: inputCls,
-                "data-ocid": "sp-name"
-              }
-            )
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "label",
-              {
-                htmlFor: "sp-dob",
-                className: "text-xs font-medium text-muted-foreground block mb-1",
-                children: "Date of Birth"
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "input",
-              {
-                id: "sp-dob",
-                type: "date",
-                value: pDob,
-                min: minDob,
-                max: maxDob,
-                onChange: (e) => setPDob(e.target.value),
-                className: inputCls,
-                "data-ocid": "sp-dob"
-              }
-            )
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between mb-1", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(
-                "label",
-                {
-                  htmlFor: heightUnit === "cm" ? "sp-height-cm" : "sp-height-ft",
-                  className: "text-xs font-medium text-muted-foreground",
-                  children: "Height"
-                }
-              ),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex rounded-lg overflow-hidden border border-border text-xs", children: ["cm", "ft"].map((u) => /* @__PURE__ */ jsxRuntimeExports.jsx(
-                "button",
-                {
-                  type: "button",
-                  onClick: () => setHeightUnit(u),
-                  className: `px-2.5 py-1 transition-smooth ${heightUnit === u ? "bg-primary text-primary-foreground font-semibold" : "bg-card text-muted-foreground hover:bg-muted/50"}`,
-                  "data-ocid": `sp-height-unit-${u}`,
-                  children: u
-                },
-                u
-              )) })
-            ] }),
-            heightUnit === "cm" ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(
-                "input",
-                {
-                  id: "sp-height-cm",
-                  type: "number",
-                  min: 100,
-                  max: 250,
-                  value: pHeightCm,
-                  onChange: (e) => setPHeightCm(Number(e.target.value)),
-                  className: inputCls,
-                  "data-ocid": "sp-height-cm"
-                }
-              ),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm text-muted-foreground shrink-0", children: "cm" })
-            ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(
-                "input",
-                {
-                  id: "sp-height-ft",
-                  type: "number",
-                  min: 3,
-                  max: 8,
-                  value: pFt,
-                  onChange: (e) => setPFt(Number(e.target.value)),
-                  className: inputCls,
-                  "data-ocid": "sp-height-ft"
-                }
-              ),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm text-muted-foreground shrink-0", children: "ft" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx(
-                "input",
-                {
-                  id: "sp-height-in",
-                  type: "number",
-                  min: 0,
-                  max: 11,
-                  value: pIn,
-                  onChange: (e) => setPIn(Number(e.target.value)),
-                  className: inputCls,
-                  "data-ocid": "sp-height-in"
-                }
-              ),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm text-muted-foreground shrink-0", children: "in" })
-            ] })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "label",
-              {
-                htmlFor: "sp-weight",
-                className: "text-xs font-medium text-muted-foreground block mb-1",
-                children: "Weight (kg)"
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(
-                "input",
-                {
-                  id: "sp-weight",
-                  type: "number",
-                  min: 20,
-                  max: 300,
-                  step: 0.5,
-                  value: pWeight,
-                  onChange: (e) => setPWeight(Number.parseFloat(e.target.value) || 0),
-                  className: inputCls,
-                  "data-ocid": "sp-weight"
-                }
-              ),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm text-muted-foreground shrink-0", children: "kg" })
-            ] })
-          ] }),
-          profileError && /* @__PURE__ */ jsxRuntimeExports.jsx(
-            "p",
-            {
-              className: "text-xs text-destructive bg-destructive/8 rounded-lg px-3 py-2 animate-fade-in",
-              "data-ocid": "sp-error",
-              children: profileError
-            }
-          ),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex gap-2 pt-1", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "button",
-              {
-                type: "button",
-                onClick: () => {
-                  setProfileOpen(false);
-                  setProfileError("");
-                },
-                className: "flex-1 py-2.5 rounded-xl border border-border text-sm text-muted-foreground hover:bg-muted/40 transition-smooth",
-                children: "Cancel"
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "button",
-              {
-                type: "button",
-                onClick: saveProfile,
-                "data-ocid": "sp-save",
-                className: "flex-1 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground transition-smooth hover:opacity-90",
-                style: {
-                  background: "linear-gradient(135deg, oklch(0.72 0.18 0), oklch(0.55 0.22 25))"
-                },
-                children: "Save Changes"
-              }
-            )
-          ] })
-        ] })
-      }
-    ),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(
-      SectionCard,
-      {
-        icon: /* @__PURE__ */ jsxRuntimeExports.jsx(MapPin, { size: 18 }),
-        title: "Edit City",
-        expandable: true,
-        expanded: cityOpen,
-        onToggle: () => setCityOpen((v2) => !v2),
-        "data-ocid": "section-edit-city",
-        children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-3 pt-2", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "label",
-              {
-                htmlFor: "sp-city",
-                className: "text-xs font-medium text-muted-foreground block mb-1",
-                children: "Your City"
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "input",
-              {
-                id: "sp-city",
-                type: "text",
-                value: cityVal,
-                onChange: (e) => setCityVal(e.target.value),
-                placeholder: "e.g. Mumbai",
-                className: inputCls,
-                "data-ocid": "sp-city"
-              }
-            )
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex gap-2", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "button",
-              {
-                type: "button",
-                onClick: () => setCityOpen(false),
-                className: "flex-1 py-2.5 rounded-xl border border-border text-sm text-muted-foreground hover:bg-muted/40 transition-smooth",
-                children: "Cancel"
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "button",
-              {
-                type: "button",
-                onClick: saveCity,
-                "data-ocid": "sp-save-city",
-                className: "flex-1 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground transition-smooth hover:opacity-90",
-                style: {
-                  background: "linear-gradient(135deg, oklch(0.72 0.18 0), oklch(0.55 0.22 25))"
-                },
-                children: citySaved ? "✓ Saved" : "Save City"
-              }
-            )
-          ] })
-        ] })
-      }
-    ),
-    /* @__PURE__ */ jsxRuntimeExports.jsx(
-      SectionCard,
-      {
-        icon: /* @__PURE__ */ jsxRuntimeExports.jsx(SlidersVertical, { size: 18 }),
-        title: "Life Stage",
-        expandable: true,
-        expanded: lifeStageOpen,
-        onToggle: () => setLifeStageOpen((v2) => !v2),
-        "data-ocid": "section-life-stage",
-        children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-3 pt-2", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "Select the stage that best describes your current focus." }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "select",
-              {
-                id: "sp-life-stage",
-                value: stageVal,
-                onChange: (e) => setStageVal(e.target.value),
-                className: "w-full appearance-none px-3.5 py-2.5 pr-10 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-smooth",
-                "data-ocid": "sp-life-stage",
-                children: LIFE_STAGE_OPTIONS.map((s) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: s, children: LIFE_STAGE_LABELS[s] }, s))
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              ChevronDown,
-              {
-                size: 16,
-                className: "pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-              }
-            )
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex gap-2", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "button",
-              {
-                type: "button",
-                onClick: () => setLifeStageOpen(false),
-                className: "flex-1 py-2.5 rounded-xl border border-border text-sm text-muted-foreground hover:bg-muted/40 transition-smooth",
-                children: "Cancel"
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "button",
-              {
-                type: "button",
-                onClick: saveLifeStage,
-                "data-ocid": "sp-save-stage",
-                className: "flex-1 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground transition-smooth hover:opacity-90",
-                style: {
-                  background: "linear-gradient(135deg, oklch(0.72 0.18 0), oklch(0.55 0.22 25))"
-                },
-                children: stageSaved ? "✓ Saved" : "Save Stage"
-              }
-            )
-          ] })
-        ] })
-      }
-    ),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs(
-      SectionCard,
-      {
-        icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Bell, { size: 18 }),
-        title: "Notification Preferences",
-        "data-ocid": "section-notifications",
-        children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "divide-y divide-border/40", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              ToggleRow,
-              {
-                label: "Period Reminders",
-                description: "Get notified 2 days before your expected period",
-                checked: periodReminders,
-                onChange: handlePeriodReminders,
-                "data-ocid": "toggle-period-reminders"
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              ToggleRow,
-              {
-                label: "Ovulation Alerts",
-                description: "Be aware of your fertile window each cycle",
-                checked: ovulationAlerts,
-                onChange: handleOvulationAlerts,
-                "data-ocid": "toggle-ovulation-alerts"
-              }
-            )
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground mt-2 flex items-start gap-1.5", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(BellRing, { size: 11, className: "mt-0.5 shrink-0 text-primary/60" }),
-            "Informational reminders — requires browser notification permission when available."
-          ] })
-        ]
-      }
-    ),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs(
-      SectionCard,
-      {
-        icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Shield, { size: 18 }),
-        title: "Privacy & Data",
-        "data-ocid": "section-privacy",
-        children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(
-            ToggleRow,
-            {
-              label: "Share anonymous data for research",
-              description: "Help improve women's health insights (no personal info shared)",
-              checked: dataSharing,
-              onChange: handleDataSharing,
-              "data-ocid": "toggle-data-sharing"
-            }
-          ),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-2 flex items-start gap-1.5", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Lock, { size: 11, className: "mt-0.5 shrink-0 text-primary/60" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "All your personal data is stored only on this device. We never share identifiable health information." })
-          ] })
-        ]
-      }
-    ),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs(
-      SectionCard,
-      {
-        icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Info, { size: 18 }),
-        title: "About CyraSense",
-        "data-ocid": "section-about",
-        children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3 py-2", children: [
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(Layout, { children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-4 animate-fade-in-up pb-2", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pt-2 pb-1", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-2xl font-bold text-foreground font-display", children: "Settings" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: "Manage your account and preferences" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "div",
+        {
+          className: "rounded-3xl p-4 card-premium",
+          style: {
+            background: "linear-gradient(135deg, oklch(0.95 0.06 355 / 0.9), oklch(0.93 0.05 290 / 0.8))"
+          },
+          "data-ocid": "profile-banner",
+          children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-4", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(
               "div",
               {
-                className: "w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0",
+                className: "w-14 h-14 rounded-2xl flex items-center justify-center text-white text-xl font-bold shrink-0",
                 style: {
-                  background: "linear-gradient(135deg, oklch(0.95 0.06 355), oklch(0.93 0.05 290))"
+                  background: "linear-gradient(135deg, oklch(0.72 0.18 0), oklch(0.55 0.22 25))"
                 },
-                children: "🌸"
+                "aria-label": "User avatar",
+                children: profile.name.charAt(0).toUpperCase()
               }
             ),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold text-foreground text-sm", children: "CyraSense" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-primary font-medium", children: "Version 1.0.0" })
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "min-w-0", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-bold text-foreground text-lg truncate", children: profile.name }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-sm text-muted-foreground", children: [
+                age > 0 ? `${age} years · ` : "",
+                profile.city
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-primary font-medium mt-0.5", children: LIFE_STAGE_LABELS[profile.lifeStage] })
             ] })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed mt-1", children: "CyraSense is a smart women's health assistant designed to help you understand your body through personalized cycle tracking, health insights, and empathetic guidance." }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mt-2 italic", children: "This app provides informational guidance only and is not a substitute for professional medical advice." })
-        ]
-      }
-    ),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { "data-ocid": "section-logout", children: !showLogoutConfirm ? /* @__PURE__ */ jsxRuntimeExports.jsxs(
-      "button",
-      {
-        type: "button",
-        onClick: () => setShowLogoutConfirm(true),
-        "data-ocid": "logout-trigger",
-        className: "w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl border border-destructive/40 text-destructive text-sm font-semibold hover:bg-destructive/5 transition-smooth",
-        children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(LogOut, { size: 16 }),
-          "Log Out"
-        ]
-      }
-    ) : /* @__PURE__ */ jsxRuntimeExports.jsxs(
-      "div",
-      {
-        className: "bg-card rounded-2xl border border-destructive/30 p-4 animate-fade-in card-elevated",
-        "data-ocid": "logout-confirm-dialog",
-        children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3 mb-3", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-10 h-10 rounded-xl bg-destructive/10 flex items-center justify-center shrink-0", children: /* @__PURE__ */ jsxRuntimeExports.jsx(LogOut, { size: 18, className: "text-destructive" }) }),
+          ] })
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        SectionCard,
+        {
+          icon: /* @__PURE__ */ jsxRuntimeExports.jsx(User, { size: 18 }),
+          title: "Edit Profile",
+          expandable: true,
+          expanded: profileOpen,
+          onToggle: () => {
+            setProfileOpen((v) => !v);
+            setProfileError("");
+          },
+          "data-ocid": "section-edit-profile",
+          children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-3 pt-2", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold text-sm text-foreground", children: "Log out of CyraSense?" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mt-0.5", children: "This will clear all your data from this device." })
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "label",
+                {
+                  htmlFor: "sp-name",
+                  className: "text-xs font-medium text-muted-foreground block mb-1",
+                  children: "Full Name"
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "input",
+                {
+                  id: "sp-name",
+                  type: "text",
+                  value: pName,
+                  onChange: (e) => setPName(e.target.value),
+                  className: inputCls,
+                  "data-ocid": "sp-name"
+                }
+              )
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "label",
+                {
+                  htmlFor: "sp-dob",
+                  className: "text-xs font-medium text-muted-foreground block mb-1",
+                  children: "Date of Birth"
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "input",
+                {
+                  id: "sp-dob",
+                  type: "date",
+                  value: pDob,
+                  min: minDob,
+                  max: maxDob,
+                  onChange: (e) => setPDob(e.target.value),
+                  className: inputCls,
+                  "data-ocid": "sp-dob"
+                }
+              )
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between mb-1", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "label",
+                  {
+                    htmlFor: heightUnit === "cm" ? "sp-height-cm" : "sp-height-ft",
+                    className: "text-xs font-medium text-muted-foreground",
+                    children: "Height"
+                  }
+                ),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex rounded-lg overflow-hidden border border-border text-xs", children: ["cm", "ft"].map((u) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: () => setHeightUnit(u),
+                    className: `px-2.5 py-1 transition-smooth ${heightUnit === u ? "bg-primary text-primary-foreground font-semibold" : "bg-card text-muted-foreground hover:bg-muted/50"}`,
+                    "data-ocid": `sp-height-unit-${u}`,
+                    children: u
+                  },
+                  u
+                )) })
+              ] }),
+              heightUnit === "cm" ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "input",
+                  {
+                    id: "sp-height-cm",
+                    type: "number",
+                    min: 100,
+                    max: 250,
+                    value: pHeightCm,
+                    onChange: (e) => setPHeightCm(Number(e.target.value)),
+                    className: inputCls,
+                    "data-ocid": "sp-height-cm"
+                  }
+                ),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm text-muted-foreground shrink-0", children: "cm" })
+              ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "input",
+                  {
+                    type: "number",
+                    min: 3,
+                    max: 8,
+                    value: pFt,
+                    onChange: (e) => setPFt(Number(e.target.value)),
+                    className: inputCls,
+                    "data-ocid": "sp-height-ft"
+                  }
+                ),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm text-muted-foreground shrink-0", children: "ft" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "input",
+                  {
+                    type: "number",
+                    min: 0,
+                    max: 11,
+                    value: pIn,
+                    onChange: (e) => setPIn(Number(e.target.value)),
+                    className: inputCls,
+                    "data-ocid": "sp-height-in"
+                  }
+                ),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm text-muted-foreground shrink-0", children: "in" })
+              ] })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "label",
+                {
+                  htmlFor: "sp-weight",
+                  className: "text-xs font-medium text-muted-foreground block mb-1",
+                  children: "Weight (kg)"
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "input",
+                  {
+                    id: "sp-weight",
+                    type: "number",
+                    min: 20,
+                    max: 300,
+                    step: 0.5,
+                    value: pWeight,
+                    onChange: (e) => setPWeight(Number.parseFloat(e.target.value) || 0),
+                    className: inputCls,
+                    "data-ocid": "sp-weight"
+                  }
+                ),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm text-muted-foreground shrink-0", children: "kg" })
+              ] })
+            ] }),
+            profileError && /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "p",
+              {
+                className: "text-xs text-destructive bg-destructive/8 rounded-lg px-3 py-2 animate-fade-in",
+                "data-ocid": "sp-error",
+                children: profileError
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex gap-2 pt-1", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  onClick: () => {
+                    setProfileOpen(false);
+                    setProfileError("");
+                  },
+                  className: "flex-1 py-2.5 rounded-xl border border-border text-sm text-muted-foreground hover:bg-muted/40 transition-smooth",
+                  children: "Cancel"
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  onClick: saveProfile,
+                  "data-ocid": "sp-save",
+                  className: "flex-1 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground transition-smooth hover:opacity-90",
+                  style: {
+                    background: "linear-gradient(135deg, oklch(0.72 0.18 0), oklch(0.55 0.22 25))"
+                  },
+                  children: "Save Changes"
+                }
+              )
             ] })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex gap-2", children: [
+          ] })
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        SectionCard,
+        {
+          icon: /* @__PURE__ */ jsxRuntimeExports.jsx(MapPin, { size: 18 }),
+          title: "Location",
+          expandable: true,
+          expanded: cityOpen,
+          onToggle: () => setCityOpen((v) => !v),
+          "data-ocid": "section-location",
+          children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-3 pt-2", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "Used to suggest local healthcare providers when needed." }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "label",
+                {
+                  htmlFor: "sp-city",
+                  className: "text-xs font-medium text-muted-foreground block mb-1",
+                  children: "Your City"
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "input",
+                {
+                  id: "sp-city",
+                  type: "text",
+                  value: cityVal,
+                  onChange: (e) => setCityVal(e.target.value),
+                  placeholder: "e.g. Mumbai",
+                  className: inputCls,
+                  "data-ocid": "sp-city"
+                }
+              )
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex gap-2", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  onClick: () => setCityOpen(false),
+                  className: "flex-1 py-2.5 rounded-xl border border-border text-sm text-muted-foreground hover:bg-muted/40 transition-smooth",
+                  children: "Cancel"
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  onClick: saveCity,
+                  "data-ocid": "sp-save-city",
+                  className: "flex-1 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground transition-smooth hover:opacity-90",
+                  style: {
+                    background: "linear-gradient(135deg, oklch(0.72 0.18 0), oklch(0.55 0.22 25))"
+                  },
+                  children: citySaved ? "✓ Saved" : "Save City"
+                }
+              )
+            ] })
+          ] })
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        SectionCard,
+        {
+          icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Moon, { size: 18 }),
+          title: "Appearance",
+          "data-ocid": "section-appearance",
+          children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pt-1", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(
+              ToggleRow,
+              {
+                label: "Dark Mode",
+                description: "Switch to a darker interface for comfortable viewing",
+                checked: darkMode,
+                onChange: handleDarkMode,
+                "data-ocid": "toggle-dark-mode"
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-1 flex items-center gap-1.5", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "div",
+                {
+                  className: "w-8 h-4 rounded-full shrink-0",
+                  style: {
+                    background: darkMode ? "oklch(0.3 0.02 280)" : "oklch(0.95 0.04 50)"
+                  }
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-xs text-muted-foreground", children: [
+                darkMode ? "Dark theme active" : "Light theme active",
+                " — saved to your profile"
+              ] })
+            ] })
+          ] })
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        SectionCard,
+        {
+          icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Bell, { size: 18 }),
+          title: "Notifications",
+          "data-ocid": "section-notifications",
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "divide-y divide-border/40", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                ToggleRow,
+                {
+                  label: "Period Reminders",
+                  description: "Get notified 2 days before your expected period",
+                  checked: periodReminders,
+                  onChange: handlePeriodReminders,
+                  "data-ocid": "toggle-period-reminders"
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                ToggleRow,
+                {
+                  label: "Ovulation Alerts",
+                  description: "Be aware of your fertile window each cycle",
+                  checked: ovulationAlerts,
+                  onChange: handleOvulationAlerts,
+                  "data-ocid": "toggle-ovulation-alerts"
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                ToggleRow,
+                {
+                  label: "Daily Health Tips",
+                  description: "Receive daily wellness insights and motivation",
+                  checked: dailyTips,
+                  onChange: handleDailyTips,
+                  "data-ocid": "toggle-daily-tips"
+                }
+              )
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground mt-2 flex items-start gap-1.5", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(BellRing, { size: 11, className: "mt-0.5 shrink-0 text-primary/60" }),
+              "Informational reminders — requires browser notification permission when enabled."
+            ] })
+          ]
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        SectionCard,
+        {
+          icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Shield, { size: 18 }),
+          title: "Privacy & Data",
+          "data-ocid": "section-privacy",
+          children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pt-1", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(
+              ToggleRow,
+              {
+                label: "Share anonymous data for insights",
+                description: "Help improve women's health insights (no personal info shared)",
+                checked: dataSharing,
+                onChange: handleDataSharing,
+                "data-ocid": "toggle-data-sharing"
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-2 mb-3 flex items-start gap-1.5", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Lock, { size: 11, className: "mt-0.5 shrink-0 text-primary/60" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "All your personal data is stored only on this device and is never sent to any server." })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs(
               "button",
               {
                 type: "button",
-                onClick: () => setShowLogoutConfirm(false),
-                className: "flex-1 py-2.5 rounded-xl border border-border text-sm text-muted-foreground hover:bg-muted/40 transition-smooth",
-                "data-ocid": "logout-cancel",
-                children: "Cancel"
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsx(
-              "button",
-              {
-                type: "button",
-                onClick: handleLogoutConfirm,
-                "data-ocid": "logout-confirm",
-                className: "flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-destructive hover:opacity-90 transition-smooth",
-                children: "Yes, Log Out"
+                onClick: handleExportData,
+                "data-ocid": "export-data",
+                className: "w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-border text-sm font-medium text-foreground hover:bg-muted/40 transition-smooth",
+                children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(Download, { size: 15 }),
+                  exportSuccess ? "✓ Data Exported!" : "Export My Data"
+                ]
               }
             )
           ] })
-        ]
-      }
-    ) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground text-center pb-4", children: [
-      "© ",
-      (/* @__PURE__ */ new Date()).getFullYear(),
-      " CyraSense. Built with love using",
-      " ",
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        "a",
-        {
-          href: `https://caffeine.ai?utm_source=caffeine-footer&utm_medium=referral&utm_content=${encodeURIComponent(typeof window !== "undefined" ? window.location.hostname : "")}`,
-          target: "_blank",
-          rel: "noopener noreferrer",
-          className: "text-primary hover:underline",
-          children: "caffeine.ai"
         }
-      )
-    ] })
-  ] }) });
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        SectionCard,
+        {
+          icon: /* @__PURE__ */ jsxRuntimeExports.jsx(SlidersVertical, { size: 18 }),
+          title: "Life Stage",
+          expandable: true,
+          expanded: lifeStageOpen,
+          onToggle: () => setLifeStageOpen((v) => !v),
+          "data-ocid": "section-life-stage",
+          children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-3 pt-2", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "Select the stage that best describes your current focus." }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "select",
+                {
+                  value: stageVal,
+                  onChange: (e) => setStageVal(e.target.value),
+                  className: "w-full appearance-none px-3.5 py-2.5 pr-10 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-smooth",
+                  "data-ocid": "sp-life-stage",
+                  children: LIFE_STAGE_OPTIONS.map((s) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: s, children: LIFE_STAGE_LABELS[s] }, s))
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                ChevronDown,
+                {
+                  size: 16,
+                  className: "pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                }
+              )
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex gap-2", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  onClick: () => setLifeStageOpen(false),
+                  className: "flex-1 py-2.5 rounded-xl border border-border text-sm text-muted-foreground hover:bg-muted/40 transition-smooth",
+                  children: "Cancel"
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  onClick: saveLifeStage,
+                  "data-ocid": "sp-save-stage",
+                  className: "flex-1 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground transition-smooth hover:opacity-90",
+                  style: {
+                    background: "linear-gradient(135deg, oklch(0.72 0.18 0), oklch(0.55 0.22 25))"
+                  },
+                  children: stageSaved ? "✓ Saved" : "Save Stage"
+                }
+              )
+            ] })
+          ] })
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        SectionCard,
+        {
+          icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Info, { size: 18 }),
+          title: "About CyraSense",
+          "data-ocid": "section-about",
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3 py-2", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "div",
+                {
+                  className: "w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0",
+                  style: {
+                    background: "linear-gradient(135deg, oklch(0.95 0.06 355), oklch(0.93 0.05 290))"
+                  },
+                  children: "🌸"
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold text-foreground text-sm", children: "CyraSense" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-primary font-medium", children: "Version 1.0.0" })
+              ] })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-relaxed mt-1 mb-3", children: "CyraSense is a smart women's health assistant designed to help you understand your body through personalized cycle tracking, health insights, and empathetic guidance." }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-1.5", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  onClick: () => router2.navigate({ to: "/support" }),
+                  "data-ocid": "support-link",
+                  className: "text-left text-sm text-primary hover:underline font-medium",
+                  children: "Support & Help →"
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground italic", children: "This app provides informational guidance only and is not a substitute for professional medical advice." })
+            ] })
+          ]
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-3", "data-ocid": "section-account", children: [
+        !showLogoutConfirm ? /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            type: "button",
+            onClick: () => setShowLogoutConfirm(true),
+            "data-ocid": "logout-trigger",
+            className: "w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl border border-primary/40 text-primary text-sm font-semibold hover:bg-primary/5 transition-smooth",
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(LogOut, { size: 16 }),
+              "Log Out"
+            ]
+          }
+        ) : /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "div",
+          {
+            className: "bg-card rounded-2xl border border-primary/30 p-4 animate-fade-in card-elevated",
+            "data-ocid": "logout-confirm-dialog",
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3 mb-3", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0", children: /* @__PURE__ */ jsxRuntimeExports.jsx(LogOut, { size: 18, className: "text-primary" }) }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold text-sm text-foreground", children: "Log out of CyraSense?" }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground mt-0.5", children: "Your data will remain saved on this device." })
+                ] })
+              ] }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex gap-2", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: () => setShowLogoutConfirm(false),
+                    className: "flex-1 py-2.5 rounded-xl border border-border text-sm text-muted-foreground hover:bg-muted/40 transition-smooth",
+                    "data-ocid": "logout-cancel",
+                    children: "Cancel"
+                  }
+                ),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: handleLogout,
+                    "data-ocid": "logout-confirm",
+                    className: "flex-1 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground hover:opacity-90 transition-smooth",
+                    style: {
+                      background: "linear-gradient(135deg, oklch(0.72 0.18 0), oklch(0.55 0.22 25))"
+                    },
+                    children: "Yes, Log Out"
+                  }
+                )
+              ] })
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            type: "button",
+            onClick: () => setShowDeleteModal(true),
+            "data-ocid": "delete-account-trigger",
+            className: "w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl border border-destructive/40 text-destructive text-sm font-semibold hover:bg-destructive/5 transition-smooth",
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { size: 16 }),
+              "Delete Account"
+            ]
+          }
+        )
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground text-center pb-4", children: [
+        "© ",
+        (/* @__PURE__ */ new Date()).getFullYear(),
+        " CyraSense. Built with love using",
+        " ",
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "a",
+          {
+            href: `https://caffeine.ai?utm_source=caffeine-footer&utm_medium=referral&utm_content=${encodeURIComponent(typeof window !== "undefined" ? window.location.hostname : "")}`,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            className: "text-primary hover:underline",
+            children: "caffeine.ai"
+          }
+        )
+      ] })
+    ] }),
+    showDeleteModal && /* @__PURE__ */ jsxRuntimeExports.jsx(
+      DeleteModal,
+      {
+        onCancel: () => setShowDeleteModal(false),
+        onConfirm: handleDeleteConfirm
+      }
+    )
+  ] });
 }
 const badgeVariants = cva(
   "inline-flex items-center justify-center rounded-md border px-2 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 [&>svg]:size-3 gap-1 [&>svg]:pointer-events-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive transition-[color,box-shadow] overflow-hidden",
@@ -45333,250 +46395,347 @@ const PRODUCTS = [
   {
     id: "p1",
     name: "Organic Cotton Pads",
-    description: "Ultra-soft, breathable organic cotton. Extra-long overnight coverage with leak-proof backing.",
-    price: 299,
-    image: "https://images.unsplash.com/photo-1628348068343-c6a848d2b6dd?w=400&q=80",
-    category: "Pads"
+    price: 349,
+    imageUrl: "https://images.unsplash.com/photo-1588776814546-ec7e868cd317?w=400&h=400&fit=crop",
+    category: "Period Care",
+    badge: "Eco"
   },
   {
     id: "p2",
-    name: "Organic Tampons",
-    description: "Hypoallergenic, unscented, 100% organic cotton. Regular absorbency. Chemical-free.",
-    price: 350,
-    image: "https://images.unsplash.com/photo-1559563362-c667ba5f5480?w=400&q=80",
-    category: "Tampons"
+    name: "Menstrual Cup (Silicone)",
+    price: 899,
+    imageUrl: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=400&fit=crop",
+    category: "Period Care",
+    badge: "Reusable"
   },
   {
     id: "p3",
-    name: "Menstrual Cup (Small)",
-    description: "Reusable, eco-friendly silicone cup. Lasts up to 12 hours. Zero leakage.",
+    name: "Period Panties",
     price: 799,
-    image: "https://images.unsplash.com/photo-1607619056574-7b8d3ee536b2?w=400&q=80",
-    category: "Menstrual Cup"
+    imageUrl: "https://images.unsplash.com/photo-1584736286279-4a82c2afc8a0?w=400&h=400&fit=crop",
+    category: "Period Care"
   },
   {
     id: "p4",
-    name: "Portable Heating Pad",
-    description: "USB-rechargeable wrap pad for soothing cramp relief. Auto-shutoff in 2 hours.",
-    price: 1199,
-    image: "https://images.unsplash.com/photo-1587556630854-7de94f2fda5b?w=400&q=80",
-    category: "Heating Pad"
+    name: "Organic Tampons (16pk)",
+    price: 299,
+    imageUrl: "https://images.unsplash.com/photo-1607619056574-7b8d3ee536b2?w=400&h=400&fit=crop",
+    category: "Period Care",
+    badge: "Organic"
   },
   {
     id: "p5",
-    name: "Iron & Folate Supplement",
-    description: "60 tablets. Supports energy levels during menstruation. Vegan formula.",
-    price: 599,
-    image: "https://images.unsplash.com/photo-1550572017-edd951aa8f72?w=400&q=80",
-    category: "Supplements"
+    name: "Heating Pad",
+    price: 1299,
+    imageUrl: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&h=400&fit=crop",
+    category: "Comfort",
+    badge: "Best Seller"
   },
   {
     id: "p6",
-    name: "Lavender Essential Oil",
-    description: "Pure therapeutic-grade lavender oil. Soothes tension, promotes relaxation and better sleep.",
-    price: 449,
-    image: "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=400&q=80",
-    category: "Aromatherapy"
+    name: "Essential Oil Blend (Lavender)",
+    price: 549,
+    imageUrl: "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=400&h=400&fit=crop",
+    category: "Comfort"
   },
   {
     id: "p7",
-    name: "Evening Primrose Oil",
-    description: "Cold-pressed, rich in GLA. Supports hormonal balance and skin health. 60 softgels.",
-    price: 999,
-    image: "https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=400&q=80",
-    category: "Supplements"
+    name: "Castor Oil Pack",
+    price: 749,
+    imageUrl: "https://images.unsplash.com/photo-1617971823000-f2b8c04e3a74?w=400&h=400&fit=crop",
+    category: "Comfort"
   },
   {
     id: "p8",
-    name: "Hydrating Face Sheet Mask",
-    description: "Infused with hyaluronic acid and rose water. Deep hydration for cycle-sensitive skin.",
-    price: 699,
-    image: "https://images.unsplash.com/photo-1596755389378-c31d21fd1273?w=400&q=80",
-    category: "Skincare"
+    name: "Hot Water Bottle",
+    price: 599,
+    imageUrl: "https://images.unsplash.com/photo-1585435557343-3b092031a831?w=400&h=400&fit=crop",
+    category: "Comfort"
   },
   {
     id: "p9",
-    name: "Magnesium Supplement",
-    description: "90 capsules. Reduces PMS cramps, supports mood balance, and improves sleep quality.",
-    price: 199,
-    image: "https://images.unsplash.com/photo-1505751172876-fa1923c5c528?w=400&q=80",
+    name: "Iron + Folic Acid Capsules",
+    price: 449,
+    imageUrl: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&h=400&fit=crop",
     category: "Supplements"
   },
   {
     id: "p10",
-    name: "Herbal Wellness Tea",
-    description: "Calming blend of chamomile, raspberry leaf, and ginger. Soothes cramps and bloating.",
-    price: 1499,
-    image: "https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=400&q=80",
+    name: "Magnesium Glycinate (60 tabs)",
+    price: 699,
+    imageUrl: "https://images.unsplash.com/photo-1550572017-4fcdbb59cc32?w=400&h=400&fit=crop",
+    category: "Supplements",
+    badge: "Popular"
+  },
+  {
+    id: "p11",
+    name: "Evening Primrose Oil",
+    price: 599,
+    imageUrl: "https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?w=400&h=400&fit=crop",
+    category: "Supplements"
+  },
+  {
+    id: "p12",
+    name: "Vitamin D3 + K2",
+    price: 499,
+    imageUrl: "https://images.unsplash.com/photo-1559757175-5700dde675bc?w=400&h=400&fit=crop",
+    category: "Supplements"
+  },
+  {
+    id: "p13",
+    name: "Ashwagandha Capsules",
+    price: 549,
+    imageUrl: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&h=400&fit=crop",
+    category: "Supplements",
+    badge: "Adaptogen"
+  },
+  {
+    id: "p14",
+    name: "Rosehip Face Oil",
+    price: 849,
+    imageUrl: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=400&h=400&fit=crop",
+    category: "Skincare"
+  },
+  {
+    id: "p15",
+    name: "Niacinamide Serum",
+    price: 699,
+    imageUrl: "https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=400&h=400&fit=crop",
+    category: "Skincare",
+    badge: "Top Rated"
+  },
+  {
+    id: "p16",
+    name: "Gentle Foaming Cleanser",
+    price: 449,
+    imageUrl: "https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?w=400&h=400&fit=crop",
+    category: "Skincare"
+  },
+  {
+    id: "p17",
+    name: "Yoga Mat (Eco)",
+    price: 1799,
+    imageUrl: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&h=400&fit=crop",
+    category: "Wellness",
+    badge: "Eco-Friendly"
+  },
+  {
+    id: "p18",
+    name: "Sleep Mask",
+    price: 399,
+    imageUrl: "https://images.unsplash.com/photo-1631729371254-42c2892f0e6e?w=400&h=400&fit=crop",
+    category: "Wellness"
+  },
+  {
+    id: "p19",
+    name: "Herbal Period Tea",
+    price: 349,
+    imageUrl: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&h=400&fit=crop",
+    category: "Wellness"
+  },
+  {
+    id: "p20",
+    name: "Journal & Planner",
+    price: 499,
+    imageUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&h=400&fit=crop",
     category: "Wellness"
   }
 ];
-const CATEGORIES = [
+const FILTER_TABS = [
   "All",
-  "Pads",
-  "Tampons",
-  "Menstrual Cup",
-  "Heating Pad",
+  "Period Care",
   "Supplements",
-  "Aromatherapy",
+  "Comfort",
   "Skincare",
   "Wellness"
 ];
-const CATEGORY_GRADIENTS = {
-  Pads: "linear-gradient(135deg, oklch(0.95 0.04 355) 0%, oklch(0.92 0.06 340) 100%)",
-  Tampons: "linear-gradient(135deg, oklch(0.94 0.05 355) 0%, oklch(0.91 0.07 330) 100%)",
-  "Menstrual Cup": "linear-gradient(135deg, oklch(0.94 0.05 290) 0%, oklch(0.91 0.07 310) 100%)",
-  "Heating Pad": "linear-gradient(135deg, oklch(0.95 0.06 30) 0%, oklch(0.92 0.07 20) 100%)",
-  Supplements: "linear-gradient(135deg, oklch(0.94 0.05 140) 0%, oklch(0.91 0.07 160) 100%)",
-  Aromatherapy: "linear-gradient(135deg, oklch(0.94 0.05 290) 0%, oklch(0.91 0.06 280) 100%)",
-  Skincare: "linear-gradient(135deg, oklch(0.95 0.04 355) 0%, oklch(0.92 0.05 345) 100%)",
-  Wellness: "linear-gradient(135deg, oklch(0.94 0.05 140) 0%, oklch(0.91 0.06 150) 100%)"
+const CATEGORY_STYLE = {
+  "Period Care": "bg-rose-100 text-rose-700",
+  Comfort: "bg-orange-100 text-orange-700",
+  Supplements: "bg-emerald-100 text-emerald-700",
+  Skincare: "bg-purple-100 text-purple-700",
+  Wellness: "bg-blue-100 text-blue-700"
 };
+function ProductCard({
+  product,
+  cartQty,
+  onAdd
+}) {
+  const [justAdded, setJustAdded] = reactExports.useState(false);
+  const handleAdd = () => {
+    onAdd(product);
+    setJustAdded(true);
+    setTimeout(() => setJustAdded(false), 1200);
+  };
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    "div",
+    {
+      className: "bg-card rounded-2xl overflow-hidden flex flex-col transition-smooth hover:shadow-md hover:-translate-y-0.5 card-elevated",
+      "data-ocid": `product-card-${product.id}`,
+      children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative aspect-square overflow-hidden bg-secondary/30", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "img",
+            {
+              src: product.imageUrl,
+              alt: product.name,
+              className: "w-full h-full object-cover transition-smooth hover:scale-105",
+              loading: "lazy",
+              onError: (e) => {
+                const el = e.currentTarget;
+                el.src = "https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=400&h=400&fit=crop";
+              }
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "span",
+            {
+              className: `absolute top-2 left-2 text-[9px] font-bold px-2 py-0.5 rounded-full shadow-sm ${CATEGORY_STYLE[product.category]}`,
+              children: product.category
+            }
+          ),
+          product.badge && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "absolute top-2 right-2 text-[9px] font-bold px-2 py-0.5 rounded-full bg-primary text-primary-foreground shadow-sm", children: product.badge }),
+          cartQty > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "absolute bottom-2 right-2 w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center shadow-md border-2 border-card", children: cartQty })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-3 flex flex-col gap-2 flex-1", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-semibold text-foreground leading-snug line-clamp-2 min-h-[2.4rem]", children: product.name }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-sm font-bold text-primary", children: [
+            "₹",
+            product.price.toLocaleString("en-IN")
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              onClick: handleAdd,
+              "data-ocid": `add-to-cart-${product.id}`,
+              "aria-label": `Add ${product.name} to cart`,
+              className: `w-full mt-auto py-2 rounded-xl text-xs font-semibold transition-smooth flex items-center justify-center gap-1 ${justAdded ? "bg-emerald-100 text-emerald-700" : cartQty > 0 ? "bg-secondary text-foreground hover:bg-primary/10" : "bg-primary text-primary-foreground hover:opacity-90"}`,
+              children: justAdded ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(Check, { className: "w-3 h-3" }),
+                " Added!"
+              ] }) : cartQty > 0 ? "Add More" : "Add to Cart"
+            }
+          )
+        ] })
+      ]
+    }
+  );
+}
 function StorePage() {
-  const [cartCount, setCartCount] = reactExports.useState(0);
-  const [cartIds, setCartIds] = reactExports.useState(/* @__PURE__ */ new Set());
+  const navigate = useNavigate();
   const [activeCategory, setActiveCategory] = reactExports.useState("All");
-  const [addedIds, setAddedIds] = reactExports.useState(/* @__PURE__ */ new Set());
-  const [failedImages, setFailedImages] = reactExports.useState(/* @__PURE__ */ new Set());
-  reactExports.useEffect(() => {
-    const cart = getCart();
-    setCartCount(cart.reduce((sum, item) => sum + item.quantity, 0));
-    setCartIds(new Set(cart.map((item) => item.id)));
-  }, []);
-  function handleImageError(productId) {
-    setFailedImages((prev) => new Set(prev).add(productId));
-  }
-  function handleAdd(product) {
-    if (cartIds.has(product.id)) return;
-    addToCart({
-      id: product.id,
+  const [cart, setCart2] = reactExports.useState(() => getCart());
+  const cartCount = cart.reduce(
+    (sum, item) => sum + (item.qty ?? item.quantity ?? 1),
+    0
+  );
+  const filteredProducts = activeCategory === "All" ? PRODUCTS : PRODUCTS.filter((p) => p.category === activeCategory);
+  const getCartQty = reactExports.useCallback(
+    (productId) => {
+      const item = cart.find(
+        (c) => c.productId === productId || c.id === productId
+      );
+      return item ? item.qty ?? item.quantity ?? 1 : 0;
+    },
+    [cart]
+  );
+  const handleAddToCart = (product) => {
+    const cartItem = {
+      productId: product.id,
       name: product.name,
       price: product.price,
-      image: product.image,
-      description: product.description,
+      imageUrl: product.imageUrl,
       category: product.category
-    });
-    const cart = getCart();
-    setCartCount(cart.reduce((sum, item) => sum + item.quantity, 0));
-    setCartIds(new Set(cart.map((item) => item.id)));
-    setAddedIds((prev) => new Set(prev).add(product.id));
-    setTimeout(() => {
-      setAddedIds((prev) => {
-        const next = new Set(prev);
-        next.delete(product.id);
-        return next;
-      });
-    }, 2e3);
-  }
-  const filtered = activeCategory === "All" ? PRODUCTS : PRODUCTS.filter((p) => p.category === activeCategory);
-  return /* @__PURE__ */ jsxRuntimeExports.jsx(Layout, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-5 animate-fade-in-up", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between pt-2", children: [
+    };
+    addToCart(cartItem);
+    setCart2(getCart());
+  };
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(Layout, { children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sticky top-0 z-10 -mx-4 px-4 py-3 bg-card/95 backdrop-blur-sm border-b border-border shadow-sm flex items-center justify-between mb-4", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-2xl font-bold text-foreground font-display", children: "Wellness Store" }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: "Curated products for your health" })
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-xl font-display font-bold text-foreground", children: "Wellness Store" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "Curated for your health journey" })
       ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Link, { to: "/cart", "data-ocid": "cart-link", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "relative p-2.5 bg-card rounded-xl shadow-card border border-border/50 transition-smooth hover:shadow-md", children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx(ShoppingCart, { size: 20, className: "text-foreground" }),
-        cartCount > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "absolute -top-1.5 -right-1.5 w-5 h-5 flex items-center justify-center text-[10px] font-bold text-primary-foreground bg-primary rounded-full", children: cartCount > 9 ? "9+" : cartCount })
-      ] }) })
-    ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex gap-2 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-none", children: CATEGORIES.map((cat) => /* @__PURE__ */ jsxRuntimeExports.jsx(
-      "button",
-      {
-        type: "button",
-        onClick: () => setActiveCategory(cat),
-        "data-ocid": `cat-filter-${cat.toLowerCase().replace(/\s+/g, "-")}`,
-        className: `shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-smooth ${activeCategory === cat ? "bg-primary text-primary-foreground shadow-sm" : "bg-card border border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"}`,
-        children: cat
-      },
-      cat
-    )) }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3", children: filtered.map((product) => {
-      const isInCart = cartIds.has(product.id);
-      const justAdded = addedIds.has(product.id);
-      const imgFailed = failedImages.has(product.id);
-      const fallbackGradient = CATEGORY_GRADIENTS[product.category] || "linear-gradient(135deg, oklch(0.96 0.04 355) 0%, oklch(0.94 0.05 290) 100%)";
-      return /* @__PURE__ */ jsxRuntimeExports.jsxs(
-        "div",
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "button",
         {
-          className: "bg-card rounded-2xl border border-border/50 overflow-hidden flex flex-col transition-smooth hover:shadow-md hover:-translate-y-0.5",
-          style: {
-            boxShadow: "0 2px 8px oklch(0.18 0.04 15 / 0.07), 0 1px 2px oklch(0.18 0.04 15 / 0.04)"
-          },
-          "data-ocid": `product-${product.id}`,
+          type: "button",
+          className: "relative p-2.5 rounded-xl bg-secondary hover:bg-secondary/70 transition-smooth",
+          onClick: () => navigate({ to: "/cart" }),
+          "data-ocid": "cart-icon-btn",
+          "aria-label": `View cart, ${cartCount} items`,
           children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs(
-              "div",
-              {
-                className: "w-full h-40 relative overflow-hidden",
-                style: imgFailed ? { background: fallbackGradient } : void 0,
-                children: [
-                  imgFailed ? /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "div",
-                    {
-                      className: "w-full h-full flex items-center justify-center",
-                      style: { background: fallbackGradient },
-                      children: /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-4xl opacity-60", children: "🌸" })
-                    }
-                  ) : /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    "img",
-                    {
-                      src: product.image,
-                      alt: product.name,
-                      className: "w-full h-full object-cover transition-transform duration-300 hover:scale-105",
-                      onError: () => handleImageError(product.id),
-                      loading: "lazy"
-                    }
-                  ),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "absolute top-2 left-2", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
-                    Badge,
-                    {
-                      variant: "outline",
-                      className: "text-[9px] px-1.5 py-0 h-4 font-medium bg-card/90 backdrop-blur-sm border-border/60",
-                      children: product.category
-                    }
-                  ) })
-                ]
-              }
-            ),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-3 flex flex-col flex-1 gap-1.5", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold text-sm text-foreground leading-tight line-clamp-2", children: product.name }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-[11px] text-muted-foreground leading-relaxed line-clamp-2 flex-1", children: product.description }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between mt-1", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "font-bold text-primary text-sm", children: [
-                  "₹",
-                  product.price.toLocaleString("en-IN")
-                ] }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx(
-                  "button",
-                  {
-                    type: "button",
-                    onClick: () => handleAdd(product),
-                    disabled: isInCart,
-                    "data-ocid": `add-to-cart-${product.id}`,
-                    className: `px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-smooth ${isInCart ? "bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default" : justAdded ? "bg-emerald-100 text-emerald-700 border border-emerald-300" : "bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground border border-transparent"}`,
-                    children: isInCart ? "In Cart ✓" : justAdded ? "Added! ✓" : "+ Cart"
-                  }
-                )
-              ] })
-            ] })
+            /* @__PURE__ */ jsxRuntimeExports.jsx(ShoppingCart, { className: "w-5 h-5 text-foreground" }),
+            cartCount > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "absolute -top-1 -right-1 w-5 h-5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center", children: cartCount > 99 ? "99+" : cartCount })
           ]
-        },
-        product.id
-      );
-    }) }),
-    filtered.length === 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        }
+      )
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
       "div",
       {
-        className: "text-center py-12 text-muted-foreground",
+        className: "flex gap-2 overflow-x-auto pb-2 mb-4 -mx-4 px-4 scrollbar-none",
+        "data-ocid": "category-filter-tabs",
+        children: FILTER_TABS.map((cat) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            onClick: () => setActiveCategory(cat),
+            "data-ocid": `cat-tab-${cat.toLowerCase().replace(/\s+/g, "-")}`,
+            className: `flex-none text-xs font-semibold px-3.5 py-2 rounded-full transition-smooth whitespace-nowrap ${activeCategory === cat ? "bg-primary text-primary-foreground shadow-sm" : "bg-card border border-border/60 text-muted-foreground hover:border-primary/40 hover:text-foreground"}`,
+            children: cat
+          },
+          cat
+        ))
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between mb-3", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm font-semibold text-foreground", children: activeCategory === "All" ? "All Products" : activeCategory }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(Badge, { variant: "secondary", className: "text-xs font-medium", children: [
+        filteredProducts.length,
+        " ",
+        filteredProducts.length === 1 ? "item" : "items"
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-2 gap-3 pb-4", children: filteredProducts.map((product) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+      ProductCard,
+      {
+        product,
+        cartQty: getCartQty(product.id),
+        onAdd: handleAddToCart
+      },
+      product.id
+    )) }),
+    filteredProducts.length === 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "div",
+      {
+        className: "flex flex-col items-center py-16 gap-3 text-center",
         "data-ocid": "store-empty",
         children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-4xl mb-3", children: "🛍️" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold", children: "No products in this category" })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-4xl", children: "🛍️" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold text-foreground", children: "No products in this category" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground", children: "Check back soon for new arrivals" })
         ]
       }
-    )
-  ] }) });
+    ),
+    cartCount > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "fixed bottom-24 inset-x-0 flex justify-center px-8 z-20 pointer-events-none", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      Button,
+      {
+        className: "pointer-events-auto w-full max-w-xs gradient-rose text-primary-foreground shadow-lg rounded-2xl py-3 font-semibold transition-smooth",
+        onClick: () => navigate({ to: "/cart" }),
+        "data-ocid": "view-cart-cta",
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(ShoppingCart, { className: "w-4 h-4 mr-2" }),
+          "View Cart (",
+          cartCount,
+          " ",
+          cartCount === 1 ? "item" : "items",
+          ")"
+        ]
+      }
+    ) })
+  ] });
 }
 const MOOD_ICONS = {
   happy: "😊",
@@ -45584,7 +46743,37 @@ const MOOD_ICONS = {
   anxious: "😰",
   sad: "😢",
   irritable: "😤",
-  energetic: "⚡"
+  energetic: "⚡",
+  tired: "😴",
+  neutral: "😐"
+};
+const MOOD_COLORS = {
+  happy: "oklch(0.82 0.15 136)",
+  calm: "oklch(0.75 0.12 284)",
+  anxious: "oklch(0.68 0.14 80)",
+  sad: "oklch(0.60 0.14 284)",
+  irritable: "oklch(0.72 0.18 0)",
+  energetic: "oklch(0.82 0.15 136)",
+  tired: "oklch(0.60 0.06 290)",
+  neutral: "oklch(0.65 0.06 55)"
+};
+const SYMPTOM_ICONS = {
+  cramps: "🩸",
+  cramping: "🩸",
+  bloating: "💧",
+  headache: "🤕",
+  backPain: "🦴",
+  backache: "🦴",
+  nausea: "🤢",
+  fatigue: "😴",
+  spotting: "💫",
+  breastTenderness: "🌸",
+  breast_tenderness: "🌸",
+  moodSwings: "🌊",
+  acne: "✨",
+  insomnia: "🌙",
+  heavy_flow: "🩸",
+  clear_discharge: "💧"
 };
 function getLogsInCycle(logs, startDate, endDate) {
   return logs.filter((l) => {
@@ -45592,94 +46781,60 @@ function getLogsInCycle(logs, startDate, endDate) {
     return true;
   });
 }
-function computeStats(cycle, nextCycleStart, logs) {
-  const cycleLogs = getLogsInCycle(
-    logs,
-    cycle.startDate
-  );
-  const moodCounts = {};
-  for (const log2 of cycleLogs) {
-    moodCounts[log2.mood] = (moodCounts[log2.mood] ?? 0) + 1;
+function computeMoodCounts(logs) {
+  const counts = {};
+  for (const log2 of logs) {
+    if (log2.mood)
+      counts[log2.mood] = (counts[log2.mood] ?? 0) + 1;
   }
-  const topMoodEntry = Object.entries(moodCounts).sort(
-    ([, a], [, b]) => b - a
-  )[0];
-  const symptomCounts = {};
-  for (const log2 of cycleLogs) {
+  return counts;
+}
+function computeSymptomCounts(logs) {
+  const counts = {};
+  for (const log2 of logs) {
     for (const s of log2.symptoms) {
-      symptomCounts[s] = (symptomCounts[s] ?? 0) + 1;
+      counts[s] = (counts[s] ?? 0) + 1;
     }
   }
-  const topSymptoms = Object.entries(symptomCounts).sort(([, a], [, b]) => b - a).slice(0, 4);
-  const avgPain = cycleLogs.length > 0 ? cycleLogs.reduce((sum, l) => sum + l.painLevel, 0) / cycleLogs.length : null;
-  return {
-    cycleLength: cycle.cycleLength ?? null,
-    periodDuration: cycle.periodDuration,
-    topMood: topMoodEntry ?? null,
-    topSymptoms,
-    avgPain: avgPain !== null ? Math.round(avgPain * 10) / 10 : null,
-    logsCount: cycleLogs.length
-  };
+  return counts;
 }
-function getNextSteps(stats, cycles) {
-  var _a2, _b2, _c2;
-  const steps = [];
-  if (stats.avgPain !== null && stats.avgPain >= 6) {
-    steps.push({
-      icon: "🔍",
-      text: "Consider tracking pain triggers — note activities, food, or stress factors that coincide with high pain days."
-    });
-  }
-  if (((_a2 = stats.topMood) == null ? void 0 : _a2[0]) === "anxious" || ((_b2 = stats.topMood) == null ? void 0 : _b2[0]) === "irritable") {
-    steps.push({
-      icon: "🧘",
-      text: "Mindfulness and light movement may help during your next luteal phase to ease mood fluctuations."
-    });
-  }
-  if (((_c2 = stats.topMood) == null ? void 0 : _c2[0]) === "sad") {
-    steps.push({
-      icon: "💛",
-      text: "Gentle social connection and sunlight exposure can uplift mood during low-energy cycle phases."
-    });
-  }
-  if (stats.topSymptoms.some(
-    ([s]) => s === "bloating" || s === "breast_tenderness"
-  )) {
-    steps.push({
-      icon: "🥗",
-      text: "Reducing salt and caffeine intake during the luteal phase may help with bloating and tenderness."
-    });
-  }
-  if (stats.topSymptoms.some(([s]) => s === "fatigue")) {
-    steps.push({
-      icon: "🛌",
-      text: "Prioritize 7–9 hours of sleep and iron-rich foods during your period to recover energy faster."
-    });
-  }
-  if (cycles.length < 3) {
-    steps.push({
-      icon: "📅",
-      text: `Log ${3 - cycles.length} more cycle${3 - cycles.length > 1 ? "s" : ""} for accurate predictions and deeper insights.`
-    });
-  }
-  if (steps.length === 0) {
-    steps.push({
-      icon: "✅",
-      text: "Continue logging daily for richer insights and trend detection."
-    });
-    steps.push({
-      icon: "🌿",
-      text: "Review your self-care plan to stay aligned with your current cycle phase."
-    });
-  }
-  return steps.slice(0, 4);
+function getTrend(current, prev) {
+  if (current == null || prev == null) return "stable";
+  const diff = current - prev;
+  if (Math.abs(diff) <= 2) return "stable";
+  return diff > 0 ? "longer" : "shorter";
+}
+const TREND_ICONS = {
+  stable: "→",
+  longer: "↑",
+  shorter: "↓"
+};
+const TREND_COLORS = {
+  stable: "oklch(0.75 0.12 284)",
+  longer: "oklch(0.72 0.18 0)",
+  shorter: "oklch(0.82 0.15 136)"
+};
+function StatCard({
+  label,
+  value,
+  sub
+}) {
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-card rounded-2xl border border-border/50 p-3 flex flex-col items-center text-center", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-2xl font-bold text-primary", children: value }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-snug mt-0.5", children: label }),
+    sub && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-primary/70 font-medium mt-0.5", children: sub })
+  ] });
 }
 function SummaryPage() {
+  var _a2;
   const [cycles, setCycles] = reactExports.useState([]);
   const [logs, setLogs] = reactExports.useState([]);
+  const [city, setCity] = reactExports.useState("");
   reactExports.useEffect(() => {
     setCycles(getCycles());
     setLogs(getDailyLogs());
+    const p = getProfile();
+    if (p) setCity(p.city ?? "");
   }, []);
   if (cycles.length === 0) {
     return /* @__PURE__ */ jsxRuntimeExports.jsx(Layout, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
@@ -45710,20 +46865,79 @@ function SummaryPage() {
     (a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime()
   );
   const latestCycle = sortedCycles[sortedCycles.length - 1];
-  const prevCycle = sortedCycles.length > 1 ? sortedCycles[sortedCycles.length - 2] : null;
-  const latestStats = computeStats(latestCycle, null, logs);
+  const today = /* @__PURE__ */ new Date();
+  const cycleStartDate = parseISO(latestCycle.startDate);
+  const daysIntoCycle = differenceInDays(today, cycleStartDate) + 1;
   const avgLength = getAverageCycleLength(cycles);
-  const comparisonInsight = getCycleComparisonInsight(cycles);
-  const nextSteps = getNextSteps(latestStats, cycles);
-  const recentCycles = [...sortedCycles].reverse().slice(0, 5).map((c, i, arr) => {
+  const nextPeriodDate = addDays(cycleStartDate, avgLength);
+  const daysUntilNext = differenceInDays(nextPeriodDate, today);
+  const cycleLogs = getLogsInCycle(logs, latestCycle.startDate);
+  const avgPain = cycleLogs.length > 0 ? cycleLogs.reduce((s, l) => s + (l.painLevel ?? l.pain ?? 0), 0) / cycleLogs.length : null;
+  const knownLengths = sortedCycles.filter((c) => c.cycleLength).map((c) => c.cycleLength);
+  const shortestCycle = knownLengths.length > 0 ? Math.min(...knownLengths) : null;
+  const longestCycle = knownLengths.length > 0 ? Math.max(...knownLengths) : null;
+  const avgPeriodDuration = Math.round(
+    cycles.reduce((s, c) => s + c.periodDuration, 0) / cycles.length
+  );
+  const moodCounts = computeMoodCounts(cycleLogs);
+  const allMoods = [
+    "happy",
+    "calm",
+    "energetic",
+    "neutral",
+    "tired",
+    "anxious",
+    "irritable",
+    "sad"
+  ];
+  const topMoodEntry = Object.entries(moodCounts).sort(
+    (a, b) => b[1] - a[1]
+  )[0];
+  const maxMoodCount = Math.max(
+    1,
+    ...Object.values(moodCounts).map((v) => v ?? 0)
+  );
+  const symptomCounts = computeSymptomCounts(logs);
+  const topSymptoms = Object.entries(symptomCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const maxSymptomCount = ((_a2 = topSymptoms[0]) == null ? void 0 : _a2[1]) ?? 1;
+  const recentCycles = [...sortedCycles].reverse().slice(0, 6).map((c, i, arr) => {
+    var _a3;
     const nextStart = i === 0 ? null : arr[i - 1].startDate;
     const length = c.cycleLength ?? (nextStart ? differenceInDays(parseISO(nextStart), parseISO(c.startDate)) : null);
-    return { ...c, computedLength: length };
+    const prevLen = ((_a3 = arr[i + 1]) == null ? void 0 : _a3.cycleLength) ?? null;
+    return { ...c, computedLength: length, trend: getTrend(length, prevLen) };
   });
-  return /* @__PURE__ */ jsxRuntimeExports.jsx(Layout, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-5 animate-fade-in-up pb-4", children: [
+  const comparisonInsight = getCycleComparisonInsight(cycles);
+  const isIrregular = knownLengths.some((l) => l < 21 || l > 35);
+  const deviation = knownLengths.length >= 2 ? knownLengths.reduce((acc, l) => acc + Math.abs(l - avgLength), 0) / knownLengths.length : 0;
+  let recommendation = {
+    icon: "✅",
+    title: "Your cycle looks healthy!",
+    body: "Keep up the great logging habit. Consistent tracking helps you understand your unique patterns.",
+    color: "oklch(0.82 0.15 136 / 0.1)",
+    borderColor: "oklch(0.82 0.15 136)"
+  };
+  if (isIrregular || deviation > 6) {
+    recommendation = {
+      icon: "🔍",
+      title: "Some variation noticed",
+      body: "We've noticed some variation in your cycles. Consistent logging helps track your unique pattern. If irregularities persist, consider speaking with a healthcare provider.",
+      color: "oklch(0.72 0.18 0 / 0.07)",
+      borderColor: "oklch(0.72 0.18 0)"
+    };
+  } else if (cycles.length < 3) {
+    recommendation = {
+      icon: "📅",
+      title: "Keep building your history",
+      body: `Log ${3 - cycles.length} more cycle${3 - cycles.length > 1 ? "s" : ""} for accurate predictions and deeper personalized insights.`,
+      color: "oklch(0.75 0.12 284 / 0.08)",
+      borderColor: "oklch(0.75 0.12 284)"
+    };
+  }
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(Layout, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col gap-4 animate-fade-in-up pb-4", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "pt-2", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-2xl font-bold text-foreground font-display", children: "Monthly Summary" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground mt-0.5", children: "Insights from your tracked cycles" })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-2xl font-bold text-foreground font-display", children: "Cycle Summary" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground mt-0.5", children: "Your personal health overview" })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs(
       "div",
@@ -45732,26 +46946,58 @@ function SummaryPage() {
         style: {
           background: "linear-gradient(135deg, oklch(0.98 0.04 12) 0%, oklch(0.97 0.03 290 / 0.4) 100%)"
         },
-        "data-ocid": "cycle-overview",
+        "data-ocid": "current-cycle-stats",
         children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3", children: "Most Recent Cycle" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-3 gap-3", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-center", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-2xl font-bold text-primary", children: latestStats.cycleLength ?? avgLength }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-snug", children: "Cycle length" })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3", children: "Current Cycle" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-2 gap-3 mb-3", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-card/70 rounded-xl p-3", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "Started" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold text-foreground text-sm mt-0.5", children: format(cycleStartDate, "MMM d, yyyy") })
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-center", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-2xl font-bold text-primary", children: latestStats.periodDuration }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-snug", children: "Period days" })
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-card/70 rounded-xl p-3", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "Day into Cycle" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "font-bold text-primary text-xl mt-0.5", children: [
+                "Day ",
+                daysIntoCycle
+              ] })
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-center", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-2xl font-bold text-primary", children: cycles.length }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground leading-snug", children: "Cycles logged" })
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-card/70 rounded-xl p-3", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "Next Period in" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold text-foreground text-sm mt-0.5", children: daysUntilNext > 0 ? `~${daysUntilNext} days` : daysUntilNext === 0 ? "Today" : `${Math.abs(daysUntilNext)}d overdue` })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-card/70 rounded-xl p-3", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "Avg Pain This Cycle" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold text-foreground text-sm mt-0.5", children: avgPain !== null ? `${Math.round(avgPain * 10) / 10}/10` : "No logs yet" })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between bg-card/70 rounded-xl px-3 py-2.5", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground", children: "Logs this cycle" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "font-semibold text-primary text-sm", children: [
+              cycleLogs.length,
+              " ",
+              cycleLogs.length === 1 ? "entry" : "entries"
             ] })
           ] })
         ]
       }
     ),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { "data-ocid": "overall-stats", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2.5", children: "Overall Stats" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-2 gap-2.5", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(StatCard, { label: "Total Cycles Logged", value: cycles.length }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(StatCard, { label: "Avg Cycle Length", value: `${avgLength}d` }),
+        shortestCycle !== null && /* @__PURE__ */ jsxRuntimeExports.jsx(StatCard, { label: "Shortest Cycle", value: `${shortestCycle}d` }),
+        longestCycle !== null && /* @__PURE__ */ jsxRuntimeExports.jsx(StatCard, { label: "Longest Cycle", value: `${longestCycle}d` }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          StatCard,
+          {
+            label: "Avg Period Duration",
+            value: `${avgPeriodDuration}d`
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(StatCard, { label: "Total Logs", value: logs.length })
+      ] })
+    ] }),
     comparisonInsight && /* @__PURE__ */ jsxRuntimeExports.jsxs(
       "div",
       {
@@ -45776,61 +47022,88 @@ function SummaryPage() {
               }
             )
           ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-foreground/85 leading-relaxed", children: comparisonInsight }),
-          prevCycle && latestCycle.cycleLength && prevCycle.cycleLength && /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground mt-1.5", children: [
-            "Because your last cycle was ",
-            latestCycle.cycleLength,
-            " days compared to ",
-            prevCycle.cycleLength,
-            " days previously, this difference is highlighted for your awareness."
-          ] })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-foreground/85 leading-relaxed", children: comparisonInsight })
         ]
       }
     ),
-    latestStats.topMood && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(
       "div",
       {
-        className: "rounded-2xl p-4 border border-border/40",
-        style: { background: "oklch(0.75 0.12 284 / 0.08)" },
+        className: "bg-card rounded-2xl border border-border/50 p-4",
         "data-ocid": "mood-summary",
         children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-sm font-semibold text-foreground mb-2.5", children: "Mood Pattern" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-3xl", children: MOOD_ICONS[latestStats.topMood[0]] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "font-semibold text-foreground text-sm", children: [
-                MOOD_LABELS[latestStats.topMood[0]].replace(new RegExp("\\s*\\p{Emoji}", "u"), "").trim(),
-                " ",
-                "was most frequent"
-              ] }),
-              /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground", children: [
-                "Logged ",
-                latestStats.topMood[1],
-                " time",
-                latestStats.topMood[1] !== 1 ? "s" : "",
-                " this cycle"
-              ] })
-            ] })
-          ] })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3", children: "Mood Breakdown" }),
+          topMoodEntry ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs(
+              "div",
+              {
+                className: "flex items-center gap-3 mb-3 p-2.5 rounded-xl",
+                style: { background: "oklch(0.75 0.12 284 / 0.08)" },
+                children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-2xl", children: MOOD_ICONS[topMoodEntry[0]] }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "font-semibold text-foreground text-sm", children: [
+                      MOOD_LABELS[topMoodEntry[0]],
+                      " was most frequent"
+                    ] }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground", children: [
+                      "Logged ",
+                      topMoodEntry[1],
+                      " time",
+                      topMoodEntry[1] !== 1 ? "s" : "",
+                      " this cycle"
+                    ] })
+                  ] })
+                ]
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid grid-cols-2 gap-1.5", children: allMoods.map((mood) => {
+              const count = moodCounts[mood] ?? 0;
+              const pct = Math.round(count / maxMoodCount * 100);
+              return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm w-5 shrink-0", children: MOOD_ICONS[mood] }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-1 min-w-0", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between mb-0.5", children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs text-muted-foreground truncate", children: MOOD_LABELS[mood] }),
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xs font-medium text-foreground ml-1 shrink-0", children: count })
+                  ] }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "h-1 rounded-full bg-muted overflow-hidden", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+                    "div",
+                    {
+                      className: "h-full rounded-full transition-smooth",
+                      style: {
+                        width: `${pct}%`,
+                        background: MOOD_COLORS[mood]
+                      }
+                    }
+                  ) })
+                ] })
+              ] }, mood);
+            }) })
+          ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground text-center py-3", children: "No mood data logged yet for this cycle." })
         ]
       }
     ),
-    latestStats.topSymptoms.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    topSymptoms.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs(
       "div",
       {
         className: "bg-card rounded-2xl border border-border/50 p-4",
         "data-ocid": "symptom-summary",
         children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3 text-xs", children: "Most Reported Symptoms" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-col gap-2.5", children: latestStats.topSymptoms.map(([symptom, count]) => {
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3", children: "Top Symptoms" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-col gap-3", children: topSymptoms.map(([symptom, count]) => {
             const label = SYMPTOM_LABELS[symptom] ?? symptom.replace(/_/g, " ");
+            const icon = SYMPTOM_ICONS[symptom] ?? "●";
             const pct = Math.min(
               100,
-              Math.round(count / (latestStats.logsCount || 1) * 100)
+              Math.round(count / maxSymptomCount * 100)
             );
             return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
               /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between mb-1", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm text-foreground capitalize", children: label }),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm", children: icon }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm text-foreground capitalize font-medium", children: label })
+                ] }),
                 /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-xs text-muted-foreground", children: [
                   count,
                   "× logged"
@@ -45851,70 +47124,40 @@ function SummaryPage() {
         ]
       }
     ),
-    latestStats.avgPain !== null && /* @__PURE__ */ jsxRuntimeExports.jsxs(
-      "div",
-      {
-        className: "rounded-2xl p-4 border border-border/40",
-        style: { background: "oklch(0.82 0.15 136 / 0.1)" },
-        "data-ocid": "pain-summary",
-        children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-sm font-semibold text-foreground mb-1", children: "Average Pain Level" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-end gap-1.5", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-3xl font-bold text-foreground", children: latestStats.avgPain }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground mb-0.5", children: "/10" })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground mt-0.5", children: [
-            "Across ",
-            latestStats.logsCount,
-            " logged day",
-            latestStats.logsCount !== 1 ? "s" : ""
-          ] })
-        ]
-      }
-    ),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs(
-      "div",
-      {
-        className: "bg-card rounded-2xl border border-border/50 p-4 border-l-4",
-        style: { borderLeftColor: "oklch(0.72 0.18 0)" },
-        "data-ocid": "next-steps",
-        children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-sm font-semibold text-foreground mb-3", children: "💡 Suggested Next Steps" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "flex flex-col gap-2.5", children: nextSteps.map((step) => /* @__PURE__ */ jsxRuntimeExports.jsxs("li", { className: "flex items-start gap-2.5", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-base leading-none mt-0.5", children: step.icon }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground leading-relaxed", children: step.text })
-          ] }, step.text)) })
-        ]
-      }
-    ),
     recentCycles.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs(
       "div",
       {
         className: "bg-card rounded-2xl border border-border/50 overflow-hidden",
-        "data-ocid": "cycle-history",
+        "data-ocid": "cycle-timeline",
         children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "px-4 pt-4 pb-2", children: /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-xs font-semibold text-muted-foreground uppercase tracking-wider", children: "Cycle History" }) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("table", { className: "w-full text-sm", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("thead", { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("tr", { className: "border-t border-border/50", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("th", { className: "text-left px-4 py-2.5 text-xs font-semibold text-muted-foreground", children: "Start Date" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("th", { className: "text-center px-3 py-2.5 text-xs font-semibold text-muted-foreground", children: "Length" }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("th", { className: "text-center px-3 py-2.5 text-xs font-semibold text-muted-foreground", children: "Period" })
-            ] }) }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("tbody", { children: recentCycles.map((cycle, i) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
-              "tr",
-              {
-                className: "border-t border-border/30",
-                style: {
-                  background: i === 0 ? "oklch(0.72 0.18 0 / 0.05)" : void 0
-                },
-                "data-ocid": `cycle-row-${i}`,
-                children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("td", { className: "px-4 py-2.5 text-foreground font-medium text-xs", children: [
-                    format(parseISO(cycle.startDate), "MMM d, yyyy"),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "px-4 pt-4 pb-2", children: /* @__PURE__ */ jsxRuntimeExports.jsx("h3", { className: "text-xs font-semibold text-muted-foreground uppercase tracking-wider", children: "Past Cycles Timeline" }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "divide-y divide-border/30", children: recentCycles.map((cycle, i) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "div",
+            {
+              className: "px-4 py-3 flex items-center gap-3",
+              style: {
+                background: i === 0 ? "oklch(0.72 0.18 0 / 0.04)" : void 0
+              },
+              "data-ocid": `cycle-row-${i}`,
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "div",
+                  {
+                    className: "w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold shrink-0",
+                    style: {
+                      background: i === 0 ? "oklch(0.72 0.18 0 / 0.15)" : "oklch(0.93 0.04 50)",
+                      color: i === 0 ? "oklch(0.5 0.18 0)" : "oklch(0.45 0.04 50)"
+                    },
+                    children: sortedCycles.length - i
+                  }
+                ),
+                /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex-1 min-w-0", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1.5", children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-semibold text-foreground", children: format(parseISO(cycle.startDate), "MMM d, yyyy") }),
                     i === 0 && /* @__PURE__ */ jsxRuntimeExports.jsx(
                       "span",
                       {
-                        className: "ml-1.5 text-xs px-1.5 py-0.5 rounded-full",
+                        className: "text-xs px-1.5 py-0.5 rounded-full",
                         style: {
                           background: "oklch(0.72 0.18 0 / 0.15)",
                           color: "oklch(0.5 0.18 0)"
@@ -45923,16 +47166,87 @@ function SummaryPage() {
                       }
                     )
                   ] }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsx("td", { className: "px-3 py-2.5 text-center text-foreground text-xs", children: cycle.computedLength != null ? `${cycle.computedLength}d` : "—" }),
-                  /* @__PURE__ */ jsxRuntimeExports.jsxs("td", { className: "px-3 py-2.5 text-center text-foreground text-xs", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-xs text-muted-foreground mt-0.5", children: [
+                    "Period: ",
                     cycle.periodDuration,
-                    "d"
+                    "d",
+                    cycle.computedLength != null ? ` · Cycle: ${cycle.computedLength}d` : ""
                   ] })
-                ]
-              },
-              cycle.id
-            )) })
+                ] }),
+                cycle.computedLength != null && /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "div",
+                  {
+                    className: "text-lg font-bold shrink-0",
+                    style: { color: TREND_COLORS[cycle.trend] },
+                    title: cycle.trend,
+                    "aria-label": `Trend: ${cycle.trend}`,
+                    children: TREND_ICONS[cycle.trend]
+                  }
+                )
+              ]
+            },
+            cycle.id
+          )) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "px-4 py-2 border-t border-border/30 flex items-center gap-3", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1.5 text-xs text-muted-foreground", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: TREND_COLORS.stable }, children: "→" }),
+              " Stable"
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1.5 text-xs text-muted-foreground", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: TREND_COLORS.longer }, children: "↑" }),
+              " Longer"
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-1.5 text-xs text-muted-foreground", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { color: TREND_COLORS.shorter }, children: "↓" }),
+              " Shorter"
+            ] })
           ] })
+        ]
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "div",
+      {
+        className: "rounded-2xl p-4 border-l-4",
+        style: {
+          background: recommendation.color,
+          borderLeftColor: recommendation.borderColor
+        },
+        "data-ocid": "recommendations",
+        children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start gap-3", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-xl shrink-0", children: recommendation.icon }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold text-foreground text-sm", children: recommendation.title }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground leading-relaxed mt-0.5", children: recommendation.body })
+          ] })
+        ] })
+      }
+    ),
+    city && (isIrregular || deviation > 6) && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "div",
+      {
+        className: "rounded-2xl p-4 border border-border/50",
+        style: { background: "oklch(0.75 0.12 284 / 0.07)" },
+        "data-ocid": "doctor-suggestion",
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-semibold text-foreground mb-1", children: "🩺 Consider a Checkup" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-sm text-muted-foreground leading-relaxed mb-3", children: [
+            "Consider consulting a gynecologist in",
+            " ",
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-semibold text-foreground", children: city }),
+            " for a routine wellness checkup."
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "a",
+            {
+              href: `https://www.google.com/search?q=gynecologist+near+me+${encodeURIComponent(city)}`,
+              target: "_blank",
+              rel: "noopener noreferrer",
+              "data-ocid": "find-doctors-link",
+              className: "inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline",
+              children: "Find nearby doctors →"
+            }
+          )
         ]
       }
     ),
@@ -46174,6 +47488,13 @@ const settingsRoute = createRoute({
   path: "/settings",
   component: SettingsPage
 });
+const gamesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/games",
+  beforeLoad: () => {
+    throw redirect({ to: "/learn" });
+  }
+});
 const routeTree = rootRoute.addChildren([
   indexRoute,
   onboardingRoute,
@@ -46189,7 +47510,8 @@ const routeTree = rootRoute.addChildren([
   normalRoute,
   summaryRoute,
   settingsRoute,
-  insightsRoute
+  insightsRoute,
+  gamesRoute
 ]);
 const router = createRouter({ routeTree });
 function App() {

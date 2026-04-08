@@ -119,6 +119,15 @@ const settingsRoute = createRoute({
   component: SettingsPage,
 });
 
+// /games redirects to /learn (games & rewards combined)
+const gamesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/games",
+  beforeLoad: () => {
+    throw redirect({ to: "/learn" });
+  },
+});
+
 const routeTree = rootRoute.addChildren([
   indexRoute,
   onboardingRoute,
@@ -135,6 +144,7 @@ const routeTree = rootRoute.addChildren([
   summaryRoute,
   settingsRoute,
   insightsRoute,
+  gamesRoute,
 ]);
 
 const router = createRouter({ routeTree });

@@ -1,298 +1,128 @@
-import { useNavigate } from "@tanstack/react-router";
-import { format } from "date-fns";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
-  BarChart2,
+  AlertTriangle,
   Brain,
-  Calendar,
-  GraduationCap,
+  CalendarDays,
+  ClipboardList,
   Heart,
-  Info,
-  MapPin,
+  HelpCircle,
   MessageCircle,
-  Pencil,
   ShoppingBag,
   Sparkles,
+  Trophy,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Layout } from "../components/Layout";
 import {
   getCurrentPhaseInfo,
-  getCycleComparisonInsight,
   getCycleDelayDays,
+  getDailyMessage,
 } from "../lib/cycleUtils";
 import { getCycles, getProfile } from "../lib/storage";
-import type { CyclePhaseInfo } from "../types";
+import type { CyclePhase } from "../types";
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
+// ── Quick Actions ─────────────────────────────────────────────────────────────
 
-function getGreeting(name: string): string {
-  const hour = new Date().getHours();
-  if (hour < 12) return `Good morning, ${name}`;
-  if (hour < 17) return `Good afternoon, ${name}`;
-  return `Good evening, ${name}`;
-}
-
-const PHASE_ICON: Record<string, string> = {
-  menstrual: "🌸",
-  follicular: "🌱",
-  ovulation: "✨",
-  luteal: "🌙",
-};
-
-const PHASE_BG_CLASS: Record<string, string> = {
-  menstrual: "phase-menstrual-bg phase-menstrual-border",
-  follicular: "phase-follicular-bg phase-follicular-border",
-  ovulation: "phase-ovulation-bg phase-ovulation-border",
-  luteal: "phase-luteal-bg phase-luteal-border",
-};
-
-const PHASE_DOT_CLASS: Record<string, string> = {
-  menstrual: "bg-[oklch(0.55_0.22_25)]",
-  follicular: "bg-[oklch(0.72_0.18_0)]",
-  ovulation: "bg-[oklch(0.6_0.12_290)]",
-  luteal: "bg-[oklch(0.65_0.1_145)]",
-};
-
-// ── Quick-access card data ────────────────────────────────────────────────────
-
-interface QuickCard {
-  id: string;
-  label: string;
-  description: string;
+interface QuickAction {
+  to: string;
   icon: React.ReactNode;
-  route: string;
-  accent: string;
+  label: string;
+  gradient: string;
+  ocid: string;
 }
 
-const QUICK_CARDS: QuickCard[] = [
+const QUICK_ACTIONS: QuickAction[] = [
   {
-    id: "insights",
-    label: "AI Insights",
-    description: "Smart analytics & predictions",
-    icon: <Brain className="w-5 h-5" />,
-    route: "/insights",
-    accent: "bg-[oklch(0.55_0.22_25/0.1)] text-[oklch(0.5_0.2_25)]",
-  },
-  {
-    id: "calendar",
+    to: "/calendar",
+    icon: <CalendarDays size={20} />,
     label: "Calendar",
-    description: "View and track your cycle",
-    icon: <Calendar className="w-5 h-5" />,
-    route: "/calendar",
-    accent: "bg-[oklch(0.55_0.22_25/0.1)] text-[oklch(0.5_0.2_25)]",
+    gradient:
+      "linear-gradient(135deg, oklch(0.97 0.03 355) 0%, oklch(0.95 0.05 10) 100%)",
+    ocid: "dash-action-calendar",
   },
   {
-    id: "log",
+    to: "/log",
+    icon: <ClipboardList size={20} />,
     label: "Log Today",
-    description: "Record symptoms & mood",
-    icon: <Pencil className="w-5 h-5" />,
-    route: "/log",
-    accent: "bg-[oklch(0.72_0.18_0/0.12)] text-[oklch(0.58_0.16_0)]",
+    gradient:
+      "linear-gradient(135deg, oklch(0.97 0.04 57) 0%, oklch(0.95 0.06 45) 100%)",
+    ocid: "dash-action-log",
   },
   {
-    id: "normal",
+    to: "/insights",
+    icon: <Brain size={20} />,
+    label: "AI Insights",
+    gradient:
+      "linear-gradient(135deg, oklch(0.96 0.04 284) 0%, oklch(0.94 0.06 270) 100%)",
+    ocid: "dash-action-insights",
+  },
+  {
+    to: "/normal",
+    icon: <HelpCircle size={20} />,
     label: "Is This Normal?",
-    description: "Analyze your patterns",
-    icon: <Heart className="w-5 h-5" />,
-    route: "/normal",
-    accent: "bg-[oklch(0.6_0.12_290/0.12)] text-[oklch(0.5_0.14_290)]",
+    gradient:
+      "linear-gradient(135deg, oklch(0.96 0.04 136) 0%, oklch(0.94 0.06 120) 100%)",
+    ocid: "dash-action-normal",
   },
   {
-    id: "selfcare",
+    to: "/selfcare",
+    icon: <Heart size={20} />,
     label: "Self-Care",
-    description: "Phase-based wellness tips",
-    icon: <Sparkles className="w-5 h-5" />,
-    route: "/selfcare",
-    accent: "bg-[oklch(0.82_0.15_136/0.12)] text-[oklch(0.5_0.15_136)]",
+    gradient:
+      "linear-gradient(135deg, oklch(0.97 0.05 12) 0%, oklch(0.95 0.07 0) 100%)",
+    ocid: "dash-action-selfcare",
   },
   {
-    id: "chatbot",
-    label: "Chatbot",
-    description: "Ask health questions",
-    icon: <MessageCircle className="w-5 h-5" />,
-    route: "/chatbot",
-    accent: "bg-[oklch(0.75_0.12_284/0.12)] text-[oklch(0.5_0.14_284)]",
+    to: "/chatbot",
+    icon: <MessageCircle size={20} />,
+    label: "Chat with Cyra",
+    gradient:
+      "linear-gradient(135deg, oklch(0.96 0.04 220) 0%, oklch(0.94 0.06 200) 100%)",
+    ocid: "dash-action-chat",
   },
   {
-    id: "store",
-    label: "Store",
-    description: "Wellness products",
-    icon: <ShoppingBag className="w-5 h-5" />,
-    route: "/store",
-    accent: "bg-[oklch(0.68_0.14_80/0.12)] text-[oklch(0.5_0.12_80)]",
+    to: "/store",
+    icon: <ShoppingBag size={20} />,
+    label: "Shop Wellness",
+    gradient:
+      "linear-gradient(135deg, oklch(0.97 0.04 82) 0%, oklch(0.95 0.06 70) 100%)",
+    ocid: "dash-action-store",
   },
   {
-    id: "learn",
-    label: "Learn",
-    description: "Earn points with quizzes",
-    icon: <GraduationCap className="w-5 h-5" />,
-    route: "/learn",
-    accent: "bg-[oklch(0.72_0.18_0/0.1)] text-[oklch(0.55_0.18_20)]",
-  },
-  {
-    id: "support",
-    label: "Support",
-    description: "Find nearby care",
-    icon: <MapPin className="w-5 h-5" />,
-    route: "/support",
-    accent: "bg-[oklch(0.55_0.22_25/0.08)] text-[oklch(0.48_0.18_25)]",
-  },
-  {
-    id: "summary",
-    label: "Monthly Summary",
-    description: "Cycle patterns & insights",
-    icon: <BarChart2 className="w-5 h-5" />,
-    route: "/summary",
-    accent: "bg-[oklch(0.75_0.12_284/0.12)] text-[oklch(0.5_0.14_284)]",
+    to: "/learn",
+    icon: <Trophy size={20} />,
+    label: "Learn & Earn",
+    gradient:
+      "linear-gradient(135deg, oklch(0.97 0.05 45) 0%, oklch(0.94 0.07 30) 100%)",
+    ocid: "dash-action-learn",
   },
 ];
 
-// ── Sub-components ────────────────────────────────────────────────────────────
+// ── Phase color helpers ────────────────────────────────────────────────────────
 
-function PhaseCard({ info }: { info: CyclePhaseInfo }) {
-  const bgBorder = PHASE_BG_CLASS[info.phase] ?? "";
-  const dotClass = PHASE_DOT_CLASS[info.phase] ?? "bg-primary";
-  const icon = PHASE_ICON[info.phase] ?? "🌸";
+const PHASE_ACCENT: Record<CyclePhase, string> = {
+  menstrual: "oklch(0.55 0.22 28)",
+  follicular: "oklch(0.62 0.18 5)",
+  ovulation: "oklch(0.60 0.14 284)",
+  luteal: "oklch(0.60 0.12 82)",
+};
 
-  return (
-    <div
-      className={`rounded-2xl border p-4 ${bgBorder} card-elevated animate-fade-in-up`}
-      data-ocid="phase-card"
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <span
-              className={`w-2.5 h-2.5 rounded-full ${dotClass} flex-shrink-0`}
-            />
-            <span className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-              {info.label}
-            </span>
-          </div>
-          <p className="text-sm font-medium text-foreground leading-snug">
-            {info.message}
-          </p>
-          {info.daysUntilNext > 0 && (
-            <p className="text-xs text-muted-foreground mt-2">
-              Next period in{" "}
-              <span className="font-semibold text-foreground">
-                {info.daysUntilNext} day{info.daysUntilNext !== 1 ? "s" : ""}
-              </span>
-            </p>
-          )}
-        </div>
-        <span className="text-2xl flex-shrink-0" aria-hidden>
-          {icon}
-        </span>
-      </div>
+const PHASE_GRADIENT_BG: Record<CyclePhase, string> = {
+  menstrual:
+    "linear-gradient(135deg, oklch(0.98 0.025 355) 0%, oklch(0.96 0.04 15) 100%)",
+  follicular:
+    "linear-gradient(135deg, oklch(0.99 0.015 55) 0%, oklch(0.97 0.03 10) 100%)",
+  ovulation:
+    "linear-gradient(135deg, oklch(0.97 0.03 284) 0%, oklch(0.95 0.05 270) 100%)",
+  luteal:
+    "linear-gradient(135deg, oklch(0.97 0.03 82) 0%, oklch(0.95 0.05 70) 100%)",
+};
 
-      {/* Why? reasoning */}
-      <div className="mt-3 pt-3 border-t border-current/10 flex items-start gap-2">
-        <Info className="w-3.5 h-3.5 flex-shrink-0 mt-0.5 text-muted-foreground" />
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          Based on your last logged cycle start and today's date, you are
-          approximately on{" "}
-          <span className="font-medium text-foreground">
-            day {info.dayInCycle}
-          </span>{" "}
-          of your cycle.
-        </p>
-      </div>
-    </div>
-  );
-}
-
-function DelayCard({ delayDays }: { delayDays: number }) {
-  return (
-    <div
-      className="rounded-2xl border border-[oklch(0.72_0.18_0/0.3)] bg-[oklch(0.72_0.18_0/0.08)] p-4 card-elevated animate-fade-in-up"
-      data-ocid="delay-card"
-    >
-      <div className="flex items-start gap-3">
-        <span className="text-xl flex-shrink-0" aria-hidden>
-          🌿
-        </span>
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-foreground mb-1">
-            Cycle Delay Noticed
-          </p>
-          <p className="text-sm text-muted-foreground leading-relaxed">
-            Your cycle appears delayed by{" "}
-            <span className="font-medium text-foreground">
-              {delayDays} day{delayDays !== 1 ? "s" : ""}
-            </span>
-            . This can happen due to stress, hormonal changes, or other factors.
-            If relevant to your situation, you may consider taking a pregnancy
-            test for clarity.
-          </p>
-          <p className="mt-2 text-xs text-muted-foreground italic">
-            This is informational guidance, not medical advice.
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function BaselineCard({ insight }: { insight: string }) {
-  return (
-    <div
-      className="rounded-2xl border border-border bg-card p-4 card-elevated animate-fade-in-up"
-      data-ocid="baseline-card"
-    >
-      <div className="flex items-start gap-3">
-        <div className="w-8 h-8 rounded-full bg-[oklch(0.75_0.12_284/0.15)] flex items-center justify-center flex-shrink-0">
-          <span className="text-sm" aria-hidden>
-            📊
-          </span>
-        </div>
-        <div className="min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-1">
-            Personal Baseline
-          </p>
-          <p className="text-sm text-foreground leading-relaxed">{insight}</p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function QuickAccessGrid() {
-  const navigate = useNavigate();
-
-  const handleNav = useCallback(
-    (route: string) => {
-      navigate({ to: route });
-    },
-    [navigate],
-  );
-
-  return (
-    <div className="grid grid-cols-2 gap-3" data-ocid="quick-access-grid">
-      {QUICK_CARDS.map((card, idx) => (
-        <button
-          key={card.id}
-          type="button"
-          data-ocid={`quick-card-${card.id}`}
-          onClick={() => handleNav(card.route)}
-          className="rounded-2xl bg-card border border-border p-4 text-left transition-smooth hover:scale-[1.02] hover:shadow-md active:scale-[0.98] card-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          style={{ animationDelay: `${idx * 60}ms` }}
-        >
-          <div
-            className={`w-9 h-9 rounded-xl flex items-center justify-center mb-3 ${card.accent}`}
-          >
-            {card.icon}
-          </div>
-          <p className="font-semibold text-sm text-foreground leading-tight mb-0.5">
-            {card.label}
-          </p>
-          <p className="text-xs text-muted-foreground leading-tight line-clamp-2">
-            {card.description}
-          </p>
-        </button>
-      ))}
-    </div>
-  );
+function getGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
 }
 
 // ── Page ──────────────────────────────────────────────────────────────────────
@@ -300,8 +130,10 @@ function QuickAccessGrid() {
 export default function DashboardPage() {
   const navigate = useNavigate();
   const [profile] = useState(() => getProfile());
-  const [cycles] = useState(() => getCycles());
-  const [now] = useState(() => new Date());
+  const cycles = useMemo(() => getCycles(), []);
+  const phaseInfo = useMemo(() => getCurrentPhaseInfo(cycles), [cycles]);
+  const delayDays = useMemo(() => getCycleDelayDays(cycles), [cycles]);
+  const dailyMsg = useMemo(() => getDailyMessage(), []);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -313,86 +145,269 @@ export default function DashboardPage() {
     return () => clearTimeout(t);
   }, [profile, navigate]);
 
-  const greeting = useMemo(
-    () => (profile ? getGreeting(profile.name) : "Hello"),
-    [profile],
-  );
-
-  const todayFormatted = useMemo(
-    () => format(now, "EEEE, MMMM d, yyyy"),
-    [now],
-  );
-
-  const phaseInfo: CyclePhaseInfo | null = useMemo(
-    () => getCurrentPhaseInfo(cycles),
-    [cycles],
-  );
-
-  const delayDays = useMemo(() => getCycleDelayDays(cycles), [cycles]);
-
-  const baselineInsight = useMemo(
-    () => getCycleComparisonInsight(cycles),
-    [cycles],
-  );
-
   if (!profile) return null;
+
+  const firstName = profile.name?.split(" ")[0] ?? "there";
+  const greeting = getGreeting();
+  const isExpecting = profile.lifeStage === "expecting";
 
   return (
     <Layout>
       <div
-        className={`space-y-5 transition-smooth ${visible ? "opacity-100" : "opacity-0"}`}
+        className={`space-y-4 transition-smooth ${visible ? "opacity-100" : "opacity-0"}`}
       >
-        {/* ── Header ── */}
-        <header className="pt-2 pb-1">
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-widest mb-1">
-            {todayFormatted}
-          </p>
-          <h1
-            className="text-2xl font-display font-bold text-foreground"
-            data-ocid="greeting"
+        {/* ── Greeting header ── */}
+        <div className="pt-4 pb-1 flex items-start justify-between">
+          <div className="min-w-0">
+            <p className="text-sm text-muted-foreground font-medium">
+              {greeting} 🌸
+            </p>
+            <h1
+              className="text-2xl font-bold text-foreground truncate mt-0.5"
+              style={{ fontFamily: "var(--font-display)" }}
+              data-ocid="dash-greeting"
+            >
+              {firstName}
+            </h1>
+          </div>
+          <Link
+            to="/settings"
+            className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition-smooth hover:opacity-80 flex-shrink-0 ml-3 text-white"
+            style={{
+              background:
+                "linear-gradient(135deg, oklch(0.72 0.18 5) 0%, oklch(0.55 0.22 28) 100%)",
+            }}
+            aria-label="Open settings"
+            data-ocid="dash-avatar"
           >
-            {greeting} 👋
-          </h1>
-        </header>
+            {firstName.charAt(0).toUpperCase()}
+          </Link>
+        </div>
 
-        {/* ── Cycle phase insight ── */}
-        {phaseInfo ? (
-          <PhaseCard info={phaseInfo} />
-        ) : (
+        {/* ── Delay Alert ── */}
+        {delayDays > 5 && (
           <div
-            className="rounded-2xl border border-dashed border-border bg-card/60 p-5 text-center card-elevated animate-fade-in"
-            data-ocid="no-cycle-prompt"
+            className="rounded-2xl px-4 py-3.5 border animate-fade-in"
+            style={{
+              background: "oklch(0.97 0.04 75 / 0.5)",
+              borderColor: "oklch(0.75 0.12 75 / 0.45)",
+            }}
+            data-ocid="dash-delay-alert"
           >
-            <span className="text-3xl block mb-2" aria-hidden>
-              🗓️
-            </span>
-            <p className="text-sm font-semibold text-foreground mb-1">
-              Start tracking your cycle on the Calendar
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Tap Calendar below to log your first day and unlock personalised
-              insights.
-            </p>
+            <div className="flex items-start gap-3">
+              <AlertTriangle
+                size={17}
+                style={{
+                  color: "oklch(0.58 0.14 75)",
+                  marginTop: 2,
+                  flexShrink: 0,
+                }}
+              />
+              <div className="min-w-0">
+                <p
+                  className="text-sm font-semibold"
+                  style={{ color: "oklch(0.42 0.1 75)" }}
+                >
+                  Your cycle appears to be a little late
+                </p>
+                <p
+                  className="text-xs mt-0.5 leading-relaxed"
+                  style={{ color: "oklch(0.52 0.08 75)" }}
+                >
+                  {isExpecting
+                    ? `It's been about ${delayDays} days since your expected date. Consider checking in with your doctor.`
+                    : `This can happen due to stress, changes in routine, or other lifestyle factors. Consider logging how you're feeling.`}
+                </p>
+                <Link
+                  to="/log"
+                  className="text-xs font-semibold mt-1.5 inline-block underline underline-offset-2"
+                  style={{ color: "oklch(0.52 0.12 75)" }}
+                  data-ocid="dash-delay-log-link"
+                >
+                  Log how you're feeling →
+                </Link>
+              </div>
+            </div>
           </div>
         )}
 
-        {/* ── Delay warning (>= 5 days overdue) ── */}
-        {delayDays >= 5 && <DelayCard delayDays={delayDays} />}
+        {/* ── Phase Card ── */}
+        {phaseInfo ? (
+          <div
+            className="rounded-2xl p-5 border card-premium animate-fade-in-up"
+            style={{
+              background: PHASE_GRADIENT_BG[phaseInfo.phase],
+              borderColor: `${PHASE_ACCENT[phaseInfo.phase].replace(")", " / 0.3)")}`,
+            }}
+            data-ocid="dash-phase-card"
+          >
+            <div className="flex items-start justify-between mb-3 gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-xl">{phaseInfo.emoji}</span>
+                  <span
+                    className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full"
+                    style={{
+                      background: `${PHASE_ACCENT[phaseInfo.phase].slice(0, -1)} / 0.12)`,
+                      color: PHASE_ACCENT[phaseInfo.phase],
+                    }}
+                  >
+                    {phaseInfo.phase} phase
+                  </span>
+                </div>
+                <h2
+                  className="text-lg font-bold text-foreground"
+                  style={{ fontFamily: "var(--font-display)" }}
+                >
+                  Day {phaseInfo.dayOfCycle} of your cycle
+                </h2>
+              </div>
+              <div
+                className="text-right rounded-xl px-3 py-2 flex-shrink-0"
+                style={{
+                  background: `${PHASE_ACCENT[phaseInfo.phase].slice(0, -1)} / 0.1)`,
+                }}
+              >
+                <p
+                  className="text-2xl font-bold"
+                  style={{ color: PHASE_ACCENT[phaseInfo.phase] }}
+                >
+                  {phaseInfo.daysUntilNextPeriod}
+                </p>
+                <p className="text-[10px] text-muted-foreground font-medium leading-tight">
+                  days to
+                  <br />
+                  next cycle
+                </p>
+              </div>
+            </div>
 
-        {/* ── Personal baseline (2+ cycles) ── */}
-        {baselineInsight && <BaselineCard insight={baselineInsight} />}
+            <p className="text-sm text-muted-foreground leading-relaxed mb-3">
+              {phaseInfo.message}
+            </p>
 
-        {/* ── Quick-access grid ── */}
-        <section>
-          <h2 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">
+            <div className="flex gap-2 flex-wrap">
+              <Link
+                to="/calendar"
+                className="text-xs font-semibold px-3 py-1.5 rounded-xl transition-smooth"
+                style={{
+                  background: `${PHASE_ACCENT[phaseInfo.phase].slice(0, -1)} / 0.12)`,
+                  color: PHASE_ACCENT[phaseInfo.phase],
+                }}
+                data-ocid="dash-phase-calendar-link"
+              >
+                View Calendar
+              </Link>
+              <Link
+                to="/selfcare"
+                className="text-xs font-semibold px-3 py-1.5 rounded-xl transition-smooth"
+                style={{
+                  background: `${PHASE_ACCENT[phaseInfo.phase].slice(0, -1)} / 0.12)`,
+                  color: PHASE_ACCENT[phaseInfo.phase],
+                }}
+                data-ocid="dash-phase-selfcare-link"
+              >
+                Self-Care Tips
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div
+            className="rounded-2xl p-5 border card-elevated animate-fade-in-up text-center"
+            style={{
+              background: "oklch(0.98 0.025 355)",
+              borderColor: "oklch(0.72 0.18 5 / 0.25)",
+              borderStyle: "dashed",
+            }}
+            data-ocid="dash-phase-empty"
+          >
+            <span className="text-4xl block mb-2">🌸</span>
+            <p className="font-semibold text-foreground mb-1">
+              Start tracking your cycle
+            </p>
+            <p className="text-sm text-muted-foreground mb-4">
+              Log your first period to unlock personalized phase insights,
+              predictions, and wellness tips.
+            </p>
+            <Link
+              to="/calendar"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold px-5 py-2.5 rounded-xl text-white transition-smooth"
+              style={{
+                background:
+                  "linear-gradient(135deg, oklch(0.72 0.18 5) 0%, oklch(0.55 0.22 28) 100%)",
+              }}
+              data-ocid="dash-start-tracking"
+            >
+              <CalendarDays size={15} />
+              Open Calendar
+            </Link>
+          </div>
+        )}
+
+        {/* ── Daily Message Card ── */}
+        <div
+          className="rounded-2xl p-4 border card-elevated animate-fade-in"
+          style={{
+            background:
+              "linear-gradient(135deg, oklch(0.98 0.025 57) 0%, oklch(0.97 0.035 50) 100%)",
+            borderColor: "oklch(0.88 0.04 57 / 0.55)",
+          }}
+          data-ocid="dash-daily-message"
+        >
+          <div className="flex items-center gap-1.5 mb-2">
+            <Sparkles size={13} style={{ color: "oklch(0.62 0.18 5)" }} />
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Daily Inspiration
+            </span>
+          </div>
+          <p className="text-sm font-semibold text-foreground italic mb-2 leading-relaxed">
+            "{dailyMsg.thought}"
+          </p>
+          <div
+            className="rounded-xl p-2.5 flex items-start gap-2"
+            style={{ background: "oklch(0.72 0.18 5 / 0.07)" }}
+          >
+            <span className="text-sm flex-shrink-0 mt-0.5">💡</span>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              {dailyMsg.tip}
+            </p>
+          </div>
+        </div>
+
+        {/* ── Quick Actions Grid ── */}
+        <section data-ocid="dash-quick-actions">
+          <h3 className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-3">
             Quick Access
-          </h2>
-          <QuickAccessGrid />
+          </h3>
+          <div className="grid grid-cols-4 gap-2">
+            {QUICK_ACTIONS.map((action) => (
+              <Link
+                key={action.to}
+                to={action.to}
+                data-ocid={action.ocid}
+                className="flex flex-col items-center gap-1.5 p-2.5 rounded-2xl border border-border/30 transition-smooth hover:scale-105 hover:shadow-sm active:scale-95"
+                style={{ background: action.gradient }}
+              >
+                <span className="text-foreground/65 mt-0.5">{action.icon}</span>
+                <span className="text-[10px] font-semibold text-foreground/70 text-center leading-tight">
+                  {action.label}
+                </span>
+              </Link>
+            ))}
+          </div>
         </section>
 
-        {/* ── Disclaimer ── */}
-        <p className="text-xs text-muted-foreground text-center pb-2">
-          CyraSense offers informational guidance, not medical diagnosis.
+        {/* ── Branding footer ── */}
+        <p className="text-center text-[10px] text-muted-foreground/50 pb-2">
+          © {new Date().getFullYear()}. Built with love using{" "}
+          <a
+            href={`https://caffeine.ai?utm_source=caffeine-footer&utm_medium=referral&utm_content=${encodeURIComponent(typeof window !== "undefined" ? window.location.hostname : "")}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:text-muted-foreground transition-colors"
+          >
+            caffeine.ai
+          </a>
         </p>
       </div>
     </Layout>

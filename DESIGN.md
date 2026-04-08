@@ -1,109 +1,82 @@
-# CyraSense Design System
+# Design Brief
 
-## Aesthetic Direction
-Premium women's health companion—warm, empathetic, intelligent. Refined femininity inspired by luxury wellness brands. Never clinical or robotic. Soft rose/pink gradients on CTAs; lavender for ovulation insight; sage green for fertile windows. Clean sans-serif typography with generous rounded corners.
+## Direction
 
-## Color Palette (OKLCH)
+CyraSense — premium women's health companion with intelligent cycle tracking, empathetic guidance, and personalized wellness insights.
 
-| Name | Token | OKLCH | Hex | Usage |
-|------|-------|-------|-----|-------|
-| Primary Rose | `--primary` | 0.72 0.18 0 | #F9A8D4 | Buttons, primary actions, phase highlights |
-| Deep Rose | `--accent` | 0.55 0.22 25 | #E11D48 | Destructive, menstrual phase, high emphasis |
-| Lavender | `--chart-2` | 0.75 0.12 284 | #C4B5FD | Ovulation insight, secondary actions |
-| Sage Green | `--chart-3` | 0.82 0.15 136 | #86EFAC | Fertile window, positive states |
-| Blush Pink | `--secondary` | 0.92 0.08 12 | #FBCFE8 | Secondary cards, soft backgrounds |
-| Warm Beige | `--background` | 0.98 0.03 60 | #FDF2E9 | Main background, neutral surface |
-| Charcoal | `--foreground` | 0.18 0.04 15 | #2B2520 | Primary text, high contrast |
-| Border | `--border` | 0.92 0.04 50 | #E8DDD3 | Subtle dividers, card edges |
+## Tone
+
+Refined, warm femininity inspired by luxury wellness brands. Never clinical, always emotionally intelligent and accessible. Soft rose gradients on primary actions; lavender for ovulation; sage for fertile windows.
+
+## Differentiation
+
+Phase-aware color coding (menstrual→red, follicular→rose, ovulation→purple, luteal→sage) transforms abstract cycle data into instantly recognizable visual language, making patterns scannable at a glance.
+
+## Color Palette
+
+| Token | OKLCH | Hex | Role |
+|-------|-------|-----|------|
+| background | 0.982 0.028 57 | #FDF2E9 | Warm beige base, inviting + fatigue-reducing |
+| foreground | 0.178 0.038 12 | #2B2520 | Charcoal text, high contrast (AA+) |
+| primary | 0.722 0.182 5 | #F9A8D4 | Soft rose, CTAs + follicular phase |
+| accent | 0.548 0.218 28 | #E11D48 | Deep rose, menstrual phase + destructive |
+| secondary | 0.922 0.078 20 | #FBCFE8 | Blush pink, soft backgrounds |
+| card | 0.992 0.015 50 | #FFFFFF | Near-white, elevated surfaces |
+| chart-2 | 0.758 0.128 284 | #C4B5FD | Lavender, ovulation insights |
+| chart-3 | 0.828 0.158 136 | #86EFAC | Sage green, fertile window + positive states |
 
 ## Typography
 
-| Layer | Font | Weight | Size | Line Height | Usage |
-|-------|------|--------|------|-------------|-------|
-| Display | Space Grotesk | 600–700 | 28–42px | 1.2 | Headers, page titles, phase labels |
-| Body | Inter | 400–500 | 14–16px | 1.5 | Body text, form inputs, descriptions |
-| Mono | JetBrains Mono | 400 | 12–14px | 1.4 | Data, cycle numbers, technical info |
+- Display: Space Grotesk 600–700 — page titles, phase labels, high-emphasis headers (28–42px, lh 1.2)
+- Body: Inter 400–500 — body text, descriptions, form labels (14–16px, lh 1.5)
+- Mono: JetBrains Mono 400 — data, cycle counts, technical info (12–14px, lh 1.4)
+
+## Elevation & Depth
+
+Three-layer surface hierarchy: base (beige background), mid (white cards with `card-elevated` 2px shadow), elevated (floating actions with `card-premium` 4px shadow + gradient fill). Bottom nav floats via backdrop blur + semi-transparent background.
 
 ## Structural Zones
 
-| Zone | Background | Border | Shadow | Depth |
-|------|-----------|--------|--------|-------|
-| Header/Navigation | `bg-background` gradient to blush | `border-border` bottom | None | Surface level |
-| Content Cards | `bg-card` white/off-white | `border-border` subtle | `card-elevated` (2px offset) | +1 layer |
-| Floating Actions | `gradient-rose` (rose→blush) | None | `card-premium` (4px offset) | +2 layers |
-| Bottom Nav | `bottom-nav-blur` (12px backdrop) | `border-border/50` top | Subtle filter blur | Floating |
-| Backgrounds | Gradient beige→blush | None | None | Base |
+| Zone | Background | Border | Notes |
+|------|-----------|--------|-------|
+| Header | Beige gradient to blush | Bottom border, subtle | Always accessible, anchors top |
+| Content Sections | Alternates: white cards + muted/30% backgrounds | Subtle border or none | Card + space pattern reduces monotony |
+| Floating Nav | Backdrop blur (12px) + semi-transparent beige | Top border, 50% opacity | Fixed/sticky, z-high, always visible |
+| CTA Buttons | Rose→blush gradient (`.gradient-rose`) | None | Never plain, always optimistic |
+| Background | Soft beige with subtle warm tint | None | Gradients to blush in corners (optional) |
 
 ## Spacing & Rhythm
 
-- Base unit: 4px (Tailwind default)
-- Card padding: 20px (5 units)
-- Section gap: 24px (6 units)
-- Touch target min: 44px (11 units)
-- Phase chip padding: 12px horizontal, 6px vertical
-
-## Phase Color System
-
-| Phase | Background | Border | Text | Hue |
-|-------|-----------|--------|------|-----|
-| **Menstrual** | `phase-menstrual-bg` | `phase-menstrual-border` | `text-accent` | Deep rose (25°) |
-| **Follicular** | `phase-follicular-bg` | `phase-follicular-border` | `text-primary` | Rose (0°) |
-| **Ovulation** | `phase-ovulation-bg` | `phase-ovulation-border` | `text-accent` | Lavender (284°) |
-| **Luteal** | `phase-luteal-bg` | `phase-luteal-border` | `text-foreground` | Earth (80°) |
-| **Fertile Window** | `fertile-highlight` | — | `text-accent` | Sage (136°) |
-| **Period Days** | `period-highlight` | — | `text-foreground` | Deep rose (25°) |
+4px base unit throughout. Card padding 20px (5 units). Section gaps 24px (6 units). Touch targets ≥44px (11 units). Phase chips 12px H × 6px V. Generous whitespace supports visual hierarchy and breathing room.
 
 ## Component Patterns
 
-- **Buttons**: Rose gradient (`.gradient-rose`) with rounded-lg; hover darkens accent; active reduces opacity
-- **Cards**: White bg, border-border, `card-elevated` shadow; phase cards use theme-specific gradient
-- **Input Fields**: `bg-input` (beige), `border-input`, focus ring `ring-primary` (rose)
-- **Sliders & Ranges**: Thumb `bg-primary` rose, track `bg-muted` beige; labeled with phase color
-- **Mood Selector**: Circular buttons, toggle to `bg-primary` + `text-white` when active
-- **Symptom Chips**: Multi-select, `bg-secondary` default, active = `bg-primary`; clinical naming only
-- **Calendar Dates**: Period days = `period-highlight`, ovulation = `phase-ovulation-bg`, fertile = `fertile-highlight`
-- **Phase Chip**: Inline label, `px-3 py-1.5`, theme color bg, white text, rounded-full
-- **Floating Button** (Chatbot): `gradient-rose`, icon centered, `card-premium` shadow, hover scale 1.05
+- **Buttons**: `.gradient-rose` fill, `rounded-lg`, hover scale 1.02, active scale 0.98 + opacity 0.9
+- **Cards**: `bg-card`, `border-border`, `card-elevated` shadow, 20px padding
+- **Inputs**: `bg-input` (beige), `border-input`, focus `ring-primary` + outline
+- **Mood Selector**: Circular toggle, default `bg-secondary`, active `bg-primary` + white text
+- **Symptom Chips**: Multi-select, default `bg-secondary`, active `bg-primary`
+- **Calendar Dates**: Period `period-highlight` (red), ovulation `phase-ovulation-bg` (purple), fertile `fertile-highlight` (green)
+- **Phase Chip**: Inline label, rounded-full, phase-specific background, white text
 
-## Motion & Interaction
+## Motion
 
-- **Entrance**: `animate-fade-in-up` (0.4s ease-out) for cards, modals, page transitions
-- **Quick Fade**: `animate-fade-in` (0.3s ease-out) for UI elements, toggles
-- **Slide In**: `animate-slide-in` (0.3s ease-out) for sidebar, drawers from left
-- **Hover**: Slight scale (1.02) on interactive elements; `transition-smooth` (0.3s cubic-bezier)
-- **Active State**: Scale 0.98 (press), opacity 0.9 on buttons
-- **Respects prefers-reduced-motion**: All animations disabled if user preference set
+- Entrance: `animate-fade-in-up` (0.4s ease-out) on cards, modals, page transitions
+- Quick: `animate-fade-in` (0.3s ease-out) on toggles, UI state changes
+- Slide: `animate-slide-in` (0.3s ease-out) on drawers, sidebars
+- Hover: Scale 1.02, `transition-smooth` (0.3s cubic-bezier)
+- Respects `prefers-reduced-motion`: all animations disabled if user sets preference
 
-## Responsive Design
+## Constraints
 
-- **Mobile-first** (320px min-width)
-- **sm**: 640px (tablet)
-- **md**: 768px (small desktop)
-- **lg**: 1024px (desktop)
-- **2xl**: 1400px (large desktop)
-- Bottom nav fixed on mobile, becomes sidebar on `md:`+
-- Calendar grid: 1 column mobile → 2 cols `sm:` → 3 cols `md:` → 4 cols `lg:`
+- **No raw colors**: All colors via `oklch(var(--token))`; no hex, rgb, or arbitrary Tailwind color classes
+- **No arbitrary spacing**: Use Tailwind scale (4, 6, 8, 12, 16, 20, 24px) exclusively
+- **AA+ Contrast**: All foreground-on-background pairs exceed WCAG AA minimum
+- **Single Shadow System**: Only `.card-elevated` (2px offset) and `.card-premium` (4px offset) permitted; no bloom, glow, or neon
+- **Font Weights**: Display 600–700 only; Body 400–500; Mono 400 only
+- **Rounded Corners**: 16px default (`rounded-lg`), rarely 0 or 24px; never arbitrary radius values
+- **Light Theme Only**: No dark mode; premium aesthetic relies on warm substrate + high contrast
 
-## Light Mode Only
-App operates in light theme with warm beige substrate, rose accents, and phase-aware color coding. No dark mode implemented—premium aesthetic relies on soft gradients and high contrast against warm background.
+## Signature Detail
 
-## Signature Details
-
-1. **Gradient Rose CTAs**: Primary buttons use rose→blush gradient, unique to health domain
-2. **Phase-Coded Calendar**: Period (red), ovulation (purple), fertile (green)—visual scannability
-3. **Warm Beige Base**: Inviting, premium feel vs. cold white; reduces visual fatigue
-4. **Generous Rounded Corners** (16px): Softness + modern accessibility
-5. **Bottom Floating Nav**: Anchors interface; always accessible without scroll
-6. **Lavender Accents**: Ovulation insights highlighted separately, educational visual cue
-7. **No Clinical Sterility**: Emotionally intelligent language, warm shadows, human-centered spacing
-
-## Constraints & Quality Rules
-
-- **No raw colors**: All colors via CSS custom properties (`oklch(var(--token))`)
-- **No arbitrary classes**: Use semantic theme utilities only
-- **AA+ Contrast**: All text meets WCAG AA minimum on both backgrounds
-- **Consistent Shadows**: Only `.card-elevated` and `.card-premium` defined; no other drop shadows
-- **Font Weights**: Display 600–700 only; Body 400–500; Mono 400
-- **Animation Timing**: All transitions use `cubic-bezier(0.4, 0, 0.2, 1)` (standard ease)
-- **Touch Targets**: All interactive elements ≥44px height minimum
-- **Card Padding**: Consistent 20px padding across all card surfaces
+**Phase-coded visual system** — each cycle phase (menstrual, follicular, ovulation, luteal) mapped to a distinct color (red, rose, purple, sage) in calendar, charts, and phase cards. Users intuitively recognize patterns without reading labels — a signature design choice that elevates health tracking from clinical to human-centered.

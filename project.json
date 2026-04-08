@@ -1,28 +1,27 @@
 {
-  "overview": "CyraSense is a premium, intelligent digital health assistant for women. It features smart cycle tracking, personalized health insights, daily symptom logging, phase-based self-care recommendations, gamified health education, a wellness store, and a health chatbot — all wrapped in a warm, feminine design.",
+  "overview": "CyraSense is an intelligent, ethical women's health assistant platform that tracks menstrual cycles, analyzes health patterns, provides personalized insights, and supports wellness through self-care, gamified learning, and a wellness store — all with a warm, empathetic experience.",
   "features": [
-    "Multi-step onboarding with strict health validation",
-    "Smart cycle calendar with period, ovulation, and fertile window highlights",
-    "Daily logging: pain, mood, symptoms, and notes",
-    "Personal baseline engine comparing cycles to individual history",
-    "Is This Normal? analysis with calm, non-alarming guidance",
-    "Phase-based self-care and lifestyle recommendations",
-    "Pre-built women's health chatbot",
-    "Gamified daily learning quiz with levels and points",
-    "Wellness product store with cart and checkout UI",
-    "Monthly cycle summaries with pattern insights",
-    "City-based healthcare support with Google Maps integration",
-    "Settings with profile editing and logout"
+    "Smart cycle tracking with color-coded calendar",
+    "AI-powered health pattern analysis and insights",
+    "Daily health logging with pain, mood, and symptoms",
+    "Phase-aware self-care with exercise videos",
+    "Domain-restricted health chatbot",
+    "Gamified quizzes with rewards and store discounts",
+    "Wellness product store with INR pricing and cart",
+    "City-based doctor suggestions for health concerns",
+    "Full settings with theme toggle and multi-user safety",
+    "Pregnancy awareness and delay detection"
   ],
   "category": "health-wellness",
   "tags": [
     "women-s-health",
     "cycle-tracking",
-    "wellness",
     "health-assistant",
-    "menstrual-health",
+    "wellness",
     "self-care",
-    "gamified-learning"
+    "menstrual-health",
+    "pregnancy-awareness",
+    "gamification"
   ],
-  "last_updated": "2026-04-08T15:53:38.105Z"
+  "last_updated": "2026-04-08T18:11:34.382Z"
 }

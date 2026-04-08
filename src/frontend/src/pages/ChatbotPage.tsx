@@ -13,121 +13,450 @@ interface QnAPair {
   response: string;
 }
 
+// ── Knowledge Base ────────────────────────────────────────────────────────────
 const QNA: QnAPair[] = [
+  // PERIOD & CYCLE
   {
-    keywords: ["period", "menstrual cycle", "cycle length"],
+    keywords: [
+      "how long is a normal period",
+      "how long period last",
+      "period duration",
+      "period days",
+    ],
     response:
-      "A typical menstrual cycle lasts between 21 to 35 days, with an average of 28 days. The cycle begins on the first day of your period and ends the day before your next period starts. Cycle length can vary naturally from month to month — mild variation is completely normal. 🌸",
+      "A typical period lasts 3–7 days, though anywhere from 2–8 days can be normal. Everyone's body is a little different! 🌸",
   },
   {
-    keywords: ["ovulation", "ovulate", "fertile"],
+    keywords: [
+      "normal cycle length",
+      "how long is a cycle",
+      "cycle 28 days",
+      "cycle length",
+    ],
     response:
-      "Ovulation typically occurs around day 14 of a 28-day cycle. Your fertile window spans 5–6 days around ovulation — roughly days 10 to 17. Signs include mild pelvic pain (mittelschmerz), increased clear and stretchy discharge, and a slight rise in basal body temperature. ✨",
+      "A typical menstrual cycle is 21–35 days. The average is 28 days, but everyone's is unique to them. 💕",
   },
   {
-    keywords: ["pms", "premenstrual", "irritable before period"],
+    keywords: ["period late", "period delayed", "late period", "missed period"],
     response:
-      "PMS (Premenstrual Syndrome) includes emotional and physical symptoms like mood swings, bloating, breast tenderness, and fatigue in the days before your period. These are caused by hormonal shifts after ovulation. Regular exercise, adequate sleep, and reducing caffeine can all help manage symptoms effectively. 💛",
+      "Periods can be late due to stress, changes in weight, intense exercise, illness, travel, or hormonal changes. If it's more than a week late and you're concerned, a home test or doctor visit can provide clarity. 🌿",
   },
   {
-    keywords: ["pcos", "polycystic", "irregular periods"],
+    keywords: ["period early", "period came early", "early period"],
     response:
-      "PCOS (Polycystic Ovary Syndrome) is a hormonal condition that can cause irregular periods, excess androgens, and small cysts on the ovaries. Common signs include infrequent or prolonged periods, acne, and unexpected weight changes. PCOS is very manageable — a gynecologist can offer personalized guidance tailored to you. 💜",
+      "Periods can arrive a bit early due to stress, hormonal fluctuations, or changes in routine. Occasional variation of a few days is completely normal. 💛",
   },
   {
-    keywords: ["cramp", "pain", "dysmenorrhea"],
+    keywords: ["irregular period", "irregular cycle", "what causes irregular"],
     response:
-      "Menstrual cramps (dysmenorrhea) are caused by uterine contractions and are very common. Mild to moderate cramps are normal. Applying a warm heat pack to your lower abdomen, staying well-hydrated, and gentle movement can help ease discomfort. If cramps are severe and disrupt your daily activities, it's worth discussing with a healthcare provider. 🌿",
+      "Irregular periods can be caused by stress, PCOS, thyroid issues, significant weight changes, over-exercise, or hormonal imbalances. Tracking your cycle helps identify patterns. 📅",
   },
   {
-    keywords: ["discharge", "white discharge", "clear discharge"],
+    keywords: ["what is pcos", "pcos meaning", "polycystic ovary"],
     response:
-      "Vaginal discharge is a natural and healthy part of the menstrual cycle. Clear or white discharge is typically normal — it helps keep the vagina clean and naturally increases around ovulation. A change in color (yellow, green, grey), unusual odor, or altered texture may indicate an infection and warrants medical attention. 🌼",
+      "PCOS (Polycystic Ovary Syndrome) is a hormonal condition affecting some women. Signs include irregular periods, excess androgen, and small cysts on ovaries. It's very manageable with the right support! 💜",
   },
   {
-    keywords: ["spotting", "light bleeding", "bleeding between periods"],
+    keywords: [
+      "how do i know if i have pcos",
+      "do i have pcos",
+      "pcos symptoms",
+      "pcos signs",
+    ],
     response:
-      "Spotting between periods can occur due to hormonal fluctuations, stress, missed contraceptive pills, or ovulation. Occasional spotting is usually not a cause for concern, but repeated or unexplained spotting should be evaluated by a healthcare professional to rule out any underlying causes. 🔍",
+      "Signs of PCOS can include irregular or missed periods, weight gain, acne, excess hair growth, and difficulty conceiving. A doctor can diagnose PCOS through blood tests and ultrasound. 🔍",
   },
   {
-    keywords: ["nutrition", "food", "diet", "eat"],
+    keywords: [
+      "painful period",
+      "painful periods",
+      "why periods painful",
+      "period pain cause",
+    ],
     response:
-      "Your nutritional needs shift beautifully across your cycle. During your period: focus on iron-rich foods (leafy greens, lentils, red meat) and stay hydrated. In the follicular phase: eat fresh fruits and light proteins. During ovulation: zinc-rich foods like seeds and seafood support hormone balance. In the luteal phase: magnesium-rich foods like dark chocolate, nuts, and bananas can ease PMS symptoms. 🥗",
+      "Cramping happens when your uterus contracts to shed its lining. Mild to moderate pain is normal. Heat therapy, gentle exercise, and staying hydrated can help. Severe pain that disrupts daily life is worth discussing with a doctor. 🌿",
+  },
+
+  // OVULATION
+  {
+    keywords: [
+      "when do i ovulate",
+      "when does ovulation happen",
+      "ovulation timing",
+    ],
+    response:
+      "Ovulation typically happens around day 14 of a 28-day cycle — roughly in the middle. Signs include a slight rise in temperature, clear egg-white discharge, and sometimes mild cramping. ✨",
   },
   {
-    keywords: ["exercise", "workout", "fitness"],
+    keywords: ["what is ovulation", "ovulation meaning", "how ovulation works"],
     response:
-      "Exercise benefits shift with your cycle. During your period, gentle yoga and walking are restorative. In the follicular phase, your energy rises — try cardio or pilates. Around ovulation, peak energy supports high-intensity workouts. In the luteal phase, calmer activities like yoga and stretching help regulate mood and energy. 🧘‍♀️",
+      "Ovulation is when one of your ovaries releases an egg. It typically happens once per cycle and is your most fertile time. The egg can be fertilized for about 12–24 hours after release. 🌸",
   },
   {
-    keywords: ["hygiene", "clean", "vaginal health"],
+    keywords: ["fertile window", "fertile days", "fertility window"],
     response:
-      "Good menstrual hygiene involves changing your pad or tampon every 4–6 hours, even on lighter days. Use unscented, gentle products to avoid irritation. Rinse externally with warm water — the vagina is beautifully self-cleaning and does not require internal washing. Wearing breathable cotton underwear also supports long-term vaginal health. 💧",
+      "Your fertile window is approximately days 10–16 of a 28-day cycle (around 5 days before ovulation and 1 day after). Sperm can survive up to 5 days, making this the window of highest conception chance. 💕",
   },
   {
-    keywords: ["pregnancy", "pregnant", "missed period"],
+    keywords: [
+      "how to track ovulation",
+      "track ovulation",
+      "ovulation tracking",
+    ],
     response:
-      "A missed or delayed period can result from many factors: stress, significant weight changes, illness, hormonal imbalance, or pregnancy. If your period is consistently late and you are sexually active, taking a pregnancy test can provide clarity. If you notice repeated changes to your cycle, consulting a healthcare provider is the best next step. 🌱",
+      "You can track ovulation by monitoring basal body temperature (it rises slightly), cervical mucus (becomes clear and stretchy), ovulation predictor kits, or apps like CyraSense that predict based on your cycle data! 📱",
+  },
+
+  // PREGNANCY
+  {
+    keywords: ["am i pregnant", "could i be pregnant"],
+    response:
+      "I can't determine that for you, but common early signs include a missed period, mild cramping, breast tenderness, fatigue, and nausea. A home pregnancy test is the most reliable first step. 💕",
   },
   {
-    keywords: ["hormone", "estrogen", "progesterone", "testosterone"],
+    keywords: [
+      "early signs of pregnancy",
+      "pregnancy symptoms",
+      "signs of pregnancy",
+    ],
     response:
-      "The menstrual cycle is orchestrated by four key hormones: estrogen (drives the follicular phase and triggers ovulation), progesterone (supports the luteal phase and early pregnancy), FSH (stimulates follicle growth), and LH (triggers the egg's release). Hormonal imbalances can affect cycle regularity, mood, skin, and energy levels. 🔬",
+      "Early pregnancy signs can include a missed or late period, fatigue, tender breasts, mild nausea, light spotting (implantation), and frequent urination. A pregnancy test confirms this. 🌱",
   },
   {
-    keywords: ["luteal", "luteal phase"],
+    keywords: [
+      "pregnancy test",
+      "when to take pregnancy test",
+      "how soon pregnancy test",
+    ],
     response:
-      "The luteal phase begins after ovulation (around day 15) and lasts until your period starts — typically 12–14 days. Progesterone rises to prepare the uterine lining. If pregnancy does not occur, progesterone drops, triggering your period. This phase is when PMS symptoms most commonly appear, so extra self-care goes a long way. 🌙",
+      "Home pregnancy tests are most accurate from the first day of a missed period. Some sensitive tests can detect pregnancy a few days earlier. 🩺",
   },
   {
-    keywords: ["follicular", "follicular phase"],
+    keywords: ["implantation bleeding", "implantation spotting"],
     response:
-      "The follicular phase starts on day 1 of your period and continues until ovulation. Estrogen rises, a follicle matures in your ovary, and the uterine lining rebuilds. Energy and mood often improve noticeably during this phase — many people feel their best in the week after their period ends. Embrace that energy! ☀️",
+      "Implantation bleeding is light spotting that can occur about 10–14 days after conception when the fertilized egg attaches to the uterus. It's usually lighter and shorter than a period. 🌸",
+  },
+
+  // SYMPTOMS
+  {
+    keywords: ["bloating during period", "why am i bloated", "period bloating"],
+    response:
+      "Hormonal changes, particularly prostaglandins, cause water retention and gas during menstruation. Reducing salt and caffeine, staying hydrated, and gentle movement can help reduce bloating. 💧",
+  },
+  {
+    keywords: [
+      "headache during period",
+      "period headache",
+      "hormonal headache",
+    ],
+    response:
+      "Hormonal headaches are common, often triggered by the drop in estrogen before or during your period. Staying hydrated, managing stress, and regular sleep can help. 💆‍♀️",
+  },
+  {
+    keywords: [
+      "tired during period",
+      "fatigue period",
+      "exhausted period",
+      "why so tired",
+    ],
+    response:
+      "Fatigue during menstruation is very common! Your body is working hard. Iron loss, hormonal shifts, and disrupted sleep all contribute. Iron-rich foods and adequate rest help. 💛",
+  },
+  {
+    keywords: ["what is pms", "pms symptoms", "premenstrual syndrome"],
+    response:
+      "PMS (Premenstrual Syndrome) refers to physical and emotional symptoms in the 1–2 weeks before your period. Common symptoms include mood changes, bloating, breast tenderness, and fatigue. It's very common and manageable! 🌸",
+  },
+  {
+    keywords: ["what is pmdd", "pmdd symptoms", "premenstrual dysphoric"],
+    response:
+      "PMDD (Premenstrual Dysphoric Disorder) is a more severe form of PMS where mood symptoms significantly affect daily life. If PMS feels overwhelming, speaking with a doctor about PMDD is a good step. 💜",
+  },
+  {
+    keywords: [
+      "spotting between periods",
+      "bleeding between periods",
+      "mid cycle spotting",
+    ],
+    response:
+      "Spotting between periods can be due to ovulation, hormonal changes, starting/changing contraception, or stress. Occasional spotting is often normal, but frequent or unusual spotting is worth discussing with a doctor. 🔍",
+  },
+  {
+    keywords: [
+      "breast tenderness",
+      "sore breasts before period",
+      "tender breasts",
+    ],
+    response:
+      "Yes! Breast tenderness is very common in the week or two before your period due to hormonal fluctuations. A supportive bra and reducing caffeine can help. 💕",
+  },
+  {
+    keywords: ["cramp", "cramping", "menstrual cramp", "pain relief period"],
+    response:
+      "Menstrual cramps are caused by uterine contractions. Heat packs, staying hydrated, gentle yoga, and over-the-counter pain relief can help ease cramps. If they're severe or debilitating, do check with a healthcare provider. 🌿",
+  },
+
+  // HYGIENE
+  {
+    keywords: ["how often change pad", "change pad", "pad hygiene"],
+    response:
+      "Pads should be changed every 4–6 hours, or sooner if heavily saturated. At night, use an overnight pad designed for longer wear. 🌸",
+  },
+  {
+    keywords: ["how long wear tampon", "tampon duration", "tampon hours"],
+    response:
+      "Tampons should be worn for no more than 8 hours to reduce the risk of TSS (Toxic Shock Syndrome). Change every 4–6 hours, or when saturated. 💧",
+  },
+  {
+    keywords: ["menstrual cup", "how to use cup", "cup hygiene"],
+    response:
+      "A menstrual cup is inserted folded and opens inside to form a seal. It can be worn for up to 12 hours. Empty, rinse with clean water, and reinsert. Sterilize between cycles by boiling. ♻️",
+  },
+  {
+    keywords: [
+      "vaginal discharge",
+      "discharge normal",
+      "white discharge",
+      "clear discharge",
+    ],
+    response:
+      "Yes! Vaginal discharge is a natural part of your cycle. It changes throughout the month — from minimal after your period, to clear and stretchy around ovulation. What's not normal: strong odor, yellow/green color, or itching. 🌼",
+  },
+
+  // NUTRITION
+  {
+    keywords: ["eat during period", "food during period", "what to eat period"],
+    response:
+      "During your period, iron-rich foods (leafy greens, lentils, red meat) help replenish what's lost. Magnesium-rich foods (dark chocolate, bananas, nuts) can ease cramps. Stay hydrated and limit salt and caffeine. 🥗",
+  },
+  {
+    keywords: ["foods help cramps", "food for cramps", "cramp relief food"],
+    response:
+      "Foods that can help with cramps: bananas (magnesium), turmeric (anti-inflammatory), ginger tea, dark chocolate, leafy greens, and omega-3 rich foods like salmon. Avoid excess caffeine and salty snacks. 🍫",
+  },
+  {
+    keywords: [
+      "vitamins period pain",
+      "vitamins for period",
+      "supplements period",
+    ],
+    response:
+      "Magnesium can reduce cramp severity. Vitamin D supports hormonal balance. Omega-3 fatty acids have anti-inflammatory effects. Vitamin B6 helps with PMS mood symptoms. Always talk to a doctor before starting supplements. 💊",
+  },
+  {
+    keywords: [
+      "caffeine period",
+      "coffee period",
+      "does caffeine affect period",
+    ],
+    response:
+      "Caffeine can worsen cramps and breast tenderness for some people. It may also affect sleep and hormone balance. Reducing caffeine during your luteal phase and period can help some people feel better. ☕",
+  },
+
+  // EXERCISE
+  {
+    keywords: [
+      "exercise during period",
+      "workout period",
+      "can i exercise period",
+    ],
+    response:
+      "Absolutely! Light exercise like yoga, walking, and stretching can actually reduce cramps and improve mood. Listen to your body — some days you'll feel great for a workout, others call for gentle movement. 🧘‍♀️",
+  },
+  {
+    keywords: [
+      "best exercise period",
+      "exercise for period",
+      "what exercise period",
+    ],
+    response:
+      "Gentle yoga (child's pose, butterfly pose), walking, and light stretching are great during menstruation. Avoid very high-intensity exercise if you're experiencing significant cramping. 🌿",
+  },
+  {
+    keywords: ["exercise pms", "workout pms", "exercise help pms"],
+    response:
+      "Yes! Regular exercise, especially aerobic activity, can significantly reduce PMS symptoms including mood changes, bloating, and fatigue. Even 20–30 minutes of movement helps. 💪",
+  },
+
+  // GENERAL WELLNESS
+  {
+    keywords: [
+      "stress affect period",
+      "stress period",
+      "how stress affects cycle",
+    ],
+    response:
+      "Stress triggers cortisol release, which can disrupt the hormonal signals that regulate your cycle. This can cause late periods, shorter cycles, or missed periods. Managing stress with sleep, movement, and relaxation helps. 🧘",
+  },
+  {
+    keywords: ["how much sleep", "sleep women", "sleep health"],
+    response:
+      "Most adults need 7–9 hours of sleep. During your luteal phase and period, you may need a little extra. Good sleep helps regulate hormones, mood, and energy. 🌙",
+  },
+  {
+    keywords: ["how to track cycle", "track my period", "cycle tracking"],
+    response:
+      "The easiest way is to note the first day of each period. Over time, you can identify your average cycle length. CyraSense helps predict your phases, fertile window, and next period based on your data! 📅",
+  },
+  {
+    keywords: ["healthy bmi", "bmi women", "healthy weight"],
+    response:
+      "A healthy BMI is generally considered 18.5–24.9. However, BMI is just one measure — muscle mass, bone density, and individual factors matter too. Focus on how you feel, not just a number. 💕",
+  },
+
+  // HORMONES & PHASES
+  {
+    keywords: ["hormone", "estrogen", "progesterone", "hormonal balance"],
+    response:
+      "The menstrual cycle is orchestrated by four key hormones: estrogen (drives the follicular phase), progesterone (supports the luteal phase), FSH (stimulates follicle growth), and LH (triggers ovulation). Imbalances can affect cycle regularity, mood, skin, and energy. 🔬",
+  },
+  {
+    keywords: ["luteal phase", "luteal"],
+    response:
+      "The luteal phase begins after ovulation and lasts until your period starts — typically 12–14 days. Progesterone rises to prepare the uterine lining. This phase is when PMS symptoms most commonly appear, so extra self-care goes a long way. 🌙",
+  },
+  {
+    keywords: ["follicular phase", "follicular"],
+    response:
+      "The follicular phase starts on day 1 of your period and continues until ovulation. Estrogen rises, a follicle matures, and the uterine lining rebuilds. Energy and mood often improve noticeably — many people feel their best in the week after their period ends. ☀️",
   },
 ];
 
-const FALLBACK =
-  "I focus on women's health topics. Let me assist you within that area. You can ask me about your menstrual cycle, ovulation, PMS, PCOS, nutrition, hygiene, hormones, and more. 💕";
+// ── Keyword categories for off-topic detection ────────────────────────────────
+const HEALTH_KEYWORDS = [
+  "period",
+  "cycle",
+  "menstrual",
+  "menstruation",
+  "ovulat",
+  "fertil",
+  "pms",
+  "pmdd",
+  "pcos",
+  "cramp",
+  "bleed",
+  "spotting",
+  "discharge",
+  "hormone",
+  "estrogen",
+  "progesterone",
+  "pregnancy",
+  "pregnant",
+  "implantation",
+  "luteal",
+  "follicular",
+  "ovary",
+  "uterus",
+  "vagina",
+  "hygiene",
+  "tampon",
+  "pad",
+  "cup",
+  "nutrition",
+  "iron",
+  "magnesium",
+  "vitamin",
+  "supplement",
+  "exercise",
+  "yoga",
+  "fitness",
+  "sleep",
+  "stress",
+  "mood",
+  "bloat",
+  "fatigue",
+  "tired",
+  "headache",
+  "breast",
+  "caffeine",
+  "food",
+  "eat",
+  "diet",
+  "bmi",
+  "weight",
+  "health",
+  "pain",
+  "symptom",
+  "test",
+  "doctor",
+  "gynaecologist",
+  "gynecologist",
+  "delay",
+  "late",
+  "early",
+  "irregular",
+  "track",
+  "log",
+  "cyrasense",
+];
+
+const GREETINGS = [
+  "hi",
+  "hello",
+  "hey",
+  "hii",
+  "good morning",
+  "good evening",
+  "namaste",
+];
+const THANKS = ["thanks", "thank you", "thank u", "thx", "ty"];
+
+const GREETING_RESPONSE =
+  "Hello! I'm Cyra, your health companion 💕 I'm here to help with questions about your menstrual health, cycle, nutrition, and wellness. What would you like to know? 🌸";
+
+const THANKS_RESPONSE =
+  "You're so welcome! Take care of yourself — you deserve it. 🌸 Is there anything else I can help you with?";
 
 const WELCOME_TEXT =
-  "Hello! I'm CyraSense's health assistant. I'm here to answer your questions about women's health — cycles, ovulation, nutrition, hygiene, and more. How can I help you today? 🌸";
+  "Hi! I'm Cyra, your health companion. I'm here to help with questions about your menstrual health, cycle, nutrition, and wellness. What would you like to know? 🌸";
+
+const FALLBACK =
+  "I'm specialized in women's health topics. I'm not the best resource for that, but I'm happy to help with anything about your cycle, symptoms, or wellness! 💕";
 
 const TOPIC_CHIPS = [
-  {
-    label: "Cycle Phases",
-    query: "Tell me about cycle phases and the follicular phase",
-  },
-  {
-    label: "Ovulation",
-    query: "How does ovulation work and what is the fertile window?",
-  },
-  { label: "PMS", query: "What is PMS and premenstrual syndrome?" },
-  { label: "PCOS", query: "What is PCOS and polycystic ovary syndrome?" },
-  {
-    label: "Nutrition",
-    query: "What foods and diet should I follow during my cycle?",
-  },
-  { label: "Hygiene", query: "What are tips for vaginal health and hygiene?" },
-  {
-    label: "Hormones",
-    query: "How do hormones like estrogen and progesterone affect my cycle?",
-  },
+  { label: "Period Basics", query: "how long is a normal period" },
+  { label: "Ovulation", query: "what is ovulation and when does it happen" },
+  { label: "PMS", query: "what is pms and premenstrual syndrome" },
+  { label: "PCOS", query: "what is pcos polycystic ovary" },
+  { label: "Cramps", query: "why are my periods painful cramp relief" },
+  { label: "Nutrition", query: "what should i eat during my period food" },
+  { label: "Hygiene", query: "how often change pad tampon hygiene" },
+  { label: "Pregnancy", query: "early signs of pregnancy symptoms" },
 ];
 
+// ── Response engine ───────────────────────────────────────────────────────────
 function getBotResponse(input: string): string {
-  const lower = input.toLowerCase();
+  const lower = input.toLowerCase().trim();
+
+  if (GREETINGS.some((g) => lower === g || lower.startsWith(`${g} `))) {
+    return GREETING_RESPONSE;
+  }
+  if (THANKS.some((t) => lower.includes(t))) {
+    return THANKS_RESPONSE;
+  }
+
+  // Check QnA knowledge base
   for (const pair of QNA) {
-    if (pair.keywords.some((kw) => lower.includes(kw))) {
+    if (pair.keywords.some((kw) => lower.includes(kw.toLowerCase()))) {
       return pair.response;
     }
   }
-  return FALLBACK;
+
+  // Off-topic check: if no health keywords found, return polite refusal
+  const hasHealthContext = HEALTH_KEYWORDS.some((kw) => lower.includes(kw));
+  if (!hasHealthContext) {
+    return FALLBACK;
+  }
+
+  // Fallback for health-adjacent but unmatched queries
+  return "That's a great question! I'm best equipped to help with menstrual cycles, ovulation, symptoms, nutrition, hygiene, and general women's wellness. Could you rephrase so I can give you the most helpful answer? 🌸";
 }
 
 function formatTime(date: Date): string {
   return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
+// ── Component ─────────────────────────────────────────────────────────────────
 export default function ChatbotPage() {
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -161,7 +490,7 @@ export default function ChatbotPage() {
     setInput("");
     setIsTyping(true);
 
-    const delay = 700 + Math.random() * 700;
+    const delay = 600 + Math.random() * 500;
     setTimeout(() => {
       const botMsg: Message = {
         id: `b-${Date.now()}`,
@@ -194,85 +523,45 @@ export default function ChatbotPage() {
         className="flex flex-col animate-fade-in-up"
         style={{ height: "calc(100dvh - 7rem)" }}
       >
-        {/* Chat Header */}
+        {/* ── Chat Header ──────────────────────────────────────── */}
         <div
-          className="flex items-center gap-3 px-4 py-3 bg-card border border-border rounded-2xl mb-3 card-elevated"
+          className="flex items-center gap-3 px-4 py-3 bg-card border border-border rounded-2xl mb-3 card-elevated flex-shrink-0"
           data-ocid="chatbot-header"
         >
-          <div className="w-10 h-10 rounded-full gradient-rose flex items-center justify-center text-base shadow-sm flex-shrink-0">
-            🌸
-          </div>
-          <div className="min-w-0">
-            <p className="font-display font-semibold text-foreground text-sm truncate">
-              CyraSense Assistant
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Women's Health Guide
-            </p>
-          </div>
-          <div className="ml-auto flex items-center gap-1.5 flex-shrink-0">
+          {/* Cyra avatar */}
+          <div className="relative flex-shrink-0">
+            <div className="w-11 h-11 rounded-full gradient-rose flex items-center justify-center text-lg shadow-sm">
+              🌸
+            </div>
             <span
-              className="w-2 h-2 rounded-full bg-green-400 animate-pulse"
+              className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-green-400 border-2 border-card"
               aria-hidden="true"
             />
-            <span className="text-xs text-muted-foreground">Online</span>
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="font-display font-semibold text-foreground text-sm">
+              Cyra — Health Companion
+            </p>
+            <p className="text-xs text-muted-foreground truncate">
+              Women's Health · Cycle · Wellness
+            </p>
+          </div>
+          <div className="flex-shrink-0 text-right">
+            <span className="text-xs text-green-600 font-medium">Online</span>
+            <p className="text-[10px] text-muted-foreground">Always here 💕</p>
           </div>
         </div>
 
-        {/* Messages area */}
+        {/* ── Messages area ────────────────────────────────────── */}
         <div
-          className="flex-1 overflow-y-auto rounded-2xl bg-card/50 border border-border px-3 py-4 space-y-4"
+          className="flex-1 overflow-y-auto rounded-2xl bg-card/40 border border-border px-3 py-4 space-y-4 min-h-0"
           data-ocid="chatbot-messages"
         >
           {messages.map((msg) => (
-            <div
-              key={msg.id}
-              className={`flex items-end gap-2 animate-fade-in-up ${
-                msg.role === "user" ? "flex-row-reverse" : "flex-row"
-              }`}
-            >
-              {/* Bot avatar */}
-              {msg.role === "bot" && (
-                <div
-                  className="w-8 h-8 rounded-full gradient-rose flex-shrink-0 flex items-center justify-center text-sm shadow-sm"
-                  aria-hidden="true"
-                >
-                  🌸
-                </div>
-              )}
-
-              <div
-                className={`flex flex-col gap-1 max-w-[78%] ${
-                  msg.role === "user" ? "items-end" : "items-start"
-                }`}
-              >
-                <div
-                  className={`px-4 py-3 rounded-2xl text-sm leading-relaxed break-words ${
-                    msg.role === "user"
-                      ? "bg-primary text-primary-foreground rounded-br-sm"
-                      : "bg-card border border-border text-card-foreground rounded-bl-sm card-elevated"
-                  }`}
-                >
-                  {msg.text}
-                </div>
-                <span className="text-[10px] text-muted-foreground px-1">
-                  {formatTime(msg.timestamp)}
-                </span>
-              </div>
-
-              {/* User avatar */}
-              {msg.role === "user" && (
-                <div
-                  className="w-8 h-8 rounded-full bg-secondary flex-shrink-0 flex items-center justify-center text-sm border border-border"
-                  aria-hidden="true"
-                >
-                  👤
-                </div>
-              )}
-            </div>
+            <MessageBubble key={msg.id} msg={msg} />
           ))}
 
-          {/* Topic chips below welcome message */}
+          {/* Topic chips below welcome */}
           {showChips && (
             <div
               className="flex flex-wrap gap-2 pt-1 animate-fade-in"
@@ -294,7 +583,10 @@ export default function ChatbotPage() {
 
           {/* Typing indicator */}
           {isTyping && (
-            <div className="flex items-end gap-2 animate-fade-in">
+            <div
+              className="flex items-end gap-2 animate-fade-in"
+              aria-live="polite"
+            >
               <div
                 className="w-8 h-8 rounded-full gradient-rose flex-shrink-0 flex items-center justify-center text-sm shadow-sm"
                 aria-hidden="true"
@@ -304,18 +596,18 @@ export default function ChatbotPage() {
               <div className="px-4 py-3 rounded-2xl rounded-bl-sm bg-card border border-border card-elevated">
                 <div
                   className="flex items-center gap-1"
-                  aria-label="Assistant is typing"
+                  aria-label="Cyra is typing"
                 >
                   <span
-                    className="w-2 h-2 rounded-full bg-muted-foreground animate-bounce"
+                    className="w-2 h-2 rounded-full bg-primary animate-bounce"
                     style={{ animationDelay: "0ms" }}
                   />
                   <span
-                    className="w-2 h-2 rounded-full bg-muted-foreground animate-bounce"
+                    className="w-2 h-2 rounded-full bg-primary animate-bounce"
                     style={{ animationDelay: "150ms" }}
                   />
                   <span
-                    className="w-2 h-2 rounded-full bg-muted-foreground animate-bounce"
+                    className="w-2 h-2 rounded-full bg-primary animate-bounce"
                     style={{ animationDelay: "300ms" }}
                   />
                 </div>
@@ -326,14 +618,15 @@ export default function ChatbotPage() {
           <div ref={bottomRef} />
         </div>
 
-        {/* Disclaimer */}
-        <p className="text-[10px] text-muted-foreground text-center py-1.5">
-          Informational guidance only — not medical diagnosis.
+        {/* ── Disclaimer ───────────────────────────────────────── */}
+        <p className="text-[10px] text-muted-foreground text-center py-1.5 flex-shrink-0">
+          🔒 Informational guidance only — not a medical diagnosis. Always
+          consult a healthcare professional.
         </p>
 
-        {/* Input bar */}
+        {/* ── Input bar ────────────────────────────────────────── */}
         <div
-          className="flex items-center gap-2 bg-card border border-border rounded-2xl px-3 py-2.5"
+          className="flex items-center gap-2 bg-card border border-border rounded-2xl px-3 py-2.5 flex-shrink-0 card-elevated"
           data-ocid="chatbot-input-bar"
         >
           <input
@@ -342,10 +635,11 @@ export default function ChatbotPage() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask me about your health…"
+            placeholder="Ask Cyra about your health…"
             className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none min-w-0"
             aria-label="Chat message input"
             data-ocid="chatbot-input"
+            maxLength={300}
           />
           <button
             type="button"
@@ -368,5 +662,60 @@ export default function ChatbotPage() {
         </div>
       </div>
     </Layout>
+  );
+}
+
+// ── Sub-component: MessageBubble ──────────────────────────────────────────────
+function MessageBubble({ msg }: { msg: Message }) {
+  return (
+    <div
+      className={`flex items-end gap-2 animate-fade-in-up ${
+        msg.role === "user" ? "flex-row-reverse" : "flex-row"
+      }`}
+    >
+      {/* Bot avatar */}
+      {msg.role === "bot" && (
+        <div
+          className="w-8 h-8 rounded-full gradient-rose flex-shrink-0 flex items-center justify-center text-sm shadow-sm"
+          aria-hidden="true"
+        >
+          🌸
+        </div>
+      )}
+
+      <div
+        className={`flex flex-col gap-1 max-w-[80%] ${
+          msg.role === "user" ? "items-end" : "items-start"
+        }`}
+      >
+        {msg.role === "bot" && (
+          <span className="text-[10px] text-muted-foreground font-medium px-1">
+            Cyra
+          </span>
+        )}
+        <div
+          className={`px-4 py-3 rounded-2xl text-sm leading-relaxed break-words ${
+            msg.role === "user"
+              ? "gradient-rose text-primary-foreground rounded-br-sm shadow-sm"
+              : "bg-card border border-border text-card-foreground rounded-bl-sm card-elevated"
+          }`}
+        >
+          {msg.text}
+        </div>
+        <span className="text-[10px] text-muted-foreground px-1">
+          {formatTime(msg.timestamp)}
+        </span>
+      </div>
+
+      {/* User avatar */}
+      {msg.role === "user" && (
+        <div
+          className="w-8 h-8 rounded-full bg-secondary flex-shrink-0 flex items-center justify-center text-sm border border-border"
+          aria-hidden="true"
+        >
+          👤
+        </div>
+      )}
+    </div>
   );
 }

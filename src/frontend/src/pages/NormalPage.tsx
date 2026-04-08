@@ -2,13 +2,12 @@ import { Link } from "@tanstack/react-router";
 import {
   AlertCircle,
   CalendarDays,
-  CheckCircle2,
   ChevronDown,
   ChevronUp,
   Clock,
   Heart,
   Info,
-  Leaf,
+  MapPin,
   Shield,
   Stethoscope,
 } from "lucide-react";
@@ -20,7 +19,7 @@ import {
   getAverageCycleLength,
   getCycleDelayDays,
 } from "../lib/cycleUtils";
-import { getCycles, getDailyLogs } from "../lib/storage";
+import { getCycles, getDailyLogs, getProfile } from "../lib/storage";
 import type { Anomaly } from "../types";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -31,40 +30,6 @@ interface AnomalyWithWhy extends Anomaly {
 }
 
 // ── Constants ─────────────────────────────────────────────────────────────────
-
-const RECOMMENDATION_CONFIG = {
-  continue_monitoring: {
-    label: "Continue Monitoring",
-    sublabel: "Your patterns are within a healthy range.",
-    colorClass: "text-emerald-700",
-    bgClass: "bg-emerald-50 border-emerald-200",
-    gradientClass: "from-emerald-50 to-emerald-50/60",
-    borderClass: "border-emerald-300",
-    icon: CheckCircle2,
-    iconColor: "text-emerald-600",
-  },
-  lifestyle_adjustments: {
-    label: "Focus on Lifestyle Adjustments",
-    sublabel: "Mild patterns detected. Small changes can make a difference.",
-    colorClass: "text-amber-700",
-    bgClass: "bg-amber-50 border-amber-200",
-    gradientClass: "from-amber-50 to-amber-50/60",
-    borderClass: "border-amber-300",
-    icon: Leaf,
-    iconColor: "text-amber-600",
-  },
-  professional_consultation: {
-    label: "Consider Professional Consultation",
-    sublabel:
-      "Some patterns benefit from a professional perspective. You're being proactive.",
-    colorClass: "text-rose-700",
-    bgClass: "bg-rose-50 border-rose-200",
-    gradientClass: "from-rose-50 to-rose-50/60",
-    borderClass: "border-rose-300",
-    icon: Stethoscope,
-    iconColor: "text-rose-600",
-  },
-} as const;
 
 const SEVERITY_LEFT_BORDER: Record<Anomaly["severity"], string> = {
   mild: "border-l-emerald-400",
@@ -84,9 +49,10 @@ const SEVERITY_LABEL: Record<Anomaly["severity"], string> = {
   high: "Needs Attention",
 };
 
-const ANOMALY_ICONS: Record<Anomaly["type"], string> = {
+const ANOMALY_ICONS: Record<string, string> = {
   delayed_cycle: "🕐",
   consecutive_irregular: "📊",
+  irregular_pattern: "📊",
   severe_pain: "💗",
   repeated_spotting: "🩸",
 };
@@ -96,6 +62,79 @@ const ANALYZING_STEPS = [
   "Checking symptom patterns…",
   "Comparing to your baseline…",
   "Preparing your insights…",
+];
+
+// ── Quick Check Accordion Data ────────────────────────────────────────────────
+
+interface QuickCheckItem {
+  id: string;
+  title: string;
+  icon: string;
+  content: string[];
+}
+
+const QUICK_CHECK_ITEMS: QuickCheckItem[] = [
+  {
+    id: "cycle-irregularity",
+    title: "About Cycle Irregularity",
+    icon: "📅",
+    content: [
+      "A typical menstrual cycle ranges from 21 to 35 days.",
+      "Cycles shorter than 21 days or longer than 35 days are considered irregular.",
+      "Occasional irregularity is common and can be caused by stress, illness, travel, or lifestyle changes.",
+      "If irregularity persists for 3 or more consecutive cycles, consider speaking with a gynecologist.",
+      "Teenagers and those approaching perimenopause often experience naturally irregular cycles.",
+    ],
+  },
+  {
+    id: "pain-levels",
+    title: "Pain Levels Explained",
+    icon: "💊",
+    content: [
+      "Mild discomfort (1–3): Subtle cramping or aching that doesn't interrupt daily activities. Common and normal.",
+      "Moderate discomfort (4–6): Noticeable pain that may affect concentration. Heat therapy, gentle movement, and over-the-counter relief can help.",
+      "Severe discomfort (7–10): Significant pain that interferes with daily life. If this recurs across multiple cycles, a healthcare provider can help identify the cause.",
+      "Pain that begins before the period and lasts more than 2–3 days is worth discussing with a professional.",
+      "Note: pain tolerance varies — your experience is valid regardless of the number you choose.",
+    ],
+  },
+  {
+    id: "spotting-vs-period",
+    title: "Spotting vs Period",
+    icon: "🩸",
+    content: [
+      "Spotting refers to very light bleeding — usually pink or brown — outside of your regular period.",
+      "A period is typically heavier, lasts 3–7 days, and follows a predictable cycle.",
+      "Common causes of spotting: ovulation, hormonal changes, implantation (early pregnancy), or cycle adjustments.",
+      "Occasional mid-cycle spotting is often harmless. Recurring spotting that is unexplained is worth monitoring.",
+      "If spotting comes with significant pain or happens very frequently, a healthcare check-in is a good idea.",
+    ],
+  },
+  {
+    id: "ovulation-signs",
+    title: "Ovulation Signs",
+    icon: "🌿",
+    content: [
+      "Ovulation typically occurs around day 12–16 of a 28-day cycle (earlier or later for different cycle lengths).",
+      "Signs include a mild, one-sided pelvic ache (known as mittelschmerz), increased clear or stretchy discharge, and a slight rise in basal body temperature.",
+      "Some people also notice heightened energy, mood elevation, or increased libido around ovulation.",
+      "Ovulation predictor kits (OPKs) can help pinpoint your fertile window if you're tracking closely.",
+      "Irregular ovulation can make tracking harder — consistent logging helps identify patterns over time.",
+    ],
+  },
+  {
+    id: "when-to-see-doctor",
+    title: "When to See a Doctor",
+    icon: "🏥",
+    content: [
+      "Periods that are consistently shorter than 21 days or longer than 35 days.",
+      "Very heavy flow (soaking through a pad/tampon every 1–2 hours for several hours).",
+      "Severe cramps or pelvic pain that don't improve with standard relief methods.",
+      "Bleeding or spotting between periods, after intercourse, or after menopause.",
+      "Complete absence of periods for 3 or more months (when not pregnant).",
+      "Symptoms that disrupt your daily life or seem to be getting worse over time.",
+    ],
+  },
 ];
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -113,10 +152,11 @@ function buildWhyReasons(
         return {
           ...anomaly,
           why: `Your next expected period (based on your average ${avg}-day cycle) was predicted to arrive ${delay} days ago.`,
-          dataPoint: `Expected ${delay} day${delay !== 1 ? "s" : ""} ago \u00b7 Average cycle: ${avg} days`,
+          dataPoint: `Expected ${delay} day${delay !== 1 ? "s" : ""} ago · Average cycle: ${avg} days`,
         };
       }
-      case "consecutive_irregular": {
+      case "consecutive_irregular":
+      case "irregular_pattern": {
         const lengths = cycles
           .filter((c) => c.cycleLength)
           .map((c) => c.cycleLength!);
@@ -129,10 +169,11 @@ function buildWhyReasons(
       }
       case "severe_pain": {
         const recent = logs.slice(-14);
-        const severe = recent.filter((l) => l.painLevel >= 7);
+        const severe = recent.filter((l) => (l.painLevel ?? l.pain ?? 0) >= 7);
         const avgPain = severe.length
           ? Math.round(
-              severe.reduce((s, l) => s + l.painLevel, 0) / severe.length,
+              severe.reduce((s, l) => s + (l.painLevel ?? l.pain ?? 0), 0) /
+                severe.length,
             )
           : 0;
         return {
@@ -150,6 +191,8 @@ function buildWhyReasons(
           dataPoint: `${spotting.length} spotting entries in last 14 days`,
         };
       }
+      default:
+        return { ...anomaly, why: "", dataPoint: "" };
     }
   });
 }
@@ -158,17 +201,16 @@ function buildWhyReasons(
 
 function AnalyzingLoader() {
   const [step, setStep] = useState(0);
-
   useEffect(() => {
-    const interval = setInterval(() => {
-      setStep((s) => (s + 1) % ANALYZING_STEPS.length);
-    }, 600);
+    const interval = setInterval(
+      () => setStep((s) => (s + 1) % ANALYZING_STEPS.length),
+      600,
+    );
     return () => clearInterval(interval);
   }, []);
 
   return (
     <div className="flex flex-col items-center justify-center py-16 gap-6">
-      {/* Animated pulse rings */}
       <div className="relative flex items-center justify-center">
         <div className="absolute w-20 h-20 rounded-full bg-primary/10 animate-ping" />
         <div className="absolute w-14 h-14 rounded-full bg-primary/15 animate-ping [animation-delay:200ms]" />
@@ -176,7 +218,6 @@ function AnalyzingLoader() {
           <Heart className="w-6 h-6 text-white" />
         </div>
       </div>
-
       <div className="text-center">
         <p className="text-base font-semibold text-foreground mb-1">
           Analyzing your health patterns…
@@ -194,15 +235,11 @@ function AnalyzingLoader() {
           </motion.p>
         </AnimatePresence>
       </div>
-
-      {/* Progress dots */}
       <div className="flex gap-1.5">
         {ANALYZING_STEPS.map((stepText, i) => (
           <div
             key={stepText}
-            className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${
-              i === step ? "bg-primary w-4" : "bg-muted-foreground/30"
-            }`}
+            className={`h-1.5 rounded-full transition-all duration-300 ${i === step ? "bg-primary w-4" : "bg-muted-foreground/30 w-1.5"}`}
           />
         ))}
       </div>
@@ -210,15 +247,11 @@ function AnalyzingLoader() {
   );
 }
 
-interface AnomalyCardProps {
-  anomaly: AnomalyWithWhy;
-  index: number;
-}
-
-function AnomalyCard({ anomaly, index }: AnomalyCardProps) {
+function AnomalyCard({
+  anomaly,
+  index,
+}: { anomaly: AnomalyWithWhy; index: number }) {
   const [expanded, setExpanded] = useState(false);
-  const recConfig = RECOMMENDATION_CONFIG[anomaly.recommendation];
-  const RecIcon = recConfig.icon;
 
   return (
     <motion.div
@@ -229,7 +262,6 @@ function AnomalyCard({ anomaly, index }: AnomalyCardProps) {
       data-ocid={`anomaly-${anomaly.type}`}
     >
       <div className="p-4">
-        {/* Header row */}
         <div className="flex items-start justify-between gap-2 mb-2">
           <div className="flex items-start gap-2 flex-1 min-w-0">
             <span className="text-xl leading-none mt-0.5 shrink-0">
@@ -246,19 +278,16 @@ function AnomalyCard({ anomaly, index }: AnomalyCardProps) {
           </span>
         </div>
 
-        {/* Recommendation chip */}
-        <div
-          className={`inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-full border ${recConfig.bgClass} ${recConfig.colorClass} mb-3`}
-        >
-          <RecIcon className="w-3 h-3" />
-          {recConfig.label}
+        <div className="bg-muted/60 rounded-lg px-3 py-2 mb-3">
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            {anomaly.recommendation}
+          </p>
         </div>
 
-        {/* Why? expand button */}
         <button
           type="button"
           onClick={() => setExpanded((e) => !e)}
-          className="flex items-center gap-1.5 text-xs text-primary/80 hover:text-primary transition-colors mt-1"
+          className="flex items-center gap-1.5 text-xs text-primary/80 hover:text-primary transition-colors"
           aria-label={
             expanded ? "Hide explanation" : "Show why this was flagged"
           }
@@ -273,7 +302,6 @@ function AnomalyCard({ anomaly, index }: AnomalyCardProps) {
           )}
         </button>
 
-        {/* Why? expanded content */}
         <AnimatePresence>
           {expanded && (
             <motion.div
@@ -287,18 +315,138 @@ function AnomalyCard({ anomaly, index }: AnomalyCardProps) {
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   {anomaly.why}
                 </p>
-                <div className="mt-2 flex items-center gap-1.5">
-                  <div className="w-1 h-1 rounded-full bg-primary/40 shrink-0" />
-                  <p className="text-xs text-primary/70 font-medium">
-                    {anomaly.dataPoint}
-                  </p>
-                </div>
+                {anomaly.dataPoint && (
+                  <div className="mt-2 flex items-center gap-1.5">
+                    <div className="w-1 h-1 rounded-full bg-primary/40 shrink-0" />
+                    <p className="text-xs text-primary/70 font-medium">
+                      {anomaly.dataPoint}
+                    </p>
+                  </div>
+                )}
               </div>
             </motion.div>
           )}
         </AnimatePresence>
       </div>
     </motion.div>
+  );
+}
+
+function DoctorSuggestionSection({ city }: { city: string }) {
+  const mapsUrl = `https://www.google.com/maps/search/gynecologist+in+${encodeURIComponent(city)}`;
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.25 }}
+      className="bg-card border border-amber-200 rounded-2xl p-5 shadow-sm"
+      data-ocid="doctor-suggestion"
+    >
+      <div className="flex items-start gap-3 mb-4">
+        <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">
+          <Stethoscope className="w-5 h-5 text-amber-600" />
+        </div>
+        <div>
+          <h3 className="font-semibold text-foreground text-sm">
+            Consider Talking to a Professional
+          </h3>
+          <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+            Based on patterns we've observed, it may be helpful to consult a
+            gynecologist
+            {city ? ` in ${city}` : ""}.
+          </p>
+        </div>
+      </div>
+
+      <div className="bg-amber-50 rounded-xl p-3 mb-4">
+        <p className="text-xs font-semibold text-amber-800 mb-2">
+          Types of specialists who can help:
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {["Gynecologist", "General Physician", "Endocrinologist"].map(
+            (specialist) => (
+              <span
+                key={specialist}
+                className="text-xs bg-white border border-amber-200 text-amber-700 px-3 py-1 rounded-full font-medium"
+              >
+                {specialist}
+              </span>
+            ),
+          )}
+        </div>
+      </div>
+
+      {city && (
+        <a
+          href={mapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-full flex items-center justify-center gap-2 gradient-rose text-white text-sm font-semibold py-3 px-4 rounded-xl shadow-sm transition-smooth hover:opacity-90 active:scale-95"
+          data-ocid="find-doctors-btn"
+        >
+          <MapPin className="w-4 h-4" />
+          Find nearby doctors in {city}
+        </a>
+      )}
+
+      <p className="text-[10px] text-muted-foreground text-center mt-3 italic">
+        CyraSense provides wellness insights only and does not diagnose medical
+        conditions.
+      </p>
+    </motion.div>
+  );
+}
+
+function QuickCheckAccordion({ item }: { item: QuickCheckItem }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div
+      className="border border-border rounded-xl overflow-hidden"
+      data-ocid={`quick-check-${item.id}`}
+    >
+      <button
+        type="button"
+        onClick={() => setOpen((p) => !p)}
+        className="w-full flex items-center justify-between px-4 py-3.5 text-left bg-card hover:bg-muted/50 transition-colors"
+        aria-expanded={open}
+      >
+        <div className="flex items-center gap-2.5">
+          <span className="text-lg" aria-hidden>
+            {item.icon}
+          </span>
+          <span className="text-sm font-semibold text-foreground">
+            {item.title}
+          </span>
+        </div>
+        {open ? (
+          <ChevronUp className="w-4 h-4 text-muted-foreground shrink-0" />
+        ) : (
+          <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
+        )}
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ height: 0 }}
+            animate={{ height: "auto" }}
+            exit={{ height: 0 }}
+            transition={{ duration: 0.25 }}
+            className="overflow-hidden"
+          >
+            <ul className="px-4 py-3 bg-muted/30 space-y-2 border-t border-border">
+              {item.content.map((line) => (
+                <li key={line} className="flex items-start gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    {line}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
 
@@ -311,13 +459,13 @@ export default function NormalPage() {
   const [hasSufficientData, setHasSufficientData] = useState(false);
   const [avgCycleLength, setAvgCycleLength] = useState(28);
 
+  const profile = getProfile();
+  const city = profile?.city ?? "";
+
   useEffect(() => {
-    // Simulate brief analysis period for UX
     const timer = setTimeout(() => {
       const cycles = getCycles();
       const logs = getDailyLogs();
-
-      // Need at least 2 cycles for meaningful analysis
       const sufficient = cycles.length >= 2;
       setHasSufficientData(sufficient);
 
@@ -327,31 +475,60 @@ export default function NormalPage() {
         setDelayDays(getCycleDelayDays(cycles));
         setAvgCycleLength(getAverageCycleLength(cycles));
       } else if (cycles.length === 1) {
-        // Check delay even with 1 cycle
         setDelayDays(getCycleDelayDays(cycles));
       }
 
       setIsAnalyzing(false);
     }, 1800);
-
     return () => clearTimeout(timer);
   }, []);
 
-  const topRecommendation: Anomaly["recommendation"] =
-    anomalies.length === 0
-      ? "continue_monitoring"
-      : anomalies.reduce<Anomaly["recommendation"]>((worst, a) => {
-          if (a.severity === "high") return "professional_consultation";
-          if (
-            a.severity === "moderate" &&
-            worst !== "professional_consultation"
-          )
-            return "lifestyle_adjustments";
-          return worst;
-        }, "continue_monitoring");
+  const hasHighSeverity = anomalies.some((a) => a.severity === "high");
 
-  const topRec = RECOMMENDATION_CONFIG[topRecommendation];
-  const TopRecIcon = topRec.icon;
+  const overallStatus =
+    anomalies.length === 0
+      ? "clear"
+      : anomalies.some((a) => a.severity === "high")
+        ? "concern"
+        : anomalies.some((a) => a.severity === "moderate")
+          ? "watch"
+          : "mild";
+
+  const statusConfig = {
+    clear: {
+      label: "Looking Good",
+      sublabel: "No unusual patterns detected. Keep tracking consistently.",
+      icon: "✨",
+      bg: "bg-emerald-50 border-emerald-200",
+      text: "text-emerald-700",
+    },
+    mild: {
+      label: "Minor Patterns Noted",
+      sublabel:
+        "Some mild patterns were observed. Small lifestyle adjustments may help.",
+      icon: "🌿",
+      bg: "bg-emerald-50 border-emerald-200",
+      text: "text-emerald-700",
+    },
+    watch: {
+      label: "Worth Monitoring",
+      sublabel:
+        "Some patterns merit attention. Keep logging and consider lifestyle adjustments.",
+      icon: "🟡",
+      bg: "bg-amber-50 border-amber-200",
+      text: "text-amber-700",
+    },
+    concern: {
+      label: "Consider Professional Guidance",
+      sublabel:
+        "Certain patterns suggest a professional check-in may be helpful. You're being proactive.",
+      icon: "💜",
+      bg: "bg-rose-50 border-rose-200",
+      text: "text-rose-700",
+    },
+  };
+
+  const status = statusConfig[overallStatus];
 
   return (
     <Layout>
@@ -372,14 +549,13 @@ export default function NormalPage() {
             </h1>
           </div>
           <p className="text-sm text-muted-foreground pl-10">
-            Personalized analysis based on your tracked data
+            Understanding your body's signals
           </p>
         </motion.div>
 
         {/* Analyzing loader */}
         {isAnalyzing && <AnalyzingLoader />}
 
-        {/* Results */}
         <AnimatePresence>
           {!isAnalyzing && (
             <motion.div
@@ -388,7 +564,7 @@ export default function NormalPage() {
               transition={{ duration: 0.4 }}
               className="flex flex-col gap-4"
             >
-              {/* Insufficient data state */}
+              {/* Insufficient data */}
               {!hasSufficientData && (
                 <motion.div
                   initial={{ opacity: 0, y: 12 }}
@@ -417,13 +593,13 @@ export default function NormalPage() {
                 </motion.div>
               )}
 
-              {/* Cycle delay card — shown even if < 2 cycles if delayed 5+ days */}
+              {/* Cycle delay card */}
               {delayDays >= 5 && (
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 }}
-                  className="bg-card rounded-2xl shadow-card p-4 border-l-4 border-l-violet-400 overflow-hidden"
+                  className="bg-card rounded-2xl shadow-card p-4 border-l-4 border-l-violet-400"
                   data-ocid="cycle-delay-card"
                 >
                   <div className="flex items-start gap-3">
@@ -457,40 +633,36 @@ export default function NormalPage() {
                 </motion.div>
               )}
 
-              {/* Main content (only for sufficient data) */}
+              {/* Main results */}
               {hasSufficientData && (
                 <>
-                  {/* Decision guidance card */}
+                  {/* A: Analysis Results — Status summary */}
                   <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.15 }}
-                    className={`rounded-2xl border p-4 bg-gradient-to-br ${topRec.gradientClass} ${topRec.borderClass}`}
-                    data-ocid="recommendation-card"
+                    className={`rounded-2xl border p-4 ${status.bg}`}
+                    data-ocid="analysis-status-card"
                   >
-                    <div className="flex items-start gap-3">
-                      <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${topRec.bgClass}`}
-                      >
-                        <TopRecIcon className={`w-5 h-5 ${topRec.iconColor}`} />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p
-                          className={`font-bold text-sm ${topRec.colorClass} mb-0.5`}
-                        >
-                          {topRec.label}
+                    <div className="flex items-center gap-3">
+                      <span className="text-2xl" aria-hidden>
+                        {status.icon}
+                      </span>
+                      <div>
+                        <p className={`font-bold text-sm ${status.text}`}>
+                          {status.label}
                         </p>
-                        <p className="text-xs text-muted-foreground leading-relaxed">
-                          {topRec.sublabel}
+                        <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                          {status.sublabel}
                         </p>
-                        <p className="text-xs font-medium text-muted-foreground/70 mt-2 italic">
-                          This is guidance, not diagnosis.
+                        <p className="text-xs text-muted-foreground/60 mt-1.5 italic">
+                          Guidance only, not a diagnosis.
                         </p>
                       </div>
                     </div>
                   </motion.div>
 
-                  {/* Anomalies or all clear */}
+                  {/* All-clear card */}
                   {anomalies.length === 0 ? (
                     <motion.div
                       initial={{ opacity: 0, y: 10 }}
@@ -503,11 +675,11 @@ export default function NormalPage() {
                         <Heart className="w-6 h-6 text-emerald-600" />
                       </div>
                       <p className="font-semibold text-foreground mb-1">
-                        ✨ Looking Good
+                        Your patterns look consistent ✨
                       </p>
                       <p className="text-sm text-muted-foreground leading-relaxed">
                         No unusual patterns detected in your recent data. Keep
-                        tracking consistently for deeper insights.
+                        maintaining your healthy routine.
                       </p>
                     </motion.div>
                   ) : (
@@ -530,8 +702,32 @@ export default function NormalPage() {
                       ))}
                     </div>
                   )}
+
+                  {/* B: Doctor Suggestion Section — only for high severity */}
+                  {hasHighSeverity && <DoctorSuggestionSection city={city} />}
                 </>
               )}
+
+              {/* C: Quick Check Section */}
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+                className="bg-card rounded-2xl border border-border shadow-sm p-5"
+                data-ocid="quick-check-section"
+              >
+                <h3 className="font-display font-bold text-foreground text-base mb-1">
+                  Quick Health Reference
+                </h3>
+                <p className="text-xs text-muted-foreground italic mb-4">
+                  Tap any topic to learn more
+                </p>
+                <div className="space-y-2">
+                  {QUICK_CHECK_ITEMS.map((item) => (
+                    <QuickCheckAccordion key={item.id} item={item} />
+                  ))}
+                </div>
+              </motion.div>
 
               {/* Disclaimer */}
               <motion.div

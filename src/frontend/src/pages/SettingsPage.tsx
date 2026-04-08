@@ -1,28 +1,36 @@
 import { Switch } from "@/components/ui/switch";
 import { useRouter } from "@tanstack/react-router";
-import { format } from "date-fns";
 import {
   Bell,
   BellRing,
   ChevronDown,
   ChevronRight,
+  Download,
   Info,
   Lock,
   LogOut,
   MapPin,
+  Moon,
   Shield,
   Sliders,
+  Trash2,
   User,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Layout } from "../components/Layout";
-import { clearAll, getProfile, setProfile } from "../lib/storage";
+import {
+  clearUserData,
+  getAllData,
+  getProfile,
+  setProfile,
+} from "../lib/storage";
 import type { LifeStage, UserProfile } from "../types";
 import { LIFE_STAGE_LABELS } from "../types";
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
 function calcAgeFromDob(dob: string): number {
+  if (!dob) return 0;
   const birth = new Date(dob);
   const today = new Date();
   let a = today.getFullYear() - birth.getFullYear();
@@ -59,7 +67,17 @@ const LIFE_STAGE_OPTIONS: LifeStage[] = [
 const inputCls =
   "w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-smooth placeholder:text-muted-foreground";
 
-// ── sub-component: Section Card ───────────────────────────────────────────────
+// ── helpers for theme ─────────────────────────────────────────────────────────
+
+function applyTheme(theme: "light" | "dark") {
+  if (theme === "dark") {
+    document.documentElement.classList.add("dark");
+  } else {
+    document.documentElement.classList.remove("dark");
+  }
+}
+
+// ── SectionCard ────────────────────────────────────────────────────────────────
 
 function SectionCard({
   icon,
@@ -113,7 +131,7 @@ function SectionCard({
   );
 }
 
-// ── sub-component: Toggle Row ─────────────────────────────────────────────────
+// ── ToggleRow ──────────────────────────────────────────────────────────────────
 
 function ToggleRow({
   label,
@@ -141,13 +159,71 @@ function ToggleRow({
   );
 }
 
-// ── main component ────────────────────────────────────────────────────────────
+// ── DeleteModal ────────────────────────────────────────────────────────────────
+
+function DeleteModal({
+  onCancel,
+  onConfirm,
+}: {
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <dialog
+      open
+      className="fixed inset-0 z-50 w-full h-full m-0 p-4 flex items-end justify-center bg-foreground/30 backdrop-blur-sm animate-fade-in border-0 max-w-none"
+      aria-label="Delete account confirmation"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") onCancel();
+      }}
+    >
+      <div className="bg-card w-full max-w-sm rounded-3xl p-5 border border-border card-premium animate-fade-in-up">
+        <div className="flex items-center gap-3 mb-3">
+          <div className="w-11 h-11 rounded-2xl bg-destructive/10 flex items-center justify-center shrink-0">
+            <Trash2 size={20} className="text-destructive" />
+          </div>
+          <div>
+            <p className="font-bold text-foreground text-sm">
+              Delete Everything?
+            </p>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              This action cannot be undone
+            </p>
+          </div>
+        </div>
+        <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+          This will permanently delete all your health data, cycle history,
+          logs, and profile. You cannot undo this.
+        </p>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={onCancel}
+            data-ocid="delete-cancel"
+            className="flex-1 py-2.5 rounded-xl border border-border text-sm text-muted-foreground hover:bg-muted/40 transition-smooth"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            data-ocid="delete-confirm"
+            className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-destructive hover:opacity-90 transition-smooth"
+          >
+            Delete Everything
+          </button>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+// ── Main Component ─────────────────────────────────────────────────────────────
 
 export default function SettingsPage() {
   const router = useRouter();
-  const [profile, setProfileState] = useState<UserProfile | null>(null);
 
-  // section open/close
+  const [profile, setProfileState] = useState<UserProfile | null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const [cityOpen, setCityOpen] = useState(false);
   const [lifeStageOpen, setLifeStageOpen] = useState(false);
@@ -166,52 +242,66 @@ export default function SettingsPage() {
   const [cityVal, setCityVal] = useState("");
   const [citySaved, setCitySaved] = useState(false);
 
-  // life stage form
+  // life stage
   const [stageVal, setStageVal] = useState<LifeStage>("regular");
   const [stageSaved, setStageSaved] = useState(false);
 
-  // notification toggles — stored per-key in profile
+  // appearance
+  const [darkMode, setDarkMode] = useState(false);
+
+  // notifications
   const [periodReminders, setPeriodReminders] = useState(false);
   const [ovulationAlerts, setOvulationAlerts] = useState(false);
+  const [dailyTips, setDailyTips] = useState(true);
+
+  // privacy
   const [dataSharing, setDataSharing] = useState(false);
 
-  // logout confirm
+  // dialogs
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [exportSuccess, setExportSuccess] = useState(false);
 
   useEffect(() => {
     const p = getProfile();
-    if (p) {
-      setProfileState(p);
-      setPName(p.name);
-      setPDob(p.dob);
-      setPHeightCm(p.heightCm);
-      const { ft, inches } = heightCmToFtIn(p.heightCm);
-      setPFt(ft);
-      setPIn(inches);
-      setPWeight(p.weightKg);
-      setCityVal(p.city);
-      setStageVal(p.lifeStage as LifeStage);
-      setPeriodReminders(
-        (p as UserProfile & { periodReminders?: boolean }).periodReminders ??
-          true,
-      );
-      setOvulationAlerts(
-        (p as UserProfile & { ovulationAlerts?: boolean }).ovulationAlerts ??
-          true,
-      );
-      setDataSharing(p.dataSharing);
-    }
+    if (!p) return;
+    setProfileState(p);
+    setPName(p.name);
+    setPDob(p.dob ?? p.dateOfBirth ?? "");
+    const hcm = p.heightCm ?? p.height ?? 160;
+    setPHeightCm(hcm);
+    const { ft, inches } = heightCmToFtIn(hcm);
+    setPFt(ft);
+    setPIn(inches);
+    setPWeight(p.weightKg ?? p.weight ?? 60);
+    setCityVal(p.city ?? "");
+    setStageVal(p.lifeStage as LifeStage);
+
+    // theme
+    const savedTheme = p.settings?.theme ?? "light";
+    const isDark = savedTheme === "dark";
+    setDarkMode(isDark);
+    applyTheme(isDark ? "dark" : "light");
+
+    // notifications
+    const notifs = p as UserProfile & {
+      periodReminders?: boolean;
+      ovulationAlerts?: boolean;
+      dailyTips?: boolean;
+    };
+    setPeriodReminders(notifs.periodReminders ?? true);
+    setOvulationAlerts(notifs.ovulationAlerts ?? true);
+    setDailyTips(notifs.dailyTips ?? true);
+    setDataSharing(p.dataSharing ?? p.settings?.dataSharing ?? false);
   }, []);
 
-  // ── derived ─────────────────────────────────────────────────────────────────
-
-  const age = profile ? calcAgeFromDob(profile.dob) : 0;
+  const age = profile
+    ? calcAgeFromDob(profile.dob ?? profile.dateOfBirth ?? "")
+    : 0;
 
   function getEffectiveHeightCm(): number {
     return heightUnit === "cm" ? pHeightCm : ftInToCm(pFt, pIn);
   }
-
-  // ── save handlers ────────────────────────────────────────────────────────────
 
   function saveProfile() {
     if (!profile) return;
@@ -234,7 +324,7 @@ export default function SettingsPage() {
     const minW = minRealisticWeight(heightCm);
     if (pWeight < minW) {
       setProfileError(
-        "Your entered details seem unusual. Please recheck your height and weight for accuracy.",
+        "Your entered details seem unusual. Please recheck height and weight.",
       );
       return;
     }
@@ -275,6 +365,21 @@ export default function SettingsPage() {
     setLifeStageOpen(false);
   }
 
+  function handleDarkMode(val: boolean) {
+    setDarkMode(val);
+    applyTheme(val ? "dark" : "light");
+    if (!profile) return;
+    const updated: UserProfile = {
+      ...profile,
+      settings: {
+        ...(profile.settings ?? { notifications: true, dataSharing: false }),
+        theme: val ? "dark" : "light",
+      },
+    };
+    setProfile(updated);
+    setProfileState(updated);
+  }
+
   function saveToggle(key: string, val: boolean) {
     if (!profile) return;
     const updated = { ...profile, [key]: val };
@@ -283,6 +388,9 @@ export default function SettingsPage() {
   }
 
   function handlePeriodReminders(v: boolean) {
+    if (v && "Notification" in window) {
+      Notification.requestPermission().catch(() => {});
+    }
     setPeriodReminders(v);
     saveToggle("periodReminders", v);
   }
@@ -292,19 +400,43 @@ export default function SettingsPage() {
     saveToggle("ovulationAlerts", v);
   }
 
+  function handleDailyTips(v: boolean) {
+    setDailyTips(v);
+    saveToggle("dailyTips", v);
+  }
+
   function handleDataSharing(v: boolean) {
     setDataSharing(v);
     saveToggle("dataSharing", v);
   }
 
-  function handleLogoutConfirm() {
-    clearAll();
+  function handleExportData() {
+    const data = getAllData();
+    const blob = new Blob([JSON.stringify(data, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `cyrasense-data-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setExportSuccess(true);
+    setTimeout(() => setExportSuccess(false), 3000);
+  }
+
+  function handleLogout() {
+    clearUserData();
+    router.navigate({ to: "/onboarding" });
+  }
+
+  function handleDeleteConfirm() {
+    clearUserData();
     router.navigate({ to: "/onboarding" });
   }
 
   if (!profile) return null;
 
-  // ── max DOB (must be >= 10 years old) ──────────────────────────────────────
   const maxDob = (() => {
     const d = new Date();
     d.setFullYear(d.getFullYear() - 10);
@@ -321,13 +453,15 @@ export default function SettingsPage() {
       <div className="flex flex-col gap-4 animate-fade-in-up pb-2">
         {/* Page header */}
         <div className="pt-2 pb-1">
-          <h1 className="text-2xl font-bold text-foreground">Settings</h1>
+          <h1 className="text-2xl font-bold text-foreground font-display">
+            Settings
+          </h1>
           <p className="text-sm text-muted-foreground">
             Manage your account and preferences
           </p>
         </div>
 
-        {/* Profile summary banner */}
+        {/* Profile banner */}
         <div
           className="rounded-3xl p-4 card-premium"
           style={{
@@ -338,20 +472,22 @@ export default function SettingsPage() {
         >
           <div className="flex items-center gap-4">
             <div
-              className="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shrink-0"
+              className="w-14 h-14 rounded-2xl flex items-center justify-center text-white text-xl font-bold shrink-0"
               style={{
                 background:
                   "linear-gradient(135deg, oklch(0.72 0.18 0), oklch(0.55 0.22 25))",
               }}
+              aria-label="User avatar"
             >
-              🌸
+              {profile.name.charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0">
               <p className="font-bold text-foreground text-lg truncate">
                 {profile.name}
               </p>
               <p className="text-sm text-muted-foreground">
-                {age} years · {profile.city}
+                {age > 0 ? `${age} years · ` : ""}
+                {profile.city}
               </p>
               <p className="text-xs text-primary font-medium mt-0.5">
                 {LIFE_STAGE_LABELS[profile.lifeStage as LifeStage]}
@@ -360,7 +496,7 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        {/* ── EDIT PROFILE ─────────────────────────────────────────────────── */}
+        {/* ── SECTION 1: EDIT PROFILE ────────────────────────────────────── */}
         <SectionCard
           icon={<User size={18} />}
           title="Edit Profile"
@@ -373,7 +509,6 @@ export default function SettingsPage() {
           data-ocid="section-edit-profile"
         >
           <div className="flex flex-col gap-3 pt-2">
-            {/* Name */}
             <div>
               <label
                 htmlFor="sp-name"
@@ -390,8 +525,6 @@ export default function SettingsPage() {
                 data-ocid="sp-name"
               />
             </div>
-
-            {/* DOB */}
             <div>
               <label
                 htmlFor="sp-dob"
@@ -410,8 +543,6 @@ export default function SettingsPage() {
                 data-ocid="sp-dob"
               />
             </div>
-
-            {/* Height */}
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label
@@ -428,11 +559,7 @@ export default function SettingsPage() {
                       key={u}
                       type="button"
                       onClick={() => setHeightUnit(u)}
-                      className={`px-2.5 py-1 transition-smooth ${
-                        heightUnit === u
-                          ? "bg-primary text-primary-foreground font-semibold"
-                          : "bg-card text-muted-foreground hover:bg-muted/50"
-                      }`}
+                      className={`px-2.5 py-1 transition-smooth ${heightUnit === u ? "bg-primary text-primary-foreground font-semibold" : "bg-card text-muted-foreground hover:bg-muted/50"}`}
                       data-ocid={`sp-height-unit-${u}`}
                     >
                       {u}
@@ -459,7 +586,6 @@ export default function SettingsPage() {
               ) : (
                 <div className="flex items-center gap-2">
                   <input
-                    id="sp-height-ft"
                     type="number"
                     min={3}
                     max={8}
@@ -472,7 +598,6 @@ export default function SettingsPage() {
                     ft
                   </span>
                   <input
-                    id="sp-height-in"
                     type="number"
                     min={0}
                     max={11}
@@ -487,8 +612,6 @@ export default function SettingsPage() {
                 </div>
               )}
             </div>
-
-            {/* Weight */}
             <div>
               <label
                 htmlFor="sp-weight"
@@ -515,8 +638,6 @@ export default function SettingsPage() {
                 </span>
               </div>
             </div>
-
-            {/* Error */}
             {profileError && (
               <p
                 className="text-xs text-destructive bg-destructive/8 rounded-lg px-3 py-2 animate-fade-in"
@@ -525,8 +646,6 @@ export default function SettingsPage() {
                 {profileError}
               </p>
             )}
-
-            {/* Actions */}
             <div className="flex gap-2 pt-1">
               <button
                 type="button"
@@ -554,16 +673,19 @@ export default function SettingsPage() {
           </div>
         </SectionCard>
 
-        {/* ── EDIT CITY ────────────────────────────────────────────────────── */}
+        {/* ── SECTION 2: LOCATION ───────────────────────────────────────── */}
         <SectionCard
           icon={<MapPin size={18} />}
-          title="Edit City"
+          title="Location"
           expandable
           expanded={cityOpen}
           onToggle={() => setCityOpen((v) => !v)}
-          data-ocid="section-edit-city"
+          data-ocid="section-location"
         >
           <div className="flex flex-col gap-3 pt-2">
+            <p className="text-xs text-muted-foreground">
+              Used to suggest local healthcare providers when needed.
+            </p>
             <div>
               <label
                 htmlFor="sp-city"
@@ -605,7 +727,107 @@ export default function SettingsPage() {
           </div>
         </SectionCard>
 
-        {/* ── LIFE STAGE ───────────────────────────────────────────────────── */}
+        {/* ── SECTION 3: APPEARANCE ─────────────────────────────────────── */}
+        <SectionCard
+          icon={<Moon size={18} />}
+          title="Appearance"
+          data-ocid="section-appearance"
+        >
+          <div className="pt-1">
+            <ToggleRow
+              label="Dark Mode"
+              description="Switch to a darker interface for comfortable viewing"
+              checked={darkMode}
+              onChange={handleDarkMode}
+              data-ocid="toggle-dark-mode"
+            />
+            <div className="mt-1 flex items-center gap-1.5">
+              <div
+                className="w-8 h-4 rounded-full shrink-0"
+                style={{
+                  background: darkMode
+                    ? "oklch(0.3 0.02 280)"
+                    : "oklch(0.95 0.04 50)",
+                }}
+              />
+              <span className="text-xs text-muted-foreground">
+                {darkMode ? "Dark theme active" : "Light theme active"} — saved
+                to your profile
+              </span>
+            </div>
+          </div>
+        </SectionCard>
+
+        {/* ── SECTION 4: NOTIFICATIONS ──────────────────────────────────── */}
+        <SectionCard
+          icon={<Bell size={18} />}
+          title="Notifications"
+          data-ocid="section-notifications"
+        >
+          <div className="divide-y divide-border/40">
+            <ToggleRow
+              label="Period Reminders"
+              description="Get notified 2 days before your expected period"
+              checked={periodReminders}
+              onChange={handlePeriodReminders}
+              data-ocid="toggle-period-reminders"
+            />
+            <ToggleRow
+              label="Ovulation Alerts"
+              description="Be aware of your fertile window each cycle"
+              checked={ovulationAlerts}
+              onChange={handleOvulationAlerts}
+              data-ocid="toggle-ovulation-alerts"
+            />
+            <ToggleRow
+              label="Daily Health Tips"
+              description="Receive daily wellness insights and motivation"
+              checked={dailyTips}
+              onChange={handleDailyTips}
+              data-ocid="toggle-daily-tips"
+            />
+          </div>
+          <p className="text-xs text-muted-foreground mt-2 flex items-start gap-1.5">
+            <BellRing size={11} className="mt-0.5 shrink-0 text-primary/60" />
+            Informational reminders — requires browser notification permission
+            when enabled.
+          </p>
+        </SectionCard>
+
+        {/* ── SECTION 5: PRIVACY & DATA ─────────────────────────────────── */}
+        <SectionCard
+          icon={<Shield size={18} />}
+          title="Privacy & Data"
+          data-ocid="section-privacy"
+        >
+          <div className="pt-1">
+            <ToggleRow
+              label="Share anonymous data for insights"
+              description="Help improve women's health insights (no personal info shared)"
+              checked={dataSharing}
+              onChange={handleDataSharing}
+              data-ocid="toggle-data-sharing"
+            />
+            <div className="mt-2 mb-3 flex items-start gap-1.5">
+              <Lock size={11} className="mt-0.5 shrink-0 text-primary/60" />
+              <p className="text-xs text-muted-foreground">
+                All your personal data is stored only on this device and is
+                never sent to any server.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleExportData}
+              data-ocid="export-data"
+              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-border text-sm font-medium text-foreground hover:bg-muted/40 transition-smooth"
+            >
+              <Download size={15} />
+              {exportSuccess ? "✓ Data Exported!" : "Export My Data"}
+            </button>
+          </div>
+        </SectionCard>
+
+        {/* ── SECTION 6: LIFE STAGE ─────────────────────────────────────── */}
         <SectionCard
           icon={<Sliders size={18} />}
           title="Life Stage"
@@ -620,7 +842,6 @@ export default function SettingsPage() {
             </p>
             <div className="relative">
               <select
-                id="sp-life-stage"
                 value={stageVal}
                 onChange={(e) => setStageVal(e.target.value as LifeStage)}
                 className="w-full appearance-none px-3.5 py-2.5 pr-10 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-smooth"
@@ -661,58 +882,7 @@ export default function SettingsPage() {
           </div>
         </SectionCard>
 
-        {/* ── NOTIFICATION PREFERENCES ────────────────────────────────────── */}
-        <SectionCard
-          icon={<Bell size={18} />}
-          title="Notification Preferences"
-          data-ocid="section-notifications"
-        >
-          <div className="divide-y divide-border/40">
-            <ToggleRow
-              label="Period Reminders"
-              description="Get notified 2 days before your expected period"
-              checked={periodReminders}
-              onChange={handlePeriodReminders}
-              data-ocid="toggle-period-reminders"
-            />
-            <ToggleRow
-              label="Ovulation Alerts"
-              description="Be aware of your fertile window each cycle"
-              checked={ovulationAlerts}
-              onChange={handleOvulationAlerts}
-              data-ocid="toggle-ovulation-alerts"
-            />
-          </div>
-          <p className="text-xs text-muted-foreground mt-2 flex items-start gap-1.5">
-            <BellRing size={11} className="mt-0.5 shrink-0 text-primary/60" />
-            Informational reminders — requires browser notification permission
-            when available.
-          </p>
-        </SectionCard>
-
-        {/* ── PRIVACY & DATA ───────────────────────────────────────────────── */}
-        <SectionCard
-          icon={<Shield size={18} />}
-          title="Privacy & Data"
-          data-ocid="section-privacy"
-        >
-          <ToggleRow
-            label="Share anonymous data for research"
-            description="Help improve women's health insights (no personal info shared)"
-            checked={dataSharing}
-            onChange={handleDataSharing}
-            data-ocid="toggle-data-sharing"
-          />
-          <div className="mt-2 flex items-start gap-1.5">
-            <Lock size={11} className="mt-0.5 shrink-0 text-primary/60" />
-            <p className="text-xs text-muted-foreground">
-              All your personal data is stored only on this device. We never
-              share identifiable health information.
-            </p>
-          </div>
-        </SectionCard>
-
-        {/* ── ABOUT CYRASENSE ──────────────────────────────────────────────── */}
+        {/* ── SECTION 7: ABOUT ──────────────────────────────────────────── */}
         <SectionCard
           icon={<Info size={18} />}
           title="About CyraSense"
@@ -733,44 +903,55 @@ export default function SettingsPage() {
               <p className="text-xs text-primary font-medium">Version 1.0.0</p>
             </div>
           </div>
-          <p className="text-xs text-muted-foreground leading-relaxed mt-1">
+          <p className="text-xs text-muted-foreground leading-relaxed mt-1 mb-3">
             CyraSense is a smart women's health assistant designed to help you
             understand your body through personalized cycle tracking, health
             insights, and empathetic guidance.
           </p>
-          <p className="text-xs text-muted-foreground mt-2 italic">
-            This app provides informational guidance only and is not a
-            substitute for professional medical advice.
-          </p>
+          <div className="flex flex-col gap-1.5">
+            <button
+              type="button"
+              onClick={() => router.navigate({ to: "/support" })}
+              data-ocid="support-link"
+              className="text-left text-sm text-primary hover:underline font-medium"
+            >
+              Support & Help →
+            </button>
+            <p className="text-xs text-muted-foreground italic">
+              This app provides informational guidance only and is not a
+              substitute for professional medical advice.
+            </p>
+          </div>
         </SectionCard>
 
-        {/* ── LOGOUT ──────────────────────────────────────────────────────── */}
-        <div data-ocid="section-logout">
+        {/* ── ACCOUNT ACTIONS ───────────────────────────────────────────── */}
+        <div className="flex flex-col gap-3" data-ocid="section-account">
+          {/* Logout */}
           {!showLogoutConfirm ? (
             <button
               type="button"
               onClick={() => setShowLogoutConfirm(true)}
               data-ocid="logout-trigger"
-              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl border border-destructive/40 text-destructive text-sm font-semibold hover:bg-destructive/5 transition-smooth"
+              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl border border-primary/40 text-primary text-sm font-semibold hover:bg-primary/5 transition-smooth"
             >
               <LogOut size={16} />
               Log Out
             </button>
           ) : (
             <div
-              className="bg-card rounded-2xl border border-destructive/30 p-4 animate-fade-in card-elevated"
+              className="bg-card rounded-2xl border border-primary/30 p-4 animate-fade-in card-elevated"
               data-ocid="logout-confirm-dialog"
             >
               <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl bg-destructive/10 flex items-center justify-center shrink-0">
-                  <LogOut size={18} className="text-destructive" />
+                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                  <LogOut size={18} className="text-primary" />
                 </div>
                 <div>
                   <p className="font-semibold text-sm text-foreground">
                     Log out of CyraSense?
                   </p>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    This will clear all your data from this device.
+                    Your data will remain saved on this device.
                   </p>
                 </div>
               </div>
@@ -785,15 +966,30 @@ export default function SettingsPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={handleLogoutConfirm}
+                  onClick={handleLogout}
                   data-ocid="logout-confirm"
-                  className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-destructive hover:opacity-90 transition-smooth"
+                  className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground hover:opacity-90 transition-smooth"
+                  style={{
+                    background:
+                      "linear-gradient(135deg, oklch(0.72 0.18 0), oklch(0.55 0.22 25))",
+                  }}
                 >
                   Yes, Log Out
                 </button>
               </div>
             </div>
           )}
+
+          {/* Delete Account */}
+          <button
+            type="button"
+            onClick={() => setShowDeleteModal(true)}
+            data-ocid="delete-account-trigger"
+            className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl border border-destructive/40 text-destructive text-sm font-semibold hover:bg-destructive/5 transition-smooth"
+          >
+            <Trash2 size={16} />
+            Delete Account
+          </button>
         </div>
 
         {/* Footer */}
@@ -809,6 +1005,14 @@ export default function SettingsPage() {
           </a>
         </p>
       </div>
+
+      {/* Delete Modal */}
+      {showDeleteModal && (
+        <DeleteModal
+          onCancel={() => setShowDeleteModal(false)}
+          onConfirm={handleDeleteConfirm}
+        />
+      )}
     </Layout>
   );
 }
