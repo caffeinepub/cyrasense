@@ -1,0 +1,28 @@
+{
+  "overview": "CyraSense is a premium, intelligent digital health assistant for women. It features smart cycle tracking, personalized health insights, daily symptom logging, phase-based self-care recommendations, gamified health education, a wellness store, and a health chatbot — all wrapped in a warm, feminine design.",
+  "features": [
+    "Multi-step onboarding with strict health validation",
+    "Smart cycle calendar with period, ovulation, and fertile window highlights",
+    "Daily logging: pain, mood, symptoms, and notes",
+    "Personal baseline engine comparing cycles to individual history",
+    "Is This Normal? analysis with calm, non-alarming guidance",
+    "Phase-based self-care and lifestyle recommendations",
+    "Pre-built women's health chatbot",
+    "Gamified daily learning quiz with levels and points",
+    "Wellness product store with cart and checkout UI",
+    "Monthly cycle summaries with pattern insights",
+    "City-based healthcare support with Google Maps integration",
+    "Settings with profile editing and logout"
+  ],
+  "category": "health-wellness",
+  "tags": [
+    "women-s-health",
+    "cycle-tracking",
+    "wellness",
+    "health-assistant",
+    "menstrual-health",
+    "self-care",
+    "gamified-learning"
+  ],
+  "last_updated": "2026-04-08T15:53:38.105Z"
+}

@@ -1,0 +1,814 @@
+import { Switch } from "@/components/ui/switch";
+import { useRouter } from "@tanstack/react-router";
+import { format } from "date-fns";
+import {
+  Bell,
+  BellRing,
+  ChevronDown,
+  ChevronRight,
+  Info,
+  Lock,
+  LogOut,
+  MapPin,
+  Shield,
+  Sliders,
+  User,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { Layout } from "../components/Layout";
+import { clearAll, getProfile, setProfile } from "../lib/storage";
+import type { LifeStage, UserProfile } from "../types";
+import { LIFE_STAGE_LABELS } from "../types";
+
+// ── helpers ───────────────────────────────────────────────────────────────────
+
+function calcAgeFromDob(dob: string): number {
+  const birth = new Date(dob);
+  const today = new Date();
+  let a = today.getFullYear() - birth.getFullYear();
+  if (
+    today.getMonth() < birth.getMonth() ||
+    (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate())
+  )
+    a--;
+  return a;
+}
+
+function heightCmToFtIn(cm: number): { ft: number; inches: number } {
+  const totalInches = cm / 2.54;
+  const ft = Math.floor(totalInches / 12);
+  const inches = Math.round(totalInches % 12);
+  return { ft, inches };
+}
+
+function ftInToCm(ft: number, inches: number): number {
+  return Math.round((ft * 12 + inches) * 2.54);
+}
+
+function minRealisticWeight(heightCm: number): number {
+  return (heightCm - 100) * 0.4;
+}
+
+const LIFE_STAGE_OPTIONS: LifeStage[] = [
+  "regular",
+  "ttc",
+  "irregular",
+  "awareness",
+];
+
+const inputCls =
+  "w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-smooth placeholder:text-muted-foreground";
+
+// ── sub-component: Section Card ───────────────────────────────────────────────
+
+function SectionCard({
+  icon,
+  title,
+  children,
+  expandable = false,
+  expanded = false,
+  onToggle,
+  "data-ocid": ocid,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  children: React.ReactNode;
+  expandable?: boolean;
+  expanded?: boolean;
+  onToggle?: () => void;
+  "data-ocid"?: string;
+}) {
+  return (
+    <div
+      className="bg-card rounded-2xl border border-border/60 overflow-hidden card-elevated"
+      data-ocid={ocid}
+    >
+      {expandable ? (
+        <button
+          type="button"
+          onClick={onToggle}
+          className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-muted/30 transition-smooth"
+        >
+          <div className="flex items-center gap-3">
+            <span className="text-primary">{icon}</span>
+            <span className="font-semibold text-sm text-foreground">
+              {title}
+            </span>
+          </div>
+          <ChevronRight
+            size={16}
+            className={`text-muted-foreground transition-smooth ${expanded ? "rotate-90" : ""}`}
+          />
+        </button>
+      ) : (
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-border/40">
+          <span className="text-primary">{icon}</span>
+          <span className="font-semibold text-sm text-foreground">{title}</span>
+        </div>
+      )}
+      {(!expandable || expanded) && (
+        <div className="px-4 pb-4 pt-1">{children}</div>
+      )}
+    </div>
+  );
+}
+
+// ── sub-component: Toggle Row ─────────────────────────────────────────────────
+
+function ToggleRow({
+  label,
+  description,
+  checked,
+  onChange,
+  "data-ocid": ocid,
+}: {
+  label: string;
+  description?: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  "data-ocid"?: string;
+}) {
+  return (
+    <div className="flex items-center justify-between py-2.5">
+      <div className="min-w-0 flex-1 pr-4">
+        <p className="text-sm font-medium text-foreground">{label}</p>
+        {description && (
+          <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
+        )}
+      </div>
+      <Switch checked={checked} onCheckedChange={onChange} data-ocid={ocid} />
+    </div>
+  );
+}
+
+// ── main component ────────────────────────────────────────────────────────────
+
+export default function SettingsPage() {
+  const router = useRouter();
+  const [profile, setProfileState] = useState<UserProfile | null>(null);
+
+  // section open/close
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [cityOpen, setCityOpen] = useState(false);
+  const [lifeStageOpen, setLifeStageOpen] = useState(false);
+
+  // profile form
+  const [pName, setPName] = useState("");
+  const [pDob, setPDob] = useState("");
+  const [pHeightCm, setPHeightCm] = useState(0);
+  const [pFt, setPFt] = useState(5);
+  const [pIn, setPIn] = useState(4);
+  const [pWeight, setPWeight] = useState(0);
+  const [heightUnit, setHeightUnit] = useState<"cm" | "ft">("cm");
+  const [profileError, setProfileError] = useState("");
+
+  // city form
+  const [cityVal, setCityVal] = useState("");
+  const [citySaved, setCitySaved] = useState(false);
+
+  // life stage form
+  const [stageVal, setStageVal] = useState<LifeStage>("regular");
+  const [stageSaved, setStageSaved] = useState(false);
+
+  // notification toggles — stored per-key in profile
+  const [periodReminders, setPeriodReminders] = useState(false);
+  const [ovulationAlerts, setOvulationAlerts] = useState(false);
+  const [dataSharing, setDataSharing] = useState(false);
+
+  // logout confirm
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+
+  useEffect(() => {
+    const p = getProfile();
+    if (p) {
+      setProfileState(p);
+      setPName(p.name);
+      setPDob(p.dob);
+      setPHeightCm(p.heightCm);
+      const { ft, inches } = heightCmToFtIn(p.heightCm);
+      setPFt(ft);
+      setPIn(inches);
+      setPWeight(p.weightKg);
+      setCityVal(p.city);
+      setStageVal(p.lifeStage as LifeStage);
+      setPeriodReminders(
+        (p as UserProfile & { periodReminders?: boolean }).periodReminders ??
+          true,
+      );
+      setOvulationAlerts(
+        (p as UserProfile & { ovulationAlerts?: boolean }).ovulationAlerts ??
+          true,
+      );
+      setDataSharing(p.dataSharing);
+    }
+  }, []);
+
+  // ── derived ─────────────────────────────────────────────────────────────────
+
+  const age = profile ? calcAgeFromDob(profile.dob) : 0;
+
+  function getEffectiveHeightCm(): number {
+    return heightUnit === "cm" ? pHeightCm : ftInToCm(pFt, pIn);
+  }
+
+  // ── save handlers ────────────────────────────────────────────────────────────
+
+  function saveProfile() {
+    if (!profile) return;
+    setProfileError("");
+    const name = pName.trim();
+    if (!name) {
+      setProfileError("Name cannot be empty.");
+      return;
+    }
+    const ageCheck = calcAgeFromDob(pDob);
+    if (ageCheck < 10 || ageCheck > 60) {
+      setProfileError("Age must be between 10 and 60.");
+      return;
+    }
+    const heightCm = getEffectiveHeightCm();
+    if (heightCm < 100 || heightCm > 250) {
+      setProfileError("Height must be between 100–250 cm.");
+      return;
+    }
+    const minW = minRealisticWeight(heightCm);
+    if (pWeight < minW) {
+      setProfileError(
+        "Your entered details seem unusual. Please recheck your height and weight for accuracy.",
+      );
+      return;
+    }
+    if (pWeight > 300) {
+      setProfileError("Please enter a realistic weight.");
+      return;
+    }
+
+    const updated: UserProfile = {
+      ...profile,
+      name,
+      dob: pDob,
+      heightCm,
+      weightKg: pWeight,
+    };
+    setProfile(updated);
+    setProfileState(updated);
+    setProfileOpen(false);
+  }
+
+  function saveCity() {
+    if (!profile) return;
+    const updated = { ...profile, city: cityVal.trim() };
+    setProfile(updated);
+    setProfileState(updated);
+    setCitySaved(true);
+    setTimeout(() => setCitySaved(false), 2000);
+    setCityOpen(false);
+  }
+
+  function saveLifeStage() {
+    if (!profile) return;
+    const updated = { ...profile, lifeStage: stageVal };
+    setProfile(updated);
+    setProfileState(updated);
+    setStageSaved(true);
+    setTimeout(() => setStageSaved(false), 2000);
+    setLifeStageOpen(false);
+  }
+
+  function saveToggle(key: string, val: boolean) {
+    if (!profile) return;
+    const updated = { ...profile, [key]: val };
+    setProfile(updated as UserProfile);
+    setProfileState(updated as UserProfile);
+  }
+
+  function handlePeriodReminders(v: boolean) {
+    setPeriodReminders(v);
+    saveToggle("periodReminders", v);
+  }
+
+  function handleOvulationAlerts(v: boolean) {
+    setOvulationAlerts(v);
+    saveToggle("ovulationAlerts", v);
+  }
+
+  function handleDataSharing(v: boolean) {
+    setDataSharing(v);
+    saveToggle("dataSharing", v);
+  }
+
+  function handleLogoutConfirm() {
+    clearAll();
+    router.navigate({ to: "/onboarding" });
+  }
+
+  if (!profile) return null;
+
+  // ── max DOB (must be >= 10 years old) ──────────────────────────────────────
+  const maxDob = (() => {
+    const d = new Date();
+    d.setFullYear(d.getFullYear() - 10);
+    return d.toISOString().slice(0, 10);
+  })();
+  const minDob = (() => {
+    const d = new Date();
+    d.setFullYear(d.getFullYear() - 60);
+    return d.toISOString().slice(0, 10);
+  })();
+
+  return (
+    <Layout>
+      <div className="flex flex-col gap-4 animate-fade-in-up pb-2">
+        {/* Page header */}
+        <div className="pt-2 pb-1">
+          <h1 className="text-2xl font-bold text-foreground">Settings</h1>
+          <p className="text-sm text-muted-foreground">
+            Manage your account and preferences
+          </p>
+        </div>
+
+        {/* Profile summary banner */}
+        <div
+          className="rounded-3xl p-4 card-premium"
+          style={{
+            background:
+              "linear-gradient(135deg, oklch(0.95 0.06 355 / 0.9), oklch(0.93 0.05 290 / 0.8))",
+          }}
+          data-ocid="profile-banner"
+        >
+          <div className="flex items-center gap-4">
+            <div
+              className="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl shrink-0"
+              style={{
+                background:
+                  "linear-gradient(135deg, oklch(0.72 0.18 0), oklch(0.55 0.22 25))",
+              }}
+            >
+              🌸
+            </div>
+            <div className="min-w-0">
+              <p className="font-bold text-foreground text-lg truncate">
+                {profile.name}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                {age} years · {profile.city}
+              </p>
+              <p className="text-xs text-primary font-medium mt-0.5">
+                {LIFE_STAGE_LABELS[profile.lifeStage as LifeStage]}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* ── EDIT PROFILE ─────────────────────────────────────────────────── */}
+        <SectionCard
+          icon={<User size={18} />}
+          title="Edit Profile"
+          expandable
+          expanded={profileOpen}
+          onToggle={() => {
+            setProfileOpen((v) => !v);
+            setProfileError("");
+          }}
+          data-ocid="section-edit-profile"
+        >
+          <div className="flex flex-col gap-3 pt-2">
+            {/* Name */}
+            <div>
+              <label
+                htmlFor="sp-name"
+                className="text-xs font-medium text-muted-foreground block mb-1"
+              >
+                Full Name
+              </label>
+              <input
+                id="sp-name"
+                type="text"
+                value={pName}
+                onChange={(e) => setPName(e.target.value)}
+                className={inputCls}
+                data-ocid="sp-name"
+              />
+            </div>
+
+            {/* DOB */}
+            <div>
+              <label
+                htmlFor="sp-dob"
+                className="text-xs font-medium text-muted-foreground block mb-1"
+              >
+                Date of Birth
+              </label>
+              <input
+                id="sp-dob"
+                type="date"
+                value={pDob}
+                min={minDob}
+                max={maxDob}
+                onChange={(e) => setPDob(e.target.value)}
+                className={inputCls}
+                data-ocid="sp-dob"
+              />
+            </div>
+
+            {/* Height */}
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label
+                  htmlFor={
+                    heightUnit === "cm" ? "sp-height-cm" : "sp-height-ft"
+                  }
+                  className="text-xs font-medium text-muted-foreground"
+                >
+                  Height
+                </label>
+                <div className="flex rounded-lg overflow-hidden border border-border text-xs">
+                  {(["cm", "ft"] as const).map((u) => (
+                    <button
+                      key={u}
+                      type="button"
+                      onClick={() => setHeightUnit(u)}
+                      className={`px-2.5 py-1 transition-smooth ${
+                        heightUnit === u
+                          ? "bg-primary text-primary-foreground font-semibold"
+                          : "bg-card text-muted-foreground hover:bg-muted/50"
+                      }`}
+                      data-ocid={`sp-height-unit-${u}`}
+                    >
+                      {u}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {heightUnit === "cm" ? (
+                <div className="flex items-center gap-2">
+                  <input
+                    id="sp-height-cm"
+                    type="number"
+                    min={100}
+                    max={250}
+                    value={pHeightCm}
+                    onChange={(e) => setPHeightCm(Number(e.target.value))}
+                    className={inputCls}
+                    data-ocid="sp-height-cm"
+                  />
+                  <span className="text-sm text-muted-foreground shrink-0">
+                    cm
+                  </span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <input
+                    id="sp-height-ft"
+                    type="number"
+                    min={3}
+                    max={8}
+                    value={pFt}
+                    onChange={(e) => setPFt(Number(e.target.value))}
+                    className={inputCls}
+                    data-ocid="sp-height-ft"
+                  />
+                  <span className="text-sm text-muted-foreground shrink-0">
+                    ft
+                  </span>
+                  <input
+                    id="sp-height-in"
+                    type="number"
+                    min={0}
+                    max={11}
+                    value={pIn}
+                    onChange={(e) => setPIn(Number(e.target.value))}
+                    className={inputCls}
+                    data-ocid="sp-height-in"
+                  />
+                  <span className="text-sm text-muted-foreground shrink-0">
+                    in
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Weight */}
+            <div>
+              <label
+                htmlFor="sp-weight"
+                className="text-xs font-medium text-muted-foreground block mb-1"
+              >
+                Weight (kg)
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  id="sp-weight"
+                  type="number"
+                  min={20}
+                  max={300}
+                  step={0.5}
+                  value={pWeight}
+                  onChange={(e) =>
+                    setPWeight(Number.parseFloat(e.target.value) || 0)
+                  }
+                  className={inputCls}
+                  data-ocid="sp-weight"
+                />
+                <span className="text-sm text-muted-foreground shrink-0">
+                  kg
+                </span>
+              </div>
+            </div>
+
+            {/* Error */}
+            {profileError && (
+              <p
+                className="text-xs text-destructive bg-destructive/8 rounded-lg px-3 py-2 animate-fade-in"
+                data-ocid="sp-error"
+              >
+                {profileError}
+              </p>
+            )}
+
+            {/* Actions */}
+            <div className="flex gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setProfileOpen(false);
+                  setProfileError("");
+                }}
+                className="flex-1 py-2.5 rounded-xl border border-border text-sm text-muted-foreground hover:bg-muted/40 transition-smooth"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={saveProfile}
+                data-ocid="sp-save"
+                className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground transition-smooth hover:opacity-90"
+                style={{
+                  background:
+                    "linear-gradient(135deg, oklch(0.72 0.18 0), oklch(0.55 0.22 25))",
+                }}
+              >
+                Save Changes
+              </button>
+            </div>
+          </div>
+        </SectionCard>
+
+        {/* ── EDIT CITY ────────────────────────────────────────────────────── */}
+        <SectionCard
+          icon={<MapPin size={18} />}
+          title="Edit City"
+          expandable
+          expanded={cityOpen}
+          onToggle={() => setCityOpen((v) => !v)}
+          data-ocid="section-edit-city"
+        >
+          <div className="flex flex-col gap-3 pt-2">
+            <div>
+              <label
+                htmlFor="sp-city"
+                className="text-xs font-medium text-muted-foreground block mb-1"
+              >
+                Your City
+              </label>
+              <input
+                id="sp-city"
+                type="text"
+                value={cityVal}
+                onChange={(e) => setCityVal(e.target.value)}
+                placeholder="e.g. Mumbai"
+                className={inputCls}
+                data-ocid="sp-city"
+              />
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setCityOpen(false)}
+                className="flex-1 py-2.5 rounded-xl border border-border text-sm text-muted-foreground hover:bg-muted/40 transition-smooth"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={saveCity}
+                data-ocid="sp-save-city"
+                className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground transition-smooth hover:opacity-90"
+                style={{
+                  background:
+                    "linear-gradient(135deg, oklch(0.72 0.18 0), oklch(0.55 0.22 25))",
+                }}
+              >
+                {citySaved ? "✓ Saved" : "Save City"}
+              </button>
+            </div>
+          </div>
+        </SectionCard>
+
+        {/* ── LIFE STAGE ───────────────────────────────────────────────────── */}
+        <SectionCard
+          icon={<Sliders size={18} />}
+          title="Life Stage"
+          expandable
+          expanded={lifeStageOpen}
+          onToggle={() => setLifeStageOpen((v) => !v)}
+          data-ocid="section-life-stage"
+        >
+          <div className="flex flex-col gap-3 pt-2">
+            <p className="text-xs text-muted-foreground">
+              Select the stage that best describes your current focus.
+            </p>
+            <div className="relative">
+              <select
+                id="sp-life-stage"
+                value={stageVal}
+                onChange={(e) => setStageVal(e.target.value as LifeStage)}
+                className="w-full appearance-none px-3.5 py-2.5 pr-10 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-smooth"
+                data-ocid="sp-life-stage"
+              >
+                {LIFE_STAGE_OPTIONS.map((s) => (
+                  <option key={s} value={s}>
+                    {LIFE_STAGE_LABELS[s]}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                size={16}
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+              />
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setLifeStageOpen(false)}
+                className="flex-1 py-2.5 rounded-xl border border-border text-sm text-muted-foreground hover:bg-muted/40 transition-smooth"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={saveLifeStage}
+                data-ocid="sp-save-stage"
+                className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-primary-foreground transition-smooth hover:opacity-90"
+                style={{
+                  background:
+                    "linear-gradient(135deg, oklch(0.72 0.18 0), oklch(0.55 0.22 25))",
+                }}
+              >
+                {stageSaved ? "✓ Saved" : "Save Stage"}
+              </button>
+            </div>
+          </div>
+        </SectionCard>
+
+        {/* ── NOTIFICATION PREFERENCES ────────────────────────────────────── */}
+        <SectionCard
+          icon={<Bell size={18} />}
+          title="Notification Preferences"
+          data-ocid="section-notifications"
+        >
+          <div className="divide-y divide-border/40">
+            <ToggleRow
+              label="Period Reminders"
+              description="Get notified 2 days before your expected period"
+              checked={periodReminders}
+              onChange={handlePeriodReminders}
+              data-ocid="toggle-period-reminders"
+            />
+            <ToggleRow
+              label="Ovulation Alerts"
+              description="Be aware of your fertile window each cycle"
+              checked={ovulationAlerts}
+              onChange={handleOvulationAlerts}
+              data-ocid="toggle-ovulation-alerts"
+            />
+          </div>
+          <p className="text-xs text-muted-foreground mt-2 flex items-start gap-1.5">
+            <BellRing size={11} className="mt-0.5 shrink-0 text-primary/60" />
+            Informational reminders — requires browser notification permission
+            when available.
+          </p>
+        </SectionCard>
+
+        {/* ── PRIVACY & DATA ───────────────────────────────────────────────── */}
+        <SectionCard
+          icon={<Shield size={18} />}
+          title="Privacy & Data"
+          data-ocid="section-privacy"
+        >
+          <ToggleRow
+            label="Share anonymous data for research"
+            description="Help improve women's health insights (no personal info shared)"
+            checked={dataSharing}
+            onChange={handleDataSharing}
+            data-ocid="toggle-data-sharing"
+          />
+          <div className="mt-2 flex items-start gap-1.5">
+            <Lock size={11} className="mt-0.5 shrink-0 text-primary/60" />
+            <p className="text-xs text-muted-foreground">
+              All your personal data is stored only on this device. We never
+              share identifiable health information.
+            </p>
+          </div>
+        </SectionCard>
+
+        {/* ── ABOUT CYRASENSE ──────────────────────────────────────────────── */}
+        <SectionCard
+          icon={<Info size={18} />}
+          title="About CyraSense"
+          data-ocid="section-about"
+        >
+          <div className="flex items-center gap-3 py-2">
+            <div
+              className="w-12 h-12 rounded-2xl flex items-center justify-center text-xl shrink-0"
+              style={{
+                background:
+                  "linear-gradient(135deg, oklch(0.95 0.06 355), oklch(0.93 0.05 290))",
+              }}
+            >
+              🌸
+            </div>
+            <div>
+              <p className="font-semibold text-foreground text-sm">CyraSense</p>
+              <p className="text-xs text-primary font-medium">Version 1.0.0</p>
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground leading-relaxed mt-1">
+            CyraSense is a smart women's health assistant designed to help you
+            understand your body through personalized cycle tracking, health
+            insights, and empathetic guidance.
+          </p>
+          <p className="text-xs text-muted-foreground mt-2 italic">
+            This app provides informational guidance only and is not a
+            substitute for professional medical advice.
+          </p>
+        </SectionCard>
+
+        {/* ── LOGOUT ──────────────────────────────────────────────────────── */}
+        <div data-ocid="section-logout">
+          {!showLogoutConfirm ? (
+            <button
+              type="button"
+              onClick={() => setShowLogoutConfirm(true)}
+              data-ocid="logout-trigger"
+              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl border border-destructive/40 text-destructive text-sm font-semibold hover:bg-destructive/5 transition-smooth"
+            >
+              <LogOut size={16} />
+              Log Out
+            </button>
+          ) : (
+            <div
+              className="bg-card rounded-2xl border border-destructive/30 p-4 animate-fade-in card-elevated"
+              data-ocid="logout-confirm-dialog"
+            >
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-xl bg-destructive/10 flex items-center justify-center shrink-0">
+                  <LogOut size={18} className="text-destructive" />
+                </div>
+                <div>
+                  <p className="font-semibold text-sm text-foreground">
+                    Log out of CyraSense?
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    This will clear all your data from this device.
+                  </p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowLogoutConfirm(false)}
+                  className="flex-1 py-2.5 rounded-xl border border-border text-sm text-muted-foreground hover:bg-muted/40 transition-smooth"
+                  data-ocid="logout-cancel"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLogoutConfirm}
+                  data-ocid="logout-confirm"
+                  className="flex-1 py-2.5 rounded-xl text-sm font-semibold text-white bg-destructive hover:opacity-90 transition-smooth"
+                >
+                  Yes, Log Out
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <p className="text-xs text-muted-foreground text-center pb-4">
+          © {new Date().getFullYear()} CyraSense. Built with love using{" "}
+          <a
+            href={`https://caffeine.ai?utm_source=caffeine-footer&utm_medium=referral&utm_content=${encodeURIComponent(typeof window !== "undefined" ? window.location.hostname : "")}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-primary hover:underline"
+          >
+            caffeine.ai
+          </a>
+        </p>
+      </div>
+    </Layout>
+  );
+}

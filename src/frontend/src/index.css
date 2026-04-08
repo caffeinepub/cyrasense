@@ -1,0 +1,263 @@
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/assets/fonts/SpaceGrotesk.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/assets/fonts/SpaceGrotesk.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/assets/fonts/Inter.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/assets/fonts/JetBrainsMono.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@layer base {
+  :root {
+    --font-display: "Space Grotesk", sans-serif;
+    --font-body: "Inter", sans-serif;
+    --font-mono: "JetBrains Mono", monospace;
+    --radius: 1rem;
+
+    /* CyraSense Branded Color Tokens (OKLCH) */
+    --background: 0.98 0.03 60;
+    --foreground: 0.18 0.04 15;
+    --card: 0.99 0.02 50;
+    --card-foreground: 0.18 0.04 15;
+    --popover: 0.99 0.02 50;
+    --popover-foreground: 0.18 0.04 15;
+
+    --primary: 0.72 0.18 0;
+    --primary-foreground: 0.99 0 0;
+
+    --secondary: 0.92 0.08 12;
+    --secondary-foreground: 0.2 0.02 10;
+    --muted: 0.88 0.04 50;
+    --muted-foreground: 0.45 0.02 20;
+
+    --accent: 0.55 0.22 25;
+    --accent-foreground: 0.99 0 0;
+
+    --destructive: 0.55 0.22 25;
+    --destructive-foreground: 0.99 0 0;
+
+    --border: 0.92 0.04 50;
+    --input: 0.93 0.04 60;
+    --ring: 0.72 0.18 0;
+
+    --chart-1: 0.55 0.22 25;
+    --chart-2: 0.75 0.12 284;
+    --chart-3: 0.82 0.15 136;
+    --chart-4: 0.72 0.18 0;
+    --chart-5: 0.92 0.08 12;
+
+    --sidebar: 0.98 0.03 60;
+    --sidebar-foreground: 0.18 0.04 15;
+    --sidebar-primary: 0.72 0.18 0;
+    --sidebar-primary-foreground: 0.99 0 0;
+    --sidebar-accent: 0.92 0.08 12;
+    --sidebar-accent-foreground: 0.2 0.02 10;
+    --sidebar-border: 0.92 0.04 50;
+    --sidebar-ring: 0.72 0.18 0;
+
+    /* Phase-specific color tokens for cycle tracking */
+    --phase-period: 0.55 0.22 25;
+    --phase-follicular: 0.72 0.18 0;
+    --phase-ovulation: 0.75 0.12 284;
+    --phase-luteal: 0.68 0.14 80;
+    --phase-fertile: 0.82 0.15 136;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+    background: linear-gradient(
+      135deg,
+      oklch(0.98 0.03 60) 0%,
+      oklch(0.97 0.04 12) 100%
+    );
+    min-height: 100vh;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer utilities {
+  .transition-smooth {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .card-elevated {
+    box-shadow: 0 2px 8px oklch(0.18 0.04 15 / 0.08), 0 1px 2px
+      oklch(0.18 0.04 15 / 0.04);
+  }
+
+  .card-premium {
+    box-shadow: 0 4px 12px oklch(0.18 0.04 15 / 0.12), 0 2px 4px
+      oklch(0.18 0.04 15 / 0.06);
+  }
+
+  .gradient-rose {
+    background: linear-gradient(
+      135deg,
+      oklch(0.72 0.18 0) 0%,
+      oklch(0.92 0.08 12) 100%
+    );
+  }
+
+  .gradient-lavender {
+    background: linear-gradient(
+      135deg,
+      oklch(0.75 0.12 284) 0%,
+      oklch(0.88 0.08 290) 100%
+    );
+  }
+
+  .gradient-sage {
+    background: linear-gradient(
+      135deg,
+      oklch(0.82 0.15 136) 0%,
+      oklch(0.88 0.1 140) 100%
+    );
+  }
+
+  .text-gradient-primary {
+    background: linear-gradient(
+      135deg,
+      oklch(0.72 0.18 0) 0%,
+      oklch(0.55 0.22 25) 100%
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .phase-menstrual-bg {
+    background: oklch(0.55 0.22 25 / 0.12);
+  }
+
+  .phase-menstrual-border {
+    border-color: oklch(0.55 0.22 25 / 0.4);
+  }
+
+  .phase-follicular-bg {
+    background: oklch(0.72 0.18 0 / 0.1);
+  }
+
+  .phase-follicular-border {
+    border-color: oklch(0.72 0.18 0 / 0.3);
+  }
+
+  .phase-ovulation-bg {
+    background: oklch(0.75 0.12 284 / 0.12);
+  }
+
+  .phase-ovulation-border {
+    border-color: oklch(0.75 0.12 284 / 0.4);
+  }
+
+  .phase-luteal-bg {
+    background: oklch(0.68 0.14 80 / 0.1);
+  }
+
+  .phase-luteal-border {
+    border-color: oklch(0.68 0.14 80 / 0.3);
+  }
+
+  .fertile-highlight {
+    background: oklch(0.82 0.15 136 / 0.15);
+    border-color: oklch(0.82 0.15 136 / 0.4);
+  }
+
+  .period-highlight {
+    background: oklch(0.55 0.22 25 / 0.15);
+    border-color: oklch(0.55 0.22 25 / 0.5);
+  }
+
+  .bottom-nav-blur {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    background: oklch(var(--background) / 0.85);
+    border-top: 1px solid oklch(var(--border) / 0.5);
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slideIn {
+    from {
+      opacity: 0;
+      transform: translateX(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  .animate-fade-in-up {
+    animation: fadeInUp 0.4s ease-out forwards;
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 0.3s ease-out forwards;
+  }
+
+  .animate-slide-in {
+    animation: slideIn 0.3s ease-out forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-fade-in-up,
+    .animate-fade-in,
+    .animate-slide-in {
+      animation: none;
+    }
+    .transition-smooth {
+      transition: none;
+    }
+  }
+}
