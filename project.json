@@ -1,27 +1,26 @@
 {
-  "overview": "CyraSense is an intelligent, ethical women's health assistant platform that tracks menstrual cycles, analyzes health patterns, provides personalized insights, and supports wellness through self-care, gamified learning, and a wellness store — all with a warm, empathetic experience.",
+  "overview": "CyraSense AI is a comprehensive menstrual health intelligence platform that helps women track their cycle, understand patterns, and make informed health decisions. It features an interactive cycle calendar, daily health logging, AI-driven insights, a domain-restricted health chatbot, self-care exercise videos, gamified learning, a wellness store, and full settings with health profile management.",
   "features": [
-    "Smart cycle tracking with color-coded calendar",
-    "AI-powered health pattern analysis and insights",
-    "Daily health logging with pain, mood, and symptoms",
-    "Phase-aware self-care with exercise videos",
-    "Domain-restricted health chatbot",
-    "Gamified quizzes with rewards and store discounts",
-    "Wellness product store with INR pricing and cart",
-    "City-based doctor suggestions for health concerns",
-    "Full settings with theme toggle and multi-user safety",
-    "Pregnancy awareness and delay detection"
+    "Interactive cycle calendar with period, fertile window, and ovulation highlighting",
+    "Daily health logging with pain slider, mood, symptoms, and notes",
+    "AI pattern analysis with wellness score and personalized insights",
+    "Domain-restricted health chatbot with personalized greetings and cycle-phase tips",
+    "Self-care section with embedded exercise videos by cycle phase",
+    "Gamified learning: daily quiz, hold-breath timer, myth vs fact game with rewards",
+    "Wellness store with 20+ real products, INR pricing, and cart/coupon system",
+    "Comprehensive settings: avatar picker, health profile, reminders, data export",
+    "City-based doctor suggestions when concerning patterns detected",
+    "Multi-user safe with localStorage isolation"
   ],
   "category": "health-wellness",
   "tags": [
     "women-s-health",
-    "cycle-tracking",
-    "health-assistant",
+    "menstrual-tracking",
+    "cycle-calendar",
+    "ai-insights",
     "wellness",
     "self-care",
-    "menstrual-health",
-    "pregnancy-awareness",
-    "gamification"
+    "health-chatbot"
   ],
-  "last_updated": "2026-04-08T18:11:34.382Z"
+  "last_updated": "2026-04-09T00:35:17.846Z"
 }

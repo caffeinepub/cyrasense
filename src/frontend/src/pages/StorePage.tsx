@@ -11,9 +11,8 @@ import type { CartItem } from "../types";
 
 type ProductCategory =
   | "Period Care"
-  | "Comfort"
+  | "Comfort & Relief"
   | "Supplements"
-  | "Skincare"
   | "Wellness";
 
 type FilterCategory = "All" | ProductCategory;
@@ -21,203 +20,270 @@ type FilterCategory = "All" | ProductCategory;
 interface Product {
   id: string;
   name: string;
+  description: string;
   price: number;
   imageUrl: string;
+  fallbackImageUrl: string;
   category: ProductCategory;
   badge?: string;
 }
 
-// ── Product Catalog (20 items) ────────────────────────────────────────────────
+// ── Product Catalog ────────────────────────────────────────────────────────────
 
 const PRODUCTS: Product[] = [
+  // ── PERIOD CARE ──
   {
-    id: "p1",
-    name: "Organic Cotton Pads",
-    price: 349,
+    id: "pc1",
+    name: "Regular Pads (Pack of 30)",
+    description:
+      "Regular flow pads with cottony soft top sheet. Leak-lock protection.",
+    price: 199,
     imageUrl:
-      "https://images.unsplash.com/photo-1588776814546-ec7e868cd317?w=400&h=400&fit=crop",
+      "https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=400&h=400&fit=crop",
+    fallbackImageUrl:
+      "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=400&h=400&fit=crop",
     category: "Period Care",
-    badge: "Eco",
+    badge: "Everyday",
   },
   {
-    id: "p2",
-    name: "Menstrual Cup (Silicone)",
-    price: 899,
+    id: "pc2",
+    name: "Overnight Pads (Pack of 20)",
+    description: "Extra-long, ultra-absorbent for heavy nights. Secure wings.",
+    price: 249,
     imageUrl:
-      "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=400&fit=crop",
+      "https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=400&h=400&fit=crop",
+    fallbackImageUrl:
+      "https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=400&h=400&fit=crop",
     category: "Period Care",
-    badge: "Reusable",
+    badge: "Heavy Flow",
   },
   {
-    id: "p3",
-    name: "Period Panties",
-    price: 799,
+    id: "pc3",
+    name: "Ultra-Thin Panty Liners (Pack of 40)",
+    description:
+      "Slim daily liners for freshness and light discharge protection.",
+    price: 149,
     imageUrl:
-      "https://images.unsplash.com/photo-1584736286279-4a82c2afc8a0?w=400&h=400&fit=crop",
+      "https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?w=400&h=400&fit=crop",
+    fallbackImageUrl:
+      "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=400&h=400&fit=crop",
     category: "Period Care",
   },
   {
-    id: "p4",
-    name: "Organic Tampons (16pk)",
-    price: 299,
+    id: "pc4",
+    name: "Organic Cotton Tampons (Regular, 16ct)",
+    description:
+      "100% organic, breathable cotton. BPA-free applicator, dermatologist tested.",
+    price: 329,
     imageUrl:
-      "https://images.unsplash.com/photo-1607619056574-7b8d3ee536b2?w=400&h=400&fit=crop",
+      "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=400&h=400&fit=crop",
+    fallbackImageUrl:
+      "https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=400&h=400&fit=crop",
     category: "Period Care",
     badge: "Organic",
   },
   {
-    id: "p5",
-    name: "Heating Pad",
+    id: "pc5",
+    name: "Menstrual Cup (Size 1)",
+    description:
+      "Medical-grade silicone, 12-hour leak-free protection. Reusable for 5+ years.",
+    price: 799,
+    imageUrl:
+      "https://images.unsplash.com/photo-1619451334792-150fd785ee74?w=400&h=400&fit=crop",
+    fallbackImageUrl:
+      "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=400&h=400&fit=crop",
+    category: "Period Care",
+    badge: "Eco-Friendly",
+  },
+  {
+    id: "pc6",
+    name: "Reusable Cloth Pads (Set of 4)",
+    description:
+      "Soft organic cotton, machine washable. Eco-friendly & cost-effective long term.",
+    price: 649,
+    imageUrl:
+      "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=400&h=400&fit=crop",
+    fallbackImageUrl:
+      "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&h=400&fit=crop",
+    category: "Period Care",
+    badge: "Reusable",
+  },
+
+  // ── COMFORT & RELIEF ──
+  {
+    id: "cr1",
+    name: "Electric Heating Pad",
+    description:
+      "3 heat settings, auto shut-off, washable cover. Instant cramp relief.",
     price: 1299,
     imageUrl:
-      "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&h=400&fit=crop",
-    category: "Comfort",
+      "https://images.unsplash.com/photo-1542884748-2b87b36c6b90?w=400&h=400&fit=crop",
+    fallbackImageUrl:
+      "https://images.unsplash.com/photo-1571781565036-d3f759be73e4?w=400&h=400&fit=crop",
+    category: "Comfort & Relief",
     badge: "Best Seller",
   },
   {
-    id: "p6",
-    name: "Essential Oil Blend (Lavender)",
-    price: 549,
-    imageUrl:
-      "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=400&h=400&fit=crop",
-    category: "Comfort",
-  },
-  {
-    id: "p7",
-    name: "Castor Oil Pack",
-    price: 749,
-    imageUrl:
-      "https://images.unsplash.com/photo-1617971823000-f2b8c04e3a74?w=400&h=400&fit=crop",
-    category: "Comfort",
-  },
-  {
-    id: "p8",
-    name: "Hot Water Bottle",
-    price: 599,
-    imageUrl:
-      "https://images.unsplash.com/photo-1585435557343-3b092031a831?w=400&h=400&fit=crop",
-    category: "Comfort",
-  },
-  {
-    id: "p9",
-    name: "Iron + Folic Acid Capsules",
+    id: "cr2",
+    name: "Cramp Relief Roll-On",
+    description:
+      "Essential oil blend — clary sage, ginger & lavender. Easy roll-on, 10ml.",
     price: 449,
     imageUrl:
-      "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&h=400&fit=crop",
-    category: "Supplements",
+      "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=400&h=400&fit=crop",
+    fallbackImageUrl:
+      "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&h=400&fit=crop",
+    category: "Comfort & Relief",
   },
   {
-    id: "p10",
-    name: "Magnesium Glycinate (60 tabs)",
-    price: 699,
+    id: "cr3",
+    name: "Period Pain Relief Patches (Pack of 6)",
+    description:
+      "Targeted heat therapy patches. Stick on, wear discreetly up to 8 hours.",
+    price: 349,
     imageUrl:
-      "https://images.unsplash.com/photo-1550572017-4fcdbb59cc32?w=400&h=400&fit=crop",
+      "https://images.unsplash.com/photo-1571781565036-d3f759be73e4?w=400&h=400&fit=crop",
+    fallbackImageUrl:
+      "https://images.unsplash.com/photo-1542884748-2b87b36c6b90?w=400&h=400&fit=crop",
+    category: "Comfort & Relief",
+    badge: "Drug-Free",
+  },
+  {
+    id: "cr4",
+    name: "Hot Water Bottle with Fleece Cover",
+    description:
+      "Soft fleece cover, 1.8L capacity. Comforting warmth for cramp relief.",
+    price: 599,
+    imageUrl:
+      "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&h=400&fit=crop",
+    fallbackImageUrl:
+      "https://images.unsplash.com/photo-1542884748-2b87b36c6b90?w=400&h=400&fit=crop",
+    category: "Comfort & Relief",
+  },
+
+  // ── SUPPLEMENTS ──
+  {
+    id: "sp1",
+    name: "Iron + Folic Acid Tablets (60ct)",
+    description:
+      "Combat period fatigue & anemia. Gentle on stomach, 60-day supply.",
+    price: 299,
+    imageUrl:
+      "https://images.unsplash.com/photo-1559181567-c3190ca9be46?w=400&h=400&fit=crop",
+    fallbackImageUrl:
+      "https://images.unsplash.com/photo-1550572017-ea5ebecda4e9?w=400&h=400&fit=crop",
+    category: "Supplements",
+    badge: "Energy",
+  },
+  {
+    id: "sp2",
+    name: "Magnesium Glycinate (90 capsules)",
+    description:
+      "Clinically shown to reduce cramps and PMS symptoms. Highly bioavailable form.",
+    price: 549,
+    imageUrl:
+      "https://images.unsplash.com/photo-1550572017-ea5ebecda4e9?w=400&h=400&fit=crop",
+    fallbackImageUrl:
+      "https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=400&h=400&fit=crop",
     category: "Supplements",
     badge: "Popular",
   },
   {
-    id: "p11",
-    name: "Evening Primrose Oil",
-    price: 599,
-    imageUrl:
-      "https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?w=400&h=400&fit=crop",
-    category: "Supplements",
-  },
-  {
-    id: "p12",
-    name: "Vitamin D3 + K2",
-    price: 499,
-    imageUrl:
-      "https://images.unsplash.com/photo-1559757175-5700dde675bc?w=400&h=400&fit=crop",
-    category: "Supplements",
-  },
-  {
-    id: "p13",
-    name: "Ashwagandha Capsules",
-    price: 549,
-    imageUrl:
-      "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400&h=400&fit=crop",
-    category: "Supplements",
-    badge: "Adaptogen",
-  },
-  {
-    id: "p14",
-    name: "Rosehip Face Oil",
-    price: 849,
-    imageUrl:
-      "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=400&h=400&fit=crop",
-    category: "Skincare",
-  },
-  {
-    id: "p15",
-    name: "Niacinamide Serum",
+    id: "sp3",
+    name: "Women's Probiotic Blend (30 capsules)",
+    description:
+      "Supports vaginal flora balance & gut health. Shelf-stable formula.",
     price: 699,
     imageUrl:
-      "https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=400&h=400&fit=crop",
-    category: "Skincare",
-    badge: "Top Rated",
+      "https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=400&h=400&fit=crop",
+    fallbackImageUrl:
+      "https://images.unsplash.com/photo-1559181567-c3190ca9be46?w=400&h=400&fit=crop",
+    category: "Supplements",
   },
   {
-    id: "p16",
-    name: "Gentle Foaming Cleanser",
-    price: 449,
+    id: "sp4",
+    name: "Evening Primrose Oil (60 softgels)",
+    description:
+      "Rich in GLA for hormonal balance support. Eases PMS and breast tenderness.",
+    price: 849,
     imageUrl:
-      "https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?w=400&h=400&fit=crop",
-    category: "Skincare",
+      "https://images.unsplash.com/photo-1559181567-c3190ca9be46?w=400&h=400&fit=crop",
+    fallbackImageUrl:
+      "https://images.unsplash.com/photo-1550572017-ea5ebecda4e9?w=400&h=400&fit=crop",
+    category: "Supplements",
+    badge: "Hormonal",
   },
+
+  // ── WELLNESS ──
   {
-    id: "p17",
-    name: "Yoga Mat (Eco)",
-    price: 1799,
-    imageUrl:
-      "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&h=400&fit=crop",
-    category: "Wellness",
-    badge: "Eco-Friendly",
-  },
-  {
-    id: "p18",
-    name: "Sleep Mask",
-    price: 399,
-    imageUrl:
-      "https://images.unsplash.com/photo-1631729371254-42c2892f0e6e?w=400&h=400&fit=crop",
-    category: "Wellness",
-  },
-  {
-    id: "p19",
-    name: "Herbal Period Tea",
-    price: 349,
+    id: "wl1",
+    name: "Period Comfort Herbal Tea (20 bags)",
+    description:
+      "Chamomile, ginger & raspberry leaf blend. Soothes cramps and bloating naturally.",
+    price: 279,
     imageUrl:
       "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&h=400&fit=crop",
+    fallbackImageUrl:
+      "https://images.unsplash.com/photo-1597318181409-cf64d0b5d8a2?w=400&h=400&fit=crop",
     category: "Wellness",
   },
   {
-    id: "p20",
-    name: "Journal & Planner",
+    id: "wl2",
+    name: "Lavender Essential Oil Blend (10ml)",
+    description:
+      "Pure lavender for relaxation and stress relief. Great for diffuser or massage.",
     price: 499,
     imageUrl:
-      "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&h=400&fit=crop",
+      "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=400&h=400&fit=crop",
+    fallbackImageUrl:
+      "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&h=400&fit=crop",
     category: "Wellness",
+    badge: "Aromatherapy",
+  },
+  {
+    id: "wl3",
+    name: "Yoga Mat (6mm, Non-slip)",
+    description:
+      "Extra-thick TPE foam, non-slip surface. Perfect for period yoga & stretching.",
+    price: 1099,
+    imageUrl:
+      "https://images.unsplash.com/photo-1506629082955-511b1aa562c8?w=400&h=400&fit=crop",
+    fallbackImageUrl:
+      "https://images.unsplash.com/photo-1599901860904-17e6ed7083a0?w=400&h=400&fit=crop",
+    category: "Wellness",
+    badge: "Fitness",
+  },
+  {
+    id: "wl4",
+    name: "Period Underwear (Leak-proof)",
+    description:
+      "8-hour protection, moisture-wicking lining. Machine washable, reusable.",
+    price: 899,
+    imageUrl:
+      "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&h=400&fit=crop",
+    fallbackImageUrl:
+      "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=400&h=400&fit=crop",
+    category: "Wellness",
+    badge: "Reusable",
   },
 ];
 
 const FILTER_TABS: FilterCategory[] = [
   "All",
   "Period Care",
+  "Comfort & Relief",
   "Supplements",
-  "Comfort",
-  "Skincare",
   "Wellness",
 ];
 
 const CATEGORY_STYLE: Record<ProductCategory, string> = {
   "Period Care": "bg-rose-100 text-rose-700",
-  Comfort: "bg-orange-100 text-orange-700",
+  "Comfort & Relief": "bg-orange-100 text-orange-700",
   Supplements: "bg-emerald-100 text-emerald-700",
-  Skincare: "bg-purple-100 text-purple-700",
-  Wellness: "bg-blue-100 text-blue-700",
+  Wellness: "bg-violet-100 text-violet-700",
 };
 
-// ── Product Card Component ────────────────────────────────────────────────────
+// ── Product Card ──────────────────────────────────────────────────────────────
 
 function ProductCard({
   product,
@@ -229,6 +295,7 @@ function ProductCard({
   onAdd: (p: Product) => void;
 }) {
   const [justAdded, setJustAdded] = useState(false);
+  const [imgSrc, setImgSrc] = useState(product.imageUrl);
 
   const handleAdd = () => {
     onAdd(product);
@@ -244,15 +311,11 @@ function ProductCard({
       {/* Image */}
       <div className="relative aspect-square overflow-hidden bg-secondary/30">
         <img
-          src={product.imageUrl}
+          src={imgSrc}
           alt={product.name}
           className="w-full h-full object-cover transition-smooth hover:scale-105"
           loading="lazy"
-          onError={(e) => {
-            const el = e.currentTarget as HTMLImageElement;
-            el.src =
-              "https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=400&h=400&fit=crop";
-          }}
+          onError={() => setImgSrc(product.fallbackImageUrl)}
         />
         {/* Category badge */}
         <span
@@ -275,11 +338,14 @@ function ProductCard({
       </div>
 
       {/* Info */}
-      <div className="p-3 flex flex-col gap-2 flex-1">
+      <div className="p-3 flex flex-col gap-1.5 flex-1">
         <p className="text-xs font-semibold text-foreground leading-snug line-clamp-2 min-h-[2.4rem]">
           {product.name}
         </p>
-        <p className="text-sm font-bold text-primary">
+        <p className="text-[10px] text-muted-foreground leading-snug line-clamp-2">
+          {product.description}
+        </p>
+        <p className="text-sm font-bold text-primary mt-0.5">
           ₹{product.price.toLocaleString("en-IN")}
         </p>
         <button
@@ -344,6 +410,7 @@ export default function StorePage() {
       price: product.price,
       imageUrl: product.imageUrl,
       category: product.category,
+      description: product.description,
     };
     addToCart(cartItem);
     setCart(getCart());
@@ -375,6 +442,21 @@ export default function StorePage() {
             </span>
           )}
         </button>
+      </div>
+
+      {/* Promo Banner */}
+      <div className="mb-4 rounded-2xl gradient-rose p-3.5 flex items-center justify-between shadow-sm">
+        <div>
+          <p className="text-xs font-bold text-primary-foreground">
+            🎉 Free delivery on orders above ₹999
+          </p>
+          <p className="text-[10px] text-primary-foreground/80 mt-0.5">
+            Use quiz rewards for extra discounts!
+          </p>
+        </div>
+        <Badge className="bg-primary-foreground/20 text-primary-foreground border-0 text-[10px]">
+          Limited Offer
+        </Badge>
       </div>
 
       {/* Category Filter Tabs */}

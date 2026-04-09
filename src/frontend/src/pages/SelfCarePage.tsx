@@ -4,12 +4,14 @@ import { Layout } from "../components/Layout";
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 type MainTab = "exercise" | "hygiene" | "knowledge";
-type ExerciseCategory = "pain" | "stress" | "pregnancy";
+type ExerciseCategory = "pain" | "stress" | "stretch" | "pregnancy";
 
 interface Exercise {
   title: string;
   videoId: string;
+  duration: string;
   description: string;
+  phaseTag: string;
 }
 
 interface HygieneSection {
@@ -31,132 +33,149 @@ interface KnowledgeCard {
 
 const PAIN_RELIEF: Exercise[] = [
   {
-    title: "Child's Pose",
-    videoId: "dqgossV5oFo",
-    description: "Gentle stretch that relieves lower back and pelvic cramping",
-  },
-  {
-    title: "Supine Twist",
-    videoId: "iqKE6J4PVQQ",
-    description: "Releases hip and lower back tension",
-  },
-  {
-    title: "Cat-Cow Stretch",
-    videoId: "kqnua4rHVVA",
-    description: "Rhythmic spine movement eases menstrual discomfort",
-  },
-  {
-    title: "Seated Forward Fold",
-    videoId: "9sJBzpWuVrQ",
-    description: "Stretches hamstrings and lower back, reduces bloating",
-  },
-  {
-    title: "Legs Up The Wall",
-    videoId: "CoP8PoTZqMw",
-    description: "Improves circulation, eases cramps and fatigue",
-  },
-  {
-    title: "Butterfly Pose",
-    videoId: "U_LqKBsLHiA",
-    description: "Opens hips, releases pelvic tension",
-  },
-  {
-    title: "Reclined Bound Angle",
-    videoId: "0w0pEaXMaLM",
-    description: "Deep hip opener, soothes menstrual discomfort",
-  },
-  {
-    title: "Standing Side Stretch",
-    videoId: "iqkzBIYhFms",
-    description: "Lengthens the torso, eases rib and back pain",
-  },
-  {
-    title: "Diaphragmatic Breathing",
-    videoId: "kgTL5GXfFMQ",
+    title: "Yoga for Period Pain Relief",
+    videoId: "qULTwquOvT4",
+    duration: "10–15 min",
     description:
-      "Activates parasympathetic nervous system, reduces pain perception",
+      "Gentle yoga sequence specifically designed to ease menstrual cramps and lower abdomen discomfort.",
+    phaseTag: "Best for: Menstrual Phase",
   },
   {
-    title: "Gentle Walking",
-    videoId: "sHJMkdRf7I0",
-    description: "Low-impact movement improves mood and reduces cramping",
+    title: "Gentle Stretches to Reduce Cramps",
+    videoId: "g_tea8ZNk5A",
+    duration: "8–12 min",
+    description:
+      "Slow, flowing stretches that release pelvic tension and help you breathe through discomfort.",
+    phaseTag: "Best for: Menstrual Phase",
+  },
+  {
+    title: "Child's Pose for Menstrual Comfort",
+    videoId: "OQi1d7Bc8Vo",
+    duration: "5–8 min",
+    description:
+      "Restorative child's pose variations that soothe the lower back and relieve cramping.",
+    phaseTag: "Best for: Menstrual Phase",
+  },
+  {
+    title: "Breathing Exercises for Period Pain",
+    videoId: "XeXz8fIZDCE",
+    duration: "5–10 min",
+    description:
+      "Diaphragmatic and 4-7-8 breathing techniques that activate your parasympathetic system to reduce pain perception.",
+    phaseTag: "Best for: Menstrual Phase",
+  },
+  {
+    title: "Restorative Yoga for Heavy Flow Days",
+    videoId: "4vTJHUDB5ak",
+    duration: "15–20 min",
+    description:
+      "Fully supported, passive poses perfect for heavy flow days when you need maximum comfort and rest.",
+    phaseTag: "Best for: Menstrual Phase",
   },
 ];
 
 const STRESS_RELIEF: Exercise[] = [
   {
-    title: "Sun Salutation Flow",
-    videoId: "oX6I6vs1EFs",
-    description: "Full-body flow that lifts mood and energizes",
+    title: "5-Min Meditation for Stress Relief",
+    videoId: "inpok4MKVLM",
+    duration: "5 min",
+    description:
+      "A quick guided meditation to reset your nervous system, ideal when emotions feel overwhelming.",
+    phaseTag: "Best for: Luteal Phase",
   },
   {
-    title: "Yoga Nidra",
-    videoId: "M0u9GST_j3s",
-    description: "Deep relaxation technique for stress and anxiety",
-  },
-  {
-    title: "Box Breathing",
-    videoId: "tEmt1Znux58",
-    description: "4-4-4-4 breathwork calms the nervous system",
-  },
-  {
-    title: "Warrior Sequence",
-    videoId: "1dS4b2pZJsI",
-    description: "Builds strength and confidence, relieves anxiety",
-  },
-  {
-    title: "Dance Cardio",
-    videoId: "8OOdIYpFMaY",
-    description: "Uplifting movement that releases endorphins",
-  },
-  {
-    title: "Foam Rolling",
-    videoId: "ociKfpyHv3Q",
-    description: "Self-massage for muscle tension and stress relief",
-  },
-  {
-    title: "Yin Yoga",
-    videoId: "fVFRy8AXsBA",
-    description: "Passive, long-held poses that release deep stress",
+    title: "Gentle Yoga for Anxiety and Stress",
+    videoId: "nmFUDkj1Aq0",
+    duration: "15–20 min",
+    description:
+      "Slow-flow yoga with long holds that release stored tension and calm hormonal mood swings.",
+    phaseTag: "Best for: Luteal Phase",
   },
   {
     title: "Progressive Muscle Relaxation",
-    videoId: "1nZEdqcGZzo",
-    description: "Systematic tensing and releasing releases physical tension",
+    videoId: "4pLUleLchf0",
+    duration: "10–12 min",
+    description:
+      "Systematically tense and release each muscle group to melt away physical and mental stress.",
+    phaseTag: "Best for: Any Phase",
+  },
+  {
+    title: "Deep Breathing Exercise for Calm",
+    videoId: "SEfs5TJZ6Nk",
+    duration: "5–8 min",
+    description:
+      "Box breathing and extended exhale techniques to lower cortisol and bring immediate calm.",
+    phaseTag: "Best for: Any Phase",
+  },
+];
+
+const STRETCH_ROUTINES: Exercise[] = [
+  {
+    title: "Full Body Stretch Routine",
+    videoId: "w-KrTy7g4t8",
+    duration: "15–20 min",
+    description:
+      "A comprehensive head-to-toe stretch that improves flexibility, circulation, and overall wellbeing.",
+    phaseTag: "Best for: Follicular Phase",
+  },
+  {
+    title: "Morning Stretching for Energy",
+    videoId: "g-8-cTxuQpY",
+    duration: "10 min",
+    description:
+      "Wake up your body gently with energising morning stretches that set a positive tone for the day.",
+    phaseTag: "Best for: Follicular Phase",
+  },
+  {
+    title: "Hip Flexor Stretches for Cycle Health",
+    videoId: "sTANio_2E0Q",
+    duration: "10–12 min",
+    description:
+      "Targeted hip flexor and pelvic stretches that support cycle health and relieve lower back tightness.",
+    phaseTag: "Best for: Luteal Phase",
+  },
+  {
+    title: "Evening Relaxation Stretches",
+    videoId: "nt99g0c5JxU",
+    duration: "12–15 min",
+    description:
+      "Wind-down stretches that prepare your body and mind for restful sleep during any phase.",
+    phaseTag: "Best for: Any Phase",
   },
 ];
 
 const PREGNANCY_CARE: Exercise[] = [
   {
-    title: "Prenatal Yoga",
-    videoId: "oyEwLjUMEHg",
-    description: "Safe yoga for all trimesters, improves comfort",
-  },
-  {
-    title: "Pelvic Floor Kegels",
-    videoId: "EuHBBhkdOvY",
+    title: "Safe Prenatal Yoga Basics",
+    videoId: "7kgZnJqzPzg",
+    duration: "20–25 min",
     description:
-      "Strengthens pelvic floor, essential during and after pregnancy",
+      "Foundational prenatal yoga poses safe for all trimesters — improves comfort and reduces back pain.",
+    phaseTag: "Best for: Pregnancy",
   },
   {
-    title: "Cat-Cow for Pregnancy",
-    videoId: "kqnua4rHVVA",
-    description: "Spine mobility, back pain relief during pregnancy",
+    title: "Gentle Exercises During Pregnancy",
+    videoId: "dI2XbBhkQNk",
+    duration: "15–20 min",
+    description:
+      "Low-impact, pregnancy-safe movements to maintain strength, flexibility, and energy throughout your pregnancy.",
+    phaseTag: "Best for: Pregnancy",
   },
   {
-    title: "Side-Lying Stretches",
-    videoId: "8JfjBuwmDLo",
-    description: "Safe stretching for later trimesters",
+    title: "Pelvic Floor Exercises for Women",
+    videoId: "1y6EAD_sPoA",
+    duration: "10 min",
+    description:
+      "Essential Kegel and pelvic floor strengthening exercises — beneficial during pregnancy, postpartum, and beyond.",
+    phaseTag: "Best for: Pregnancy & Postpartum",
   },
   {
-    title: "Prenatal Walking Guide",
-    videoId: "sHJMkdRf7I0",
-    description: "Low-impact cardio safe throughout pregnancy",
-  },
-  {
-    title: "Breathing for Labor",
-    videoId: "9BcGJVIilxs",
-    description: "Techniques to manage contractions and stay calm",
+    title: "Breathing for Labor Preparation",
+    videoId: "OmzJtXJq0t4",
+    duration: "8–10 min",
+    description:
+      "Breathing techniques to manage contractions, stay calm during labor, and reduce anxiety.",
+    phaseTag: "Best for: Third Trimester",
   },
 ];
 
@@ -185,11 +204,19 @@ const EXERCISE_CATEGORIES: {
     exercises: STRESS_RELIEF,
   },
   {
+    key: "stretch",
+    icon: "🤸‍♀️",
+    label: "Stretching",
+    tagline: "Flexibility and recovery for every phase",
+    color: "oklch(0.52 0.17 142)",
+    exercises: STRETCH_ROUTINES,
+  },
+  {
     key: "pregnancy",
     icon: "🤱",
-    label: "Pregnancy Care",
+    label: "Pregnancy",
     tagline: "Safe, nurturing exercises for every trimester",
-    color: "oklch(0.52 0.17 142)",
+    color: "oklch(0.68 0.14 80)",
     exercises: PREGNANCY_CARE,
   },
 ];
@@ -447,46 +474,100 @@ const KNOWLEDGE_CARDS: KnowledgeCard[] = [
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
+function VideoSkeleton() {
+  return (
+    <div
+      className="w-full animate-pulse rounded-xl overflow-hidden"
+      style={{ aspectRatio: "16/9" }}
+      aria-hidden="true"
+    >
+      <div className="w-full h-full bg-primary/10 flex items-center justify-center">
+        <div className="flex flex-col items-center gap-2">
+          <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+            <svg
+              className="w-5 h-5 text-primary/40"
+              fill="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </div>
+          <div className="h-1.5 w-16 bg-primary/15 rounded-full" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ExerciseCard({
   exercise,
   accent,
 }: { exercise: Exercise; accent: string }) {
+  const [loaded, setLoaded] = useState(false);
+
   return (
     <div
       className="rounded-2xl overflow-hidden border border-border/50 card-elevated bg-card animate-fade-in-up"
       data-ocid="exercise-video-card"
     >
+      {/* Video embed */}
       <div
         className="relative w-full overflow-hidden"
         style={{ aspectRatio: "16/9" }}
       >
+        {!loaded && (
+          <div className="absolute inset-0">
+            <VideoSkeleton />
+          </div>
+        )}
         <iframe
+          width="100%"
+          height="200"
           src={`https://www.youtube.com/embed/${exercise.videoId}?rel=0&modestbranding=1`}
           title={exercise.title}
-          width="100%"
-          height="100%"
-          className="absolute inset-0 w-full h-full"
+          frameBorder="0"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
-          loading="lazy"
-          style={{ border: "none" }}
+          className="rounded-xl absolute inset-0 w-full h-full"
+          onLoad={() => setLoaded(true)}
+          style={{
+            border: "none",
+            opacity: loaded ? 1 : 0,
+            transition: "opacity 0.3s ease",
+          }}
         />
       </div>
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-2 mb-1">
-          <h4 className="text-sm font-semibold text-foreground leading-snug">
+
+      {/* Card info */}
+      <div className="p-4 flex flex-col gap-2">
+        {/* Title row */}
+        <div className="flex items-start justify-between gap-2">
+          <h4 className="text-sm font-semibold text-foreground leading-snug flex-1">
             {exercise.title}
           </h4>
           <span
             className="shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full text-white"
             style={{ background: accent }}
           >
-            Video
+            {exercise.duration}
           </span>
         </div>
+
+        {/* Description */}
         <p className="text-xs text-muted-foreground leading-relaxed">
           {exercise.description}
         </p>
+
+        {/* Phase tag */}
+        <div className="flex items-center gap-1.5 mt-0.5">
+          <span className="text-xs" aria-hidden="true">
+            🌸
+          </span>
+          <span className="text-xs font-medium" style={{ color: accent }}>
+            {exercise.phaseTag}
+          </span>
+        </div>
       </div>
     </div>
   );
@@ -701,9 +782,9 @@ export default function SelfCarePage() {
         {/* ─── Exercise Tab ─── */}
         {activeTab === "exercise" && (
           <div className="flex flex-col gap-5 animate-fade-in">
-            {/* Category selector */}
+            {/* Category selector — 4 categories now */}
             <div
-              className="grid grid-cols-3 gap-2"
+              className="grid grid-cols-4 gap-2"
               role="tablist"
               aria-label="Exercise categories"
             >
@@ -717,7 +798,7 @@ export default function SelfCarePage() {
                     aria-selected={isActive}
                     onClick={() => setActiveExCategory(cat.key)}
                     data-ocid={`exercise-cat-${cat.key}`}
-                    className={`flex flex-col items-center gap-1 py-3 px-2 rounded-xl border text-xs font-semibold transition-smooth ${
+                    className={`flex flex-col items-center gap-1 py-3 px-1 rounded-xl border text-xs font-semibold transition-smooth ${
                       isActive
                         ? "text-white shadow-md border-transparent"
                         : "bg-card text-muted-foreground border-border hover:border-primary/30 hover:bg-muted/30"
@@ -729,7 +810,7 @@ export default function SelfCarePage() {
                     }
                   >
                     <span className="text-xl">{cat.icon}</span>
-                    <span className="leading-tight text-center">
+                    <span className="leading-tight text-center text-[10px]">
                       {cat.label}
                     </span>
                   </button>
@@ -759,6 +840,16 @@ export default function SelfCarePage() {
                   {activeCat.exercises.length} videos
                 </span>
               </div>
+            </div>
+
+            {/* Note about inline playback */}
+            <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-primary/5 border border-primary/15">
+              <span className="text-base" aria-hidden="true">
+                ▶️
+              </span>
+              <p className="text-xs text-muted-foreground">
+                Videos play directly here — no need to open YouTube separately.
+              </p>
             </div>
 
             {/* Exercise grid */}
