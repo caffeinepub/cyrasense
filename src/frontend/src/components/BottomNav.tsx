@@ -25,17 +25,16 @@ const PRIMARY_ITEMS: NavItem[] = [
   { to: "/dashboard", icon: <Grid2X2 size={20} />, label: "Home" },
   { to: "/calendar", icon: <CalendarDays size={20} />, label: "Calendar" },
   { to: "/log", icon: <ClipboardList size={20} />, label: "Log" },
-  { to: "/selfcare", icon: <Heart size={20} />, label: "Self-Care" },
-  { to: "/games", icon: <Trophy size={20} />, label: "Games" },
+  { to: "/insights", icon: <Brain size={20} />, label: "Insights" },
+  { to: "/learn", icon: <Trophy size={20} />, label: "Games" },
 ];
 
 const MORE_ITEMS: NavItem[] = [
+  { to: "/selfcare", icon: <Heart size={16} />, label: "Self-Care" },
   { to: "/chatbot", icon: <MessageCircle size={16} />, label: "Chat" },
   { to: "/store", icon: <ShoppingBag size={16} />, label: "Store" },
-  { to: "/insights", icon: <Brain size={16} />, label: "Insights" },
   { to: "/summary", icon: <BookOpen size={16} />, label: "Summary" },
   { to: "/settings", icon: <Settings size={16} />, label: "Settings" },
-  { to: "/support", icon: <Heart size={16} />, label: "Support" },
 ];
 
 export function BottomNav() {

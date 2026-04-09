@@ -264,4 +264,6 @@ export interface GameProgress {
   holdBreathBestTime: number; // seconds
   mythFactScore: number;
   lastPlayedDate: string; // YYYY-MM-DD
+  puzzleBestMoves?: number; // fewest moves to solve
+  puzzleBestTime?: number; // fastest solve time in seconds
 }

@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { addDays, differenceInDays, format, parseISO } from "date-fns";
-import { Brain, Sparkles } from "lucide-react";
+import { Brain, ClipboardList, Sparkles, TrendingUp } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Layout } from "../components/Layout";
 import {
@@ -167,7 +167,8 @@ function CycleTrendChart({ lengths, avg }: { lengths: number[]; avg: number }) {
 function PatternInsightCard({
   card,
   index,
-}: { card: InsightCard; index: number }) {
+  isDemo,
+}: { card: InsightCard; index: number; isDemo?: boolean }) {
   const [open, setOpen] = useState(false);
 
   const severityConfig = {
@@ -201,12 +202,17 @@ function PatternInsightCard({
 
   return (
     <div
-      className={`rounded-2xl p-4 shadow-sm border ${cfg.bg}`}
+      className={`rounded-2xl p-4 shadow-sm border relative ${cfg.bg} ${isDemo ? "opacity-70" : ""}`}
       style={{ animationDelay: `${index * 80}ms` }}
       data-ocid={`pattern-card-${index}`}
     >
+      {isDemo && (
+        <span className="absolute top-2 right-2 text-[9px] font-bold px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+          Preview
+        </span>
+      )}
       <div className="flex items-start justify-between gap-2 mb-2">
-        <p className="font-semibold text-foreground text-sm leading-snug">
+        <p className="font-semibold text-foreground text-sm leading-snug pr-12">
           {card.title}
         </p>
         <span
@@ -224,14 +230,16 @@ function PatternInsightCard({
           {card.recommendation}
         </p>
       </div>
-      <button
-        type="button"
-        onClick={() => setOpen((p) => !p)}
-        className="text-xs text-primary/80 hover:text-primary transition-colors font-medium flex items-center gap-1"
-        data-ocid={`why-toggle-${index}`}
-      >
-        {open ? "▲ Hide" : "▼ Why? →"}
-      </button>
+      {!isDemo && (
+        <button
+          type="button"
+          onClick={() => setOpen((p) => !p)}
+          className="text-xs text-primary/80 hover:text-primary transition-colors font-medium flex items-center gap-1"
+          data-ocid={`why-toggle-${index}`}
+        >
+          {open ? "▲ Hide" : "▼ Why? →"}
+        </button>
+      )}
       {open && (
         <p className="text-xs text-muted-foreground mt-2 pt-2 border-t border-border leading-relaxed">
           💡 {card.why}
@@ -336,6 +344,199 @@ function Section({
       </div>
       {children}
     </section>
+  );
+}
+
+// ── Demo Insight Cards (shown before data is available) ───────────────────────
+
+const DEMO_INSIGHTS: InsightCard[] = [
+  {
+    title: "Cycle Length Consistency",
+    description:
+      "Your cycles appear to be within the normal 21–35 day range. Minor day-to-day variations are completely expected.",
+    recommendation:
+      "Keep logging regularly so we can track your baseline accurately.",
+    why: "Cycle length can vary by 1–3 days month to month — this is normal and influenced by stress, sleep, and nutrition.",
+    severity: "mild",
+  },
+  {
+    title: "Mood Pattern Tracking",
+    description:
+      "Once you log 3+ days, we'll detect your emotional patterns across cycle phases — like when you tend to feel most energetic.",
+    recommendation:
+      "Log your mood daily for a complete picture of your emotional wellness.",
+    why: "Hormonal shifts across the follicular, ovulation, and luteal phases directly influence mood and energy levels.",
+    severity: "info",
+  },
+  {
+    title: "Pain Level Baseline",
+    description:
+      "We're building your personal pain baseline. This helps distinguish what's normal for YOU vs. what may need attention.",
+    recommendation:
+      "Rate your discomfort level daily using the log feature, even on pain-free days.",
+    why: "Personal baselines matter more than averages. What's mild for one person may be significant for another.",
+    severity: "info",
+  },
+];
+
+// ── Empty State (with demo preview) ──────────────────────────────────────────
+
+function EmptyStateWithPreview() {
+  const [showPreview, setShowPreview] = useState(false);
+
+  return (
+    <Layout>
+      <div className="space-y-5 pb-6" data-ocid="insights-empty">
+        {/* Header */}
+        <header className="pt-2">
+          <div className="flex items-center gap-2">
+            <Brain className="w-5 h-5 text-primary" />
+            <h1 className="text-2xl font-display font-bold text-foreground">
+              AI Health Insights
+            </h1>
+          </div>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            Personalized pattern analysis, just for you
+          </p>
+        </header>
+
+        {/* Get Started Banner */}
+        <div
+          className="rounded-2xl gradient-rose p-5 text-white shadow-card"
+          data-ocid="insights-get-started"
+        >
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center shrink-0">
+              <Brain className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <p className="font-bold text-base leading-tight">
+                Your insights are almost ready!
+              </p>
+              <p className="text-xs opacity-85 mt-0.5">
+                A little more data needed
+              </p>
+            </div>
+          </div>
+          <p className="text-sm opacity-90 leading-relaxed">
+            Log your cycle and daily health for{" "}
+            <span className="font-bold">3+ days</span> to see your personalized
+            insights here — wellness score, mood patterns, cycle predictions,
+            and more.
+          </p>
+          <Link
+            to="/log"
+            className="mt-4 flex items-center justify-center gap-2 bg-white/20 hover:bg-white/30 text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition-smooth border border-white/30"
+            data-ocid="insights-empty-log-cta"
+          >
+            <ClipboardList size={15} /> Start Logging Now
+          </Link>
+        </div>
+
+        {/* Progress Steps */}
+        <div className="bg-card border border-border rounded-2xl p-4 space-y-3">
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            How to unlock insights
+          </p>
+          {[
+            {
+              step: 1,
+              label: "Log your first cycle dates",
+              to: "/calendar",
+              done: false,
+            },
+            {
+              step: 2,
+              label: "Add 3+ daily health entries",
+              to: "/log",
+              done: false,
+            },
+            {
+              step: 3,
+              label: "Return here to see your analysis",
+              to: "/insights",
+              done: false,
+            },
+          ].map(({ step, label, to }) => (
+            <Link
+              key={step}
+              to={to}
+              className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-muted/60 transition-smooth group"
+              data-ocid={`onboarding-step-${step}`}
+            >
+              <span className="w-7 h-7 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-primary-foreground transition-smooth">
+                {step}
+              </span>
+              <span className="text-sm text-foreground">{label}</span>
+            </Link>
+          ))}
+        </div>
+
+        {/* Preview toggle */}
+        <div className="text-center">
+          <button
+            type="button"
+            onClick={() => setShowPreview((p) => !p)}
+            className="inline-flex items-center gap-2 text-sm text-primary font-medium hover:text-primary/80 transition-colors"
+            data-ocid="preview-toggle"
+          >
+            <TrendingUp size={15} />
+            {showPreview ? "Hide preview" : "See a preview of your insights →"}
+          </button>
+        </div>
+
+        {/* Preview insight cards */}
+        {showPreview && (
+          <div className="space-y-4" data-ocid="insights-preview">
+            <div className="flex items-center gap-2 px-1">
+              <Sparkles className="w-4 h-4 text-primary" />
+              <p className="text-sm font-semibold text-foreground">
+                Sample Insights Preview
+              </p>
+              <span className="text-[10px] bg-muted text-muted-foreground px-2 py-0.5 rounded-full font-medium">
+                Demo only
+              </span>
+            </div>
+
+            {/* Demo Wellness Score */}
+            <div className="bg-card border border-border rounded-2xl p-5 space-y-4 opacity-70">
+              <div>
+                <h2 className="font-display font-bold text-foreground flex items-center gap-2 text-base">
+                  <span>✨</span> Wellness Score
+                </h2>
+                <p className="text-xs text-muted-foreground italic mt-0.5">
+                  A composite view of your cycle health, mood, and habits
+                </p>
+              </div>
+              <ScoreRing score={72} />
+            </div>
+
+            {/* Demo pattern cards */}
+            <Section
+              emoji="🧠"
+              title="Pattern Analysis"
+              subtitle="AI-powered observations from your data"
+            >
+              <div className="space-y-3">
+                {DEMO_INSIGHTS.map((card, i) => (
+                  <PatternInsightCard
+                    key={card.title}
+                    card={card}
+                    index={i}
+                    isDemo
+                  />
+                ))}
+              </div>
+            </Section>
+
+            <p className="text-xs text-center text-muted-foreground italic pb-2">
+              These are example insights. Your real insights will be based on
+              your personal health data.
+            </p>
+          </div>
+        )}
+      </div>
+    </Layout>
   );
 }
 
@@ -481,37 +682,9 @@ export default function InsightsPage() {
 
   if (!profile) return null;
 
-  // ── Empty state ──────────────────────────────────────────────────────────────
+  // ── Empty state with demo preview ────────────────────────────────────────────
   if (!hasData) {
-    return (
-      <Layout>
-        <div
-          className="flex flex-col items-center justify-center min-h-[70vh] text-center gap-6 px-4"
-          data-ocid="insights-empty"
-        >
-          <div className="w-20 h-20 rounded-3xl gradient-rose flex items-center justify-center shadow-card">
-            <Brain className="w-10 h-10 text-white" />
-          </div>
-          <div>
-            <h1 className="text-xl font-display font-bold text-foreground mb-2">
-              Not Enough Data Yet
-            </h1>
-            <p className="text-sm text-muted-foreground leading-relaxed max-w-xs">
-              Log at least 1 cycle and 3 daily entries to unlock your
-              personalized AI insights. Your data helps us understand you
-              better.
-            </p>
-          </div>
-          <Link
-            to="/log"
-            className="inline-flex items-center gap-2 gradient-rose text-white font-semibold text-sm px-6 py-3 rounded-full shadow-card transition-smooth hover:opacity-90 active:scale-95"
-            data-ocid="insights-empty-cta"
-          >
-            <Sparkles size={16} /> Start Logging
-          </Link>
-        </div>
-      </Layout>
-    );
+    return <EmptyStateWithPreview />;
   }
 
   return (
@@ -610,7 +783,7 @@ export default function InsightsPage() {
         >
           {patternInsights.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-4">
-              Keep logging daily to unlock insights.
+              Keep logging daily to unlock deeper insights.
             </p>
           ) : (
             <div className="space-y-3">

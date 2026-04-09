@@ -25641,18 +25641,18 @@ const createLucideIcon = (iconName, iconNode) => {
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$P = [
+const __iconNode$Q = [
   ["path", { d: "m12 19-7-7 7-7", key: "1l729n" }],
   ["path", { d: "M19 12H5", key: "x3x0zl" }]
 ];
-const ArrowLeft = createLucideIcon("arrow-left", __iconNode$P);
+const ArrowLeft = createLucideIcon("arrow-left", __iconNode$Q);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$O = [
+const __iconNode$P = [
   ["path", { d: "M10.268 21a2 2 0 0 0 3.464 0", key: "vwvbt9" }],
   ["path", { d: "M22 8c0-2.3-.8-4.3-2-6", key: "5bb3ad" }],
   [
@@ -25664,14 +25664,14 @@ const __iconNode$O = [
   ],
   ["path", { d: "M4 2C2.8 3.7 2 5.7 2 8", key: "tap9e0" }]
 ];
-const BellRing = createLucideIcon("bell-ring", __iconNode$O);
+const BellRing = createLucideIcon("bell-ring", __iconNode$P);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$N = [
+const __iconNode$O = [
   ["path", { d: "M10.268 21a2 2 0 0 0 3.464 0", key: "vwvbt9" }],
   [
     "path",
@@ -25681,14 +25681,14 @@ const __iconNode$N = [
     }
   ]
 ];
-const Bell = createLucideIcon("bell", __iconNode$N);
+const Bell = createLucideIcon("bell", __iconNode$O);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$M = [
+const __iconNode$N = [
   ["path", { d: "M12 7v14", key: "1akyts" }],
   [
     "path",
@@ -25698,14 +25698,14 @@ const __iconNode$M = [
     }
   ]
 ];
-const BookOpen = createLucideIcon("book-open", __iconNode$M);
+const BookOpen = createLucideIcon("book-open", __iconNode$N);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$L = [
+const __iconNode$M = [
   [
     "path",
     {
@@ -25728,14 +25728,14 @@ const __iconNode$L = [
   ["path", { d: "M6 18a4 4 0 0 1-1.967-.516", key: "2e4loj" }],
   ["path", { d: "M19.967 17.484A4 4 0 0 1 18 18", key: "159ez6" }]
 ];
-const Brain = createLucideIcon("brain", __iconNode$L);
+const Brain = createLucideIcon("brain", __iconNode$M);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$K = [
+const __iconNode$L = [
   ["path", { d: "M8 2v4", key: "1cmpym" }],
   ["path", { d: "M16 2v4", key: "4m81vk" }],
   ["rect", { width: "18", height: "18", x: "3", y: "4", rx: "2", key: "1hopcy" }],
@@ -25747,59 +25747,71 @@ const __iconNode$K = [
   ["path", { d: "M12 18h.01", key: "mhygvu" }],
   ["path", { d: "M16 18h.01", key: "kzsmim" }]
 ];
-const CalendarDays = createLucideIcon("calendar-days", __iconNode$K);
+const CalendarDays = createLucideIcon("calendar-days", __iconNode$L);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$J = [
+const __iconNode$K = [
   ["line", { x1: "18", x2: "18", y1: "20", y2: "10", key: "1xfpm4" }],
   ["line", { x1: "12", x2: "12", y1: "20", y2: "4", key: "be30l9" }],
   ["line", { x1: "6", x2: "6", y1: "20", y2: "14", key: "1r4le6" }]
 ];
-const ChartNoAxesColumn = createLucideIcon("chart-no-axes-column", __iconNode$J);
+const ChartNoAxesColumn = createLucideIcon("chart-no-axes-column", __iconNode$K);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$I = [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]];
-const Check = createLucideIcon("check", __iconNode$I);
+const __iconNode$J = [["path", { d: "M20 6 9 17l-5-5", key: "1gmf2c" }]];
+const Check = createLucideIcon("check", __iconNode$J);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$H = [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]];
-const ChevronDown = createLucideIcon("chevron-down", __iconNode$H);
+const __iconNode$I = [["path", { d: "m6 9 6 6 6-6", key: "qrunsl" }]];
+const ChevronDown = createLucideIcon("chevron-down", __iconNode$I);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$G = [["path", { d: "m15 18-6-6 6-6", key: "1wnfg3" }]];
-const ChevronLeft = createLucideIcon("chevron-left", __iconNode$G);
+const __iconNode$H = [["path", { d: "m15 18-6-6 6-6", key: "1wnfg3" }]];
+const ChevronLeft = createLucideIcon("chevron-left", __iconNode$H);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$F = [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]];
-const ChevronRight = createLucideIcon("chevron-right", __iconNode$F);
+const __iconNode$G = [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]];
+const ChevronRight = createLucideIcon("chevron-right", __iconNode$G);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$E = [["path", { d: "m18 15-6-6-6 6", key: "153udz" }]];
-const ChevronUp = createLucideIcon("chevron-up", __iconNode$E);
+const __iconNode$F = [["path", { d: "m18 15-6-6-6 6", key: "153udz" }]];
+const ChevronUp = createLucideIcon("chevron-up", __iconNode$F);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$E = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["line", { x1: "12", x2: "12", y1: "8", y2: "12", key: "1pkeuh" }],
+  ["line", { x1: "12", x2: "12.01", y1: "16", y2: "16", key: "4dfq90" }]
+];
+const CircleAlert = createLucideIcon("circle-alert", __iconNode$E);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25808,10 +25820,9 @@ const ChevronUp = createLucideIcon("chevron-up", __iconNode$E);
  */
 const __iconNode$D = [
   ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["line", { x1: "12", x2: "12", y1: "8", y2: "12", key: "1pkeuh" }],
-  ["line", { x1: "12", x2: "12.01", y1: "16", y2: "16", key: "4dfq90" }]
+  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
 ];
-const CircleAlert = createLucideIcon("circle-alert", __iconNode$D);
+const CircleCheck = createLucideIcon("circle-check", __iconNode$D);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25820,9 +25831,10 @@ const CircleAlert = createLucideIcon("circle-alert", __iconNode$D);
  */
 const __iconNode$C = [
   ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "m9 12 2 2 4-4", key: "dzmm74" }]
+  ["path", { d: "M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3", key: "1u773s" }],
+  ["path", { d: "M12 17h.01", key: "p32p05" }]
 ];
-const CircleCheck = createLucideIcon("circle-check", __iconNode$C);
+const CircleHelp = createLucideIcon("circle-help", __iconNode$C);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25830,18 +25842,6 @@ const CircleCheck = createLucideIcon("circle-check", __iconNode$C);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$B = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3", key: "1u773s" }],
-  ["path", { d: "M12 17h.01", key: "p32p05" }]
-];
-const CircleHelp = createLucideIcon("circle-help", __iconNode$B);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$A = [
   ["rect", { width: "8", height: "4", x: "8", y: "2", rx: "1", ry: "1", key: "tgr4d6" }],
   [
     "path",
@@ -25855,7 +25855,18 @@ const __iconNode$A = [
   ["path", { d: "M8 11h.01", key: "1dfujw" }],
   ["path", { d: "M8 16h.01", key: "18s6g9" }]
 ];
-const ClipboardList = createLucideIcon("clipboard-list", __iconNode$A);
+const ClipboardList = createLucideIcon("clipboard-list", __iconNode$B);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$A = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["polyline", { points: "12 6 12 12 16 14", key: "68esgv" }]
+];
+const Clock = createLucideIcon("clock", __iconNode$A);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25863,10 +25874,11 @@ const ClipboardList = createLucideIcon("clipboard-list", __iconNode$A);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$z = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["polyline", { points: "12 6 12 12 16 14", key: "68esgv" }]
+  ["path", { d: "M12 15V3", key: "m9g1x1" }],
+  ["path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", key: "ih7n3h" }],
+  ["path", { d: "m7 10 5 5 5-5", key: "brsn70" }]
 ];
-const Clock = createLucideIcon("clock", __iconNode$z);
+const Download = createLucideIcon("download", __iconNode$z);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25874,11 +25886,11 @@ const Clock = createLucideIcon("clock", __iconNode$z);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$y = [
-  ["path", { d: "M12 15V3", key: "m9g1x1" }],
-  ["path", { d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", key: "ih7n3h" }],
-  ["path", { d: "m7 10 5 5 5-5", key: "brsn70" }]
+  ["circle", { cx: "12", cy: "12", r: "1", key: "41hilf" }],
+  ["circle", { cx: "19", cy: "12", r: "1", key: "1wjl8i" }],
+  ["circle", { cx: "5", cy: "12", r: "1", key: "1pcz8c" }]
 ];
-const Download = createLucideIcon("download", __iconNode$y);
+const Ellipsis = createLucideIcon("ellipsis", __iconNode$y);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25886,11 +25898,11 @@ const Download = createLucideIcon("download", __iconNode$y);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$x = [
-  ["circle", { cx: "12", cy: "12", r: "1", key: "41hilf" }],
-  ["circle", { cx: "19", cy: "12", r: "1", key: "1wjl8i" }],
-  ["circle", { cx: "5", cy: "12", r: "1", key: "1pcz8c" }]
+  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
+  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
+  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
 ];
-const Ellipsis = createLucideIcon("ellipsis", __iconNode$x);
+const ExternalLink = createLucideIcon("external-link", __iconNode$x);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25898,18 +25910,6 @@ const Ellipsis = createLucideIcon("ellipsis", __iconNode$x);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$w = [
-  ["path", { d: "M15 3h6v6", key: "1q9fwt" }],
-  ["path", { d: "M10 14 21 3", key: "gplh6r" }],
-  ["path", { d: "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", key: "a6xqqp" }]
-];
-const ExternalLink = createLucideIcon("external-link", __iconNode$w);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$v = [
   [
     "path",
     {
@@ -25922,7 +25922,19 @@ const __iconNode$v = [
   ["path", { d: "M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5Z", key: "9hd38g" }],
   ["path", { d: "M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5Z", key: "ufn41s" }]
 ];
-const Flower2 = createLucideIcon("flower-2", __iconNode$v);
+const Flower2 = createLucideIcon("flower-2", __iconNode$w);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$v = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20", key: "13o1zl" }],
+  ["path", { d: "M2 12h20", key: "9i4pu4" }]
+];
+const Globe = createLucideIcon("globe", __iconNode$v);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25930,11 +25942,11 @@ const Flower2 = createLucideIcon("flower-2", __iconNode$v);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$u = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20", key: "13o1zl" }],
-  ["path", { d: "M2 12h20", key: "9i4pu4" }]
+  ["path", { d: "M12 3v18", key: "108xh3" }],
+  ["path", { d: "M3 12h18", key: "1i2n21" }],
+  ["rect", { x: "3", y: "3", width: "18", height: "18", rx: "2", key: "h1oib" }]
 ];
-const Globe = createLucideIcon("globe", __iconNode$u);
+const Grid2x2 = createLucideIcon("grid-2x2", __iconNode$u);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25942,18 +25954,6 @@ const Globe = createLucideIcon("globe", __iconNode$u);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$t = [
-  ["path", { d: "M12 3v18", key: "108xh3" }],
-  ["path", { d: "M3 12h18", key: "1i2n21" }],
-  ["rect", { x: "3", y: "3", width: "18", height: "18", rx: "2", key: "h1oib" }]
-];
-const Grid2x2 = createLucideIcon("grid-2x2", __iconNode$t);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$s = [
   [
     "path",
     {
@@ -25962,7 +25962,19 @@ const __iconNode$s = [
     }
   ]
 ];
-const Heart = createLucideIcon("heart", __iconNode$s);
+const Heart = createLucideIcon("heart", __iconNode$t);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$s = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "M12 16v-4", key: "1dtifu" }],
+  ["path", { d: "M12 8h.01", key: "e9boi3" }]
+];
+const Info = createLucideIcon("info", __iconNode$s);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25970,11 +25982,10 @@ const Heart = createLucideIcon("heart", __iconNode$s);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$r = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "M12 16v-4", key: "1dtifu" }],
-  ["path", { d: "M12 8h.01", key: "e9boi3" }]
+  ["rect", { width: "18", height: "11", x: "3", y: "11", rx: "2", ry: "2", key: "1w4ew1" }],
+  ["path", { d: "M7 11V7a5 5 0 0 1 10 0v4", key: "fwvmzm" }]
 ];
-const Info = createLucideIcon("info", __iconNode$r);
+const Lock = createLucideIcon("lock", __iconNode$r);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25982,10 +25993,11 @@ const Info = createLucideIcon("info", __iconNode$r);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$q = [
-  ["rect", { width: "18", height: "11", x: "3", y: "11", rx: "2", ry: "2", key: "1w4ew1" }],
-  ["path", { d: "M7 11V7a5 5 0 0 1 10 0v4", key: "fwvmzm" }]
+  ["path", { d: "m16 17 5-5-5-5", key: "1bji2h" }],
+  ["path", { d: "M21 12H9", key: "dn1m92" }],
+  ["path", { d: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", key: "1uf3rs" }]
 ];
-const Lock = createLucideIcon("lock", __iconNode$q);
+const LogOut = createLucideIcon("log-out", __iconNode$q);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -25993,18 +26005,6 @@ const Lock = createLucideIcon("lock", __iconNode$q);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$p = [
-  ["path", { d: "m16 17 5-5-5-5", key: "1bji2h" }],
-  ["path", { d: "M21 12H9", key: "dn1m92" }],
-  ["path", { d: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4", key: "1uf3rs" }]
-];
-const LogOut = createLucideIcon("log-out", __iconNode$p);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$o = [
   [
     "path",
     {
@@ -26014,25 +26014,35 @@ const __iconNode$o = [
   ],
   ["circle", { cx: "12", cy: "10", r: "3", key: "ilqhr7" }]
 ];
-const MapPin = createLucideIcon("map-pin", __iconNode$o);
+const MapPin = createLucideIcon("map-pin", __iconNode$p);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$n = [
+const __iconNode$o = [
   ["path", { d: "M7.9 20A9 9 0 1 0 4 16.1L2 22Z", key: "vv11sd" }]
 ];
-const MessageCircle = createLucideIcon("message-circle", __iconNode$n);
+const MessageCircle = createLucideIcon("message-circle", __iconNode$o);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$m = [["path", { d: "M5 12h14", key: "1ays0h" }]];
-const Minus = createLucideIcon("minus", __iconNode$m);
+const __iconNode$n = [["path", { d: "M5 12h14", key: "1ays0h" }]];
+const Minus = createLucideIcon("minus", __iconNode$n);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$m = [
+  ["path", { d: "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z", key: "a7tn18" }]
+];
+const Moon = createLucideIcon("moon", __iconNode$m);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -26040,16 +26050,6 @@ const Minus = createLucideIcon("minus", __iconNode$m);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$l = [
-  ["path", { d: "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z", key: "a7tn18" }]
-];
-const Moon = createLucideIcon("moon", __iconNode$l);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$k = [
   [
     "path",
     {
@@ -26061,14 +26061,14 @@ const __iconNode$k = [
   ["polyline", { points: "3.29 7 12 12 20.71 7", key: "ousv84" }],
   ["path", { d: "m7.5 4.27 9 5.15", key: "1c824w" }]
 ];
-const Package = createLucideIcon("package", __iconNode$k);
+const Package = createLucideIcon("package", __iconNode$l);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$j = [
+const __iconNode$k = [
   [
     "path",
     {
@@ -26077,7 +26077,18 @@ const __iconNode$j = [
     }
   ]
 ];
-const Phone = createLucideIcon("phone", __iconNode$j);
+const Phone = createLucideIcon("phone", __iconNode$k);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$j = [
+  ["path", { d: "M5 12h14", key: "1ays0h" }],
+  ["path", { d: "M12 5v14", key: "s699le" }]
+];
+const Plus = createLucideIcon("plus", __iconNode$j);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -26085,10 +26096,10 @@ const Phone = createLucideIcon("phone", __iconNode$j);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$i = [
-  ["path", { d: "M5 12h14", key: "1ays0h" }],
-  ["path", { d: "M12 5v14", key: "s699le" }]
+  ["path", { d: "m21 21-4.34-4.34", key: "14j7rj" }],
+  ["circle", { cx: "11", cy: "11", r: "8", key: "4ej97u" }]
 ];
-const Plus = createLucideIcon("plus", __iconNode$i);
+const Search = createLucideIcon("search", __iconNode$i);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -26096,10 +26107,16 @@ const Plus = createLucideIcon("plus", __iconNode$i);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$h = [
-  ["path", { d: "m21 21-4.34-4.34", key: "14j7rj" }],
-  ["circle", { cx: "11", cy: "11", r: "8", key: "4ej97u" }]
+  [
+    "path",
+    {
+      d: "M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z",
+      key: "1qme2f"
+    }
+  ],
+  ["circle", { cx: "12", cy: "12", r: "3", key: "1v7zrd" }]
 ];
-const Search = createLucideIcon("search", __iconNode$h);
+const Settings = createLucideIcon("settings", __iconNode$h);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -26110,13 +26127,12 @@ const __iconNode$g = [
   [
     "path",
     {
-      d: "M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z",
-      key: "1qme2f"
+      d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
+      key: "oel41y"
     }
-  ],
-  ["circle", { cx: "12", cy: "12", r: "3", key: "1v7zrd" }]
+  ]
 ];
-const Settings = createLucideIcon("settings", __iconNode$g);
+const Shield = createLucideIcon("shield", __iconNode$g);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -26124,15 +26140,11 @@ const Settings = createLucideIcon("settings", __iconNode$g);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$f = [
-  [
-    "path",
-    {
-      d: "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
-      key: "oel41y"
-    }
-  ]
+  ["path", { d: "M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z", key: "hou9p0" }],
+  ["path", { d: "M3 6h18", key: "d0wm0j" }],
+  ["path", { d: "M16 10a4 4 0 0 1-8 0", key: "1ltviw" }]
 ];
-const Shield = createLucideIcon("shield", __iconNode$f);
+const ShoppingBag = createLucideIcon("shopping-bag", __iconNode$f);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -26140,18 +26152,6 @@ const Shield = createLucideIcon("shield", __iconNode$f);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$e = [
-  ["path", { d: "M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z", key: "hou9p0" }],
-  ["path", { d: "M3 6h18", key: "d0wm0j" }],
-  ["path", { d: "M16 10a4 4 0 0 1-8 0", key: "1ltviw" }]
-];
-const ShoppingBag = createLucideIcon("shopping-bag", __iconNode$e);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$d = [
   ["circle", { cx: "8", cy: "21", r: "1", key: "jimo8o" }],
   ["circle", { cx: "19", cy: "21", r: "1", key: "13723u" }],
   [
@@ -26162,14 +26162,14 @@ const __iconNode$d = [
     }
   ]
 ];
-const ShoppingCart = createLucideIcon("shopping-cart", __iconNode$d);
+const ShoppingCart = createLucideIcon("shopping-cart", __iconNode$e);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$c = [
+const __iconNode$d = [
   ["line", { x1: "4", x2: "4", y1: "21", y2: "14", key: "1p332r" }],
   ["line", { x1: "4", x2: "4", y1: "10", y2: "3", key: "gb41h5" }],
   ["line", { x1: "12", x2: "12", y1: "21", y2: "12", key: "hf2csr" }],
@@ -26180,14 +26180,14 @@ const __iconNode$c = [
   ["line", { x1: "10", x2: "14", y1: "8", y2: "8", key: "1yglbp" }],
   ["line", { x1: "18", x2: "22", y1: "16", y2: "16", key: "1jxqpz" }]
 ];
-const SlidersVertical = createLucideIcon("sliders-vertical", __iconNode$c);
+const SlidersVertical = createLucideIcon("sliders-vertical", __iconNode$d);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$b = [
+const __iconNode$c = [
   [
     "path",
     {
@@ -26200,14 +26200,14 @@ const __iconNode$b = [
   ["path", { d: "M4 17v2", key: "vumght" }],
   ["path", { d: "M5 18H3", key: "zchphs" }]
 ];
-const Sparkles = createLucideIcon("sparkles", __iconNode$b);
+const Sparkles = createLucideIcon("sparkles", __iconNode$c);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$a = [
+const __iconNode$b = [
   [
     "path",
     {
@@ -26216,7 +26216,21 @@ const __iconNode$a = [
     }
   ]
 ];
-const Star = createLucideIcon("star", __iconNode$a);
+const Star = createLucideIcon("star", __iconNode$b);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$a = [
+  ["path", { d: "M11 2v2", key: "1539x4" }],
+  ["path", { d: "M5 2v2", key: "1yf1q8" }],
+  ["path", { d: "M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1", key: "rb5t3r" }],
+  ["path", { d: "M8 15a6 6 0 0 0 12 0v-3", key: "x18d4x" }],
+  ["circle", { cx: "20", cy: "10", r: "2", key: "ts1r5v" }]
+];
+const Stethoscope = createLucideIcon("stethoscope", __iconNode$a);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -26224,20 +26238,6 @@ const Star = createLucideIcon("star", __iconNode$a);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$9 = [
-  ["path", { d: "M11 2v2", key: "1539x4" }],
-  ["path", { d: "M5 2v2", key: "1yf1q8" }],
-  ["path", { d: "M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1", key: "rb5t3r" }],
-  ["path", { d: "M8 15a6 6 0 0 0 12 0v-3", key: "x18d4x" }],
-  ["circle", { cx: "20", cy: "10", r: "2", key: "ts1r5v" }]
-];
-const Stethoscope = createLucideIcon("stethoscope", __iconNode$9);
-/**
- * @license lucide-react v0.511.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$8 = [
   [
     "path",
     {
@@ -26247,7 +26247,21 @@ const __iconNode$8 = [
   ],
   ["circle", { cx: "7.5", cy: "7.5", r: ".5", fill: "currentColor", key: "kqv944" }]
 ];
-const Tag = createLucideIcon("tag", __iconNode$8);
+const Tag = createLucideIcon("tag", __iconNode$9);
+/**
+ * @license lucide-react v0.511.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$8 = [
+  ["path", { d: "M3 6h18", key: "d0wm0j" }],
+  ["path", { d: "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6", key: "4alrt4" }],
+  ["path", { d: "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2", key: "v07s0e" }],
+  ["line", { x1: "10", x2: "10", y1: "11", y2: "17", key: "1uufr5" }],
+  ["line", { x1: "14", x2: "14", y1: "11", y2: "17", key: "xtxkd" }]
+];
+const Trash2 = createLucideIcon("trash-2", __iconNode$8);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -26255,13 +26269,10 @@ const Tag = createLucideIcon("tag", __iconNode$8);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$7 = [
-  ["path", { d: "M3 6h18", key: "d0wm0j" }],
-  ["path", { d: "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6", key: "4alrt4" }],
-  ["path", { d: "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2", key: "v07s0e" }],
-  ["line", { x1: "10", x2: "10", y1: "11", y2: "17", key: "1uufr5" }],
-  ["line", { x1: "14", x2: "14", y1: "11", y2: "17", key: "xtxkd" }]
+  ["path", { d: "M16 7h6v6", key: "box55l" }],
+  ["path", { d: "m22 7-8.5 8.5-5-5L2 17", key: "1t1m79" }]
 ];
-const Trash2 = createLucideIcon("trash-2", __iconNode$7);
+const TrendingUp = createLucideIcon("trending-up", __iconNode$7);
 /**
  * @license lucide-react v0.511.0 - ISC
  *
@@ -26372,16 +26383,15 @@ const PRIMARY_ITEMS = [
   { to: "/dashboard", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Grid2x2, { size: 20 }), label: "Home" },
   { to: "/calendar", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(CalendarDays, { size: 20 }), label: "Calendar" },
   { to: "/log", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(ClipboardList, { size: 20 }), label: "Log" },
-  { to: "/selfcare", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Heart, { size: 20 }), label: "Self-Care" },
-  { to: "/games", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Trophy, { size: 20 }), label: "Games" }
+  { to: "/insights", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Brain, { size: 20 }), label: "Insights" },
+  { to: "/learn", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Trophy, { size: 20 }), label: "Games" }
 ];
 const MORE_ITEMS = [
+  { to: "/selfcare", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Heart, { size: 16 }), label: "Self-Care" },
   { to: "/chatbot", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(MessageCircle, { size: 16 }), label: "Chat" },
   { to: "/store", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(ShoppingBag, { size: 16 }), label: "Store" },
-  { to: "/insights", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Brain, { size: 16 }), label: "Insights" },
   { to: "/summary", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(BookOpen, { size: 16 }), label: "Summary" },
-  { to: "/settings", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { size: 16 }), label: "Settings" },
-  { to: "/support", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Heart, { size: 16 }), label: "Support" }
+  { to: "/settings", icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { size: 16 }), label: "Settings" }
 ];
 function BottomNav() {
   const { pathname } = useLocation();
@@ -32740,7 +32750,8 @@ function CycleTrendChart({ lengths, avg }) {
 }
 function PatternInsightCard({
   card,
-  index: index2
+  index: index2,
+  isDemo
 }) {
   const [open, setOpen] = reactExports.useState(false);
   const severityConfig = {
@@ -32773,12 +32784,13 @@ function PatternInsightCard({
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(
     "div",
     {
-      className: `rounded-2xl p-4 shadow-sm border ${cfg.bg}`,
+      className: `rounded-2xl p-4 shadow-sm border relative ${cfg.bg} ${isDemo ? "opacity-70" : ""}`,
       style: { animationDelay: `${index2 * 80}ms` },
       "data-ocid": `pattern-card-${index2}`,
       children: [
+        isDemo && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "absolute top-2 right-2 text-[9px] font-bold px-2 py-0.5 rounded-full bg-muted text-muted-foreground", children: "Preview" }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start justify-between gap-2 mb-2", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold text-foreground text-sm leading-snug", children: card.title }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold text-foreground text-sm leading-snug pr-12", children: card.title }),
           /* @__PURE__ */ jsxRuntimeExports.jsx(
             "span",
             {
@@ -32793,7 +32805,7 @@ function PatternInsightCard({
           " ",
           card.recommendation
         ] }) }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx(
+        !isDemo && /* @__PURE__ */ jsxRuntimeExports.jsx(
           "button",
           {
             type: "button",
@@ -32878,6 +32890,158 @@ function Section({
       ]
     }
   );
+}
+const DEMO_INSIGHTS = [
+  {
+    title: "Cycle Length Consistency",
+    description: "Your cycles appear to be within the normal 21–35 day range. Minor day-to-day variations are completely expected.",
+    recommendation: "Keep logging regularly so we can track your baseline accurately.",
+    why: "Cycle length can vary by 1–3 days month to month — this is normal and influenced by stress, sleep, and nutrition.",
+    severity: "mild"
+  },
+  {
+    title: "Mood Pattern Tracking",
+    description: "Once you log 3+ days, we'll detect your emotional patterns across cycle phases — like when you tend to feel most energetic.",
+    recommendation: "Log your mood daily for a complete picture of your emotional wellness.",
+    why: "Hormonal shifts across the follicular, ovulation, and luteal phases directly influence mood and energy levels.",
+    severity: "info"
+  },
+  {
+    title: "Pain Level Baseline",
+    description: "We're building your personal pain baseline. This helps distinguish what's normal for YOU vs. what may need attention.",
+    recommendation: "Rate your discomfort level daily using the log feature, even on pain-free days.",
+    why: "Personal baselines matter more than averages. What's mild for one person may be significant for another.",
+    severity: "info"
+  }
+];
+function EmptyStateWithPreview() {
+  const [showPreview, setShowPreview] = reactExports.useState(false);
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(Layout, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-5 pb-6", "data-ocid": "insights-empty", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "pt-2", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Brain, { className: "w-5 h-5 text-primary" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-2xl font-display font-bold text-foreground", children: "AI Health Insights" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground mt-0.5", children: "Personalized pattern analysis, just for you" })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "div",
+      {
+        className: "rounded-2xl gradient-rose p-5 text-white shadow-card",
+        "data-ocid": "insights-get-started",
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3 mb-3", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center shrink-0", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Brain, { className: "w-6 h-6 text-white" }) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-bold text-base leading-tight", children: "Your insights are almost ready!" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs opacity-85 mt-0.5", children: "A little more data needed" })
+            ] })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-sm opacity-90 leading-relaxed", children: [
+            "Log your cycle and daily health for",
+            " ",
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "font-bold", children: "3+ days" }),
+            " to see your personalized insights here — wellness score, mood patterns, cycle predictions, and more."
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            Link,
+            {
+              to: "/log",
+              className: "mt-4 flex items-center justify-center gap-2 bg-white/20 hover:bg-white/30 text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition-smooth border border-white/30",
+              "data-ocid": "insights-empty-log-cta",
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(ClipboardList, { size: 15 }),
+                " Start Logging Now"
+              ]
+            }
+          )
+        ]
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-card border border-border rounded-2xl p-4 space-y-3", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs font-semibold text-muted-foreground uppercase tracking-wider", children: "How to unlock insights" }),
+      [
+        {
+          step: 1,
+          label: "Log your first cycle dates",
+          to: "/calendar",
+          done: false
+        },
+        {
+          step: 2,
+          label: "Add 3+ daily health entries",
+          to: "/log",
+          done: false
+        },
+        {
+          step: 3,
+          label: "Return here to see your analysis",
+          to: "/insights",
+          done: false
+        }
+      ].map(({ step, label, to }) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        Link,
+        {
+          to,
+          className: "flex items-center gap-3 p-2.5 rounded-xl hover:bg-muted/60 transition-smooth group",
+          "data-ocid": `onboarding-step-${step}`,
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "w-7 h-7 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-primary-foreground transition-smooth", children: step }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm text-foreground", children: label })
+          ]
+        },
+        step
+      ))
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-center", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "button",
+      {
+        type: "button",
+        onClick: () => setShowPreview((p) => !p),
+        className: "inline-flex items-center gap-2 text-sm text-primary font-medium hover:text-primary/80 transition-colors",
+        "data-ocid": "preview-toggle",
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(TrendingUp, { size: 15 }),
+          showPreview ? "Hide preview" : "See a preview of your insights →"
+        ]
+      }
+    ) }),
+    showPreview && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-4", "data-ocid": "insights-preview", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2 px-1", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, { className: "w-4 h-4 text-primary" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm font-semibold text-foreground", children: "Sample Insights Preview" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[10px] bg-muted text-muted-foreground px-2 py-0.5 rounded-full font-medium", children: "Demo only" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-card border border-border rounded-2xl p-5 space-y-4 opacity-70", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("h2", { className: "font-display font-bold text-foreground flex items-center gap-2 text-base", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "✨" }),
+            " Wellness Score"
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-muted-foreground italic mt-0.5", children: "A composite view of your cycle health, mood, and habits" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(ScoreRing, { score: 72 })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        Section,
+        {
+          emoji: "🧠",
+          title: "Pattern Analysis",
+          subtitle: "AI-powered observations from your data",
+          children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "space-y-3", children: DEMO_INSIGHTS.map((card, i) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+            PatternInsightCard,
+            {
+              card,
+              index: i,
+              isDemo: true
+            },
+            card.title
+          )) })
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-center text-muted-foreground italic pb-2", children: "These are example insights. Your real insights will be based on your personal health data." })
+    ] })
+  ] }) });
 }
 function InsightsPage() {
   var _a2;
@@ -32992,32 +33156,7 @@ function InsightsPage() {
   };
   if (!profile) return null;
   if (!hasData) {
-    return /* @__PURE__ */ jsxRuntimeExports.jsx(Layout, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
-      "div",
-      {
-        className: "flex flex-col items-center justify-center min-h-[70vh] text-center gap-6 px-4",
-        "data-ocid": "insights-empty",
-        children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "w-20 h-20 rounded-3xl gradient-rose flex items-center justify-center shadow-card", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Brain, { className: "w-10 h-10 text-white" }) }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "text-xl font-display font-bold text-foreground mb-2", children: "Not Enough Data Yet" }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground leading-relaxed max-w-xs", children: "Log at least 1 cycle and 3 daily entries to unlock your personalized AI insights. Your data helps us understand you better." })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs(
-            Link,
-            {
-              to: "/log",
-              className: "inline-flex items-center gap-2 gradient-rose text-white font-semibold text-sm px-6 py-3 rounded-full shadow-card transition-smooth hover:opacity-90 active:scale-95",
-              "data-ocid": "insights-empty-cta",
-              children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx(Sparkles, { size: 16 }),
-                " Start Logging"
-              ]
-            }
-          )
-        ]
-      }
-    ) });
+    return /* @__PURE__ */ jsxRuntimeExports.jsx(EmptyStateWithPreview, {});
   }
   return /* @__PURE__ */ jsxRuntimeExports.jsx(Layout, { children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-5 pb-6", "data-ocid": "insights-page", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "pt-2", children: [
@@ -33117,7 +33256,7 @@ function InsightsPage() {
         emoji: "🧠",
         title: "Pattern Analysis",
         subtitle: "AI-powered observations from your data",
-        children: patternInsights.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground text-center py-4", children: "Keep logging daily to unlock insights." }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "space-y-3", children: patternInsights.map((card, i) => /* @__PURE__ */ jsxRuntimeExports.jsx(PatternInsightCard, { card, index: i }, card.title)) })
+        children: patternInsights.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-muted-foreground text-center py-4", children: "Keep logging daily to unlock deeper insights." }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "space-y-3", children: patternInsights.map((card, i) => /* @__PURE__ */ jsxRuntimeExports.jsx(PatternInsightCard, { card, index: i }, card.title)) })
       }
     ),
     /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -47637,109 +47776,129 @@ const PRODUCTS = [
   {
     id: "pc1",
     name: "Regular Pads (Pack of 30)",
-    description: "Regular flow pads with cottony soft top sheet. Leak-lock protection.",
+    description: "Regular flow pads with cottony soft top sheet. Leak-lock protection for everyday comfort.",
     price: 199,
-    imageUrl: "https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=400&h=400&fit=crop",
-    fallbackImageUrl: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-pads.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-cloth-pads.dim_400x400.jpg",
     category: "Period Care",
     badge: "Everyday"
   },
   {
     id: "pc2",
     name: "Overnight Pads (Pack of 20)",
-    description: "Extra-long, ultra-absorbent for heavy nights. Secure wings.",
+    description: "Extra-long, ultra-absorbent for heavy nights. Secure wings for complete coverage.",
     price: 249,
-    imageUrl: "https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=400&h=400&fit=crop",
-    fallbackImageUrl: "https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-pads.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-cloth-pads.dim_400x400.jpg",
     category: "Period Care",
     badge: "Heavy Flow"
   },
   {
     id: "pc3",
     name: "Ultra-Thin Panty Liners (Pack of 40)",
-    description: "Slim daily liners for freshness and light discharge protection.",
+    description: "Slim daily liners for freshness and light discharge protection. Barely-there feel.",
     price: 149,
-    imageUrl: "https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?w=400&h=400&fit=crop",
-    fallbackImageUrl: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-pads.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-cloth-pads.dim_400x400.jpg",
     category: "Period Care"
   },
   {
     id: "pc4",
-    name: "Organic Cotton Tampons (Regular, 16ct)",
-    description: "100% organic, breathable cotton. BPA-free applicator, dermatologist tested.",
+    name: "Organic Cotton Tampons (16ct)",
+    description: "100% organic, breathable cotton. BPA-free applicator, dermatologist tested for sensitive skin.",
     price: 329,
-    imageUrl: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=400&h=400&fit=crop",
-    fallbackImageUrl: "https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-tampons.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-pads.dim_400x400.jpg",
     category: "Period Care",
     badge: "Organic"
   },
   {
     id: "pc5",
     name: "Menstrual Cup (Size 1)",
-    description: "Medical-grade silicone, 12-hour leak-free protection. Reusable for 5+ years.",
+    description: "Medical-grade silicone, 12-hour leak-free protection. Reusable for 5+ years — eco & wallet friendly.",
     price: 799,
-    imageUrl: "https://images.unsplash.com/photo-1619451334792-150fd785ee74?w=400&h=400&fit=crop",
-    fallbackImageUrl: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-menstrual-cup.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-menstrual-disc.dim_400x400.jpg",
     category: "Period Care",
     badge: "Eco-Friendly"
   },
   {
     id: "pc6",
     name: "Reusable Cloth Pads (Set of 4)",
-    description: "Soft organic cotton, machine washable. Eco-friendly & cost-effective long term.",
+    description: "Soft organic cotton, machine washable. Eco-friendly & cost-effective for the long term.",
     price: 649,
-    imageUrl: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=400&h=400&fit=crop",
-    fallbackImageUrl: "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-cloth-pads.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-pads.dim_400x400.jpg",
     category: "Period Care",
     badge: "Reusable"
+  },
+  {
+    id: "pc7",
+    name: "Menstrual Disc (Reusable)",
+    description: "Flexible silicone disc for mess-free period sex. Holds 3× more than a tampon. Lasts 2 years.",
+    price: 1099,
+    imageUrl: "/assets/generated/product-menstrual-disc.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-menstrual-cup.dim_400x400.jpg",
+    category: "Period Care",
+    badge: "New"
+  },
+  {
+    id: "pc8",
+    name: "Intimate pH Balance Wash",
+    description: "Gentle, soap-free intimate wash. Maintains natural pH balance. Gynaecologist tested formula.",
+    price: 299,
+    imageUrl: "/assets/generated/product-intimate-wash.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-pads.dim_400x400.jpg",
+    category: "Period Care",
+    badge: "pH Safe"
   },
   // ── COMFORT & RELIEF ──
   {
     id: "cr1",
     name: "Electric Heating Pad",
-    description: "3 heat settings, auto shut-off, washable cover. Instant cramp relief.",
+    description: "3 heat settings, auto shut-off, washable cover. Instant targeted cramp relief.",
     price: 1299,
-    imageUrl: "https://images.unsplash.com/photo-1542884748-2b87b36c6b90?w=400&h=400&fit=crop",
-    fallbackImageUrl: "https://images.unsplash.com/photo-1571781565036-d3f759be73e4?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-heating-pad.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-hot-water-bottle.dim_400x400.jpg",
     category: "Comfort & Relief",
     badge: "Best Seller"
   },
   {
     id: "cr2",
     name: "Cramp Relief Roll-On",
-    description: "Essential oil blend — clary sage, ginger & lavender. Easy roll-on, 10ml.",
+    description: "Essential oil blend — clary sage, ginger & lavender. Easy roll-on, absorbs fast. 10ml.",
     price: 449,
-    imageUrl: "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=400&h=400&fit=crop",
-    fallbackImageUrl: "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-rollon.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-lavender-oil.dim_400x400.jpg",
     category: "Comfort & Relief"
   },
   {
     id: "cr3",
     name: "Period Pain Relief Patches (Pack of 6)",
-    description: "Targeted heat therapy patches. Stick on, wear discreetly up to 8 hours.",
+    description: "Targeted heat therapy patches. Stick on, wear discreetly up to 8 hours. Drug-free.",
     price: 349,
-    imageUrl: "https://images.unsplash.com/photo-1571781565036-d3f759be73e4?w=400&h=400&fit=crop",
-    fallbackImageUrl: "https://images.unsplash.com/photo-1542884748-2b87b36c6b90?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-heating-pad.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-hot-water-bottle.dim_400x400.jpg",
     category: "Comfort & Relief",
     badge: "Drug-Free"
   },
   {
     id: "cr4",
     name: "Hot Water Bottle with Fleece Cover",
-    description: "Soft fleece cover, 1.8L capacity. Comforting warmth for cramp relief.",
+    description: "Soft fleece cover, 1.8L capacity. Comforting warmth for cramp and back relief.",
     price: 599,
-    imageUrl: "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&h=400&fit=crop",
-    fallbackImageUrl: "https://images.unsplash.com/photo-1542884748-2b87b36c6b90?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-hot-water-bottle.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-heating-pad.dim_400x400.jpg",
     category: "Comfort & Relief"
   },
   // ── SUPPLEMENTS ──
   {
     id: "sp1",
     name: "Iron + Folic Acid Tablets (60ct)",
-    description: "Combat period fatigue & anemia. Gentle on stomach, 60-day supply.",
+    description: "Combat period fatigue & anemia. Gentle on stomach with no constipation. 60-day supply.",
     price: 299,
-    imageUrl: "https://images.unsplash.com/photo-1559181567-c3190ca9be46?w=400&h=400&fit=crop",
-    fallbackImageUrl: "https://images.unsplash.com/photo-1550572017-ea5ebecda4e9?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-supplements.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-magnesium.dim_400x400.jpg",
     category: "Supplements",
     badge: "Energy"
   },
@@ -47748,29 +47907,39 @@ const PRODUCTS = [
     name: "Magnesium Glycinate (90 capsules)",
     description: "Clinically shown to reduce cramps and PMS symptoms. Highly bioavailable form.",
     price: 549,
-    imageUrl: "https://images.unsplash.com/photo-1550572017-ea5ebecda4e9?w=400&h=400&fit=crop",
-    fallbackImageUrl: "https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-magnesium.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-supplements.dim_400x400.jpg",
     category: "Supplements",
     badge: "Popular"
   },
   {
     id: "sp3",
     name: "Women's Probiotic Blend (30 capsules)",
-    description: "Supports vaginal flora balance & gut health. Shelf-stable formula.",
+    description: "Supports vaginal flora balance & gut health. Shelf-stable formula, no refrigeration needed.",
     price: 699,
-    imageUrl: "https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=400&h=400&fit=crop",
-    fallbackImageUrl: "https://images.unsplash.com/photo-1559181567-c3190ca9be46?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-probiotic.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-supplements.dim_400x400.jpg",
     category: "Supplements"
   },
   {
     id: "sp4",
     name: "Evening Primrose Oil (60 softgels)",
-    description: "Rich in GLA for hormonal balance support. Eases PMS and breast tenderness.",
+    description: "Rich in GLA for hormonal balance support. Eases PMS, breast tenderness, and mood swings.",
     price: 849,
-    imageUrl: "https://images.unsplash.com/photo-1559181567-c3190ca9be46?w=400&h=400&fit=crop",
-    fallbackImageUrl: "https://images.unsplash.com/photo-1550572017-ea5ebecda4e9?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-primrose-oil.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-supplements.dim_400x400.jpg",
     category: "Supplements",
     badge: "Hormonal"
+  },
+  {
+    id: "sp5",
+    name: "Vitamin D3 + K2 (60 capsules)",
+    description: "Supports bone health, immunity, and mood regulation. Essential for hormonal wellbeing.",
+    price: 499,
+    imageUrl: "/assets/generated/product-vitamin-d3.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-supplements.dim_400x400.jpg",
+    category: "Supplements",
+    badge: "Immunity"
   },
   // ── WELLNESS ──
   {
@@ -47778,39 +47947,59 @@ const PRODUCTS = [
     name: "Period Comfort Herbal Tea (20 bags)",
     description: "Chamomile, ginger & raspberry leaf blend. Soothes cramps and bloating naturally.",
     price: 279,
-    imageUrl: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&h=400&fit=crop",
-    fallbackImageUrl: "https://images.unsplash.com/photo-1597318181409-cf64d0b5d8a2?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-herbal-tea.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-lavender-oil.dim_400x400.jpg",
     category: "Wellness"
   },
   {
     id: "wl2",
     name: "Lavender Essential Oil Blend (10ml)",
-    description: "Pure lavender for relaxation and stress relief. Great for diffuser or massage.",
+    description: "Pure lavender for relaxation and stress relief. Great for diffuser or diluted massage.",
     price: 499,
-    imageUrl: "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=400&h=400&fit=crop",
-    fallbackImageUrl: "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-lavender-oil.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-rosehip-oil.dim_400x400.jpg",
     category: "Wellness",
     badge: "Aromatherapy"
   },
   {
     id: "wl3",
     name: "Yoga Mat (6mm, Non-slip)",
-    description: "Extra-thick TPE foam, non-slip surface. Perfect for period yoga & stretching.",
+    description: "Extra-thick TPE foam, non-slip surface. Perfect for period yoga, stretching, and relaxation.",
     price: 1099,
-    imageUrl: "https://images.unsplash.com/photo-1506629082955-511b1aa562c8?w=400&h=400&fit=crop",
-    fallbackImageUrl: "https://images.unsplash.com/photo-1599901860904-17e6ed7083a0?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-yoga-mat.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-herbal-tea.dim_400x400.jpg",
     category: "Wellness",
     badge: "Fitness"
   },
   {
     id: "wl4",
     name: "Period Underwear (Leak-proof)",
-    description: "8-hour protection, moisture-wicking lining. Machine washable, reusable.",
+    description: "8-hour protection, moisture-wicking lining. Machine washable, reusable for 2+ years.",
     price: 899,
-    imageUrl: "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&h=400&fit=crop",
-    fallbackImageUrl: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-period-underwear.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-cloth-pads.dim_400x400.jpg",
     category: "Wellness",
     badge: "Reusable"
+  },
+  {
+    id: "wl5",
+    name: "Rose Hip Oil Serum (30ml)",
+    description: "Cold-pressed rosehip oil for skin nourishment. Reduces hormonal breakouts and scarring.",
+    price: 649,
+    imageUrl: "/assets/generated/product-rosehip-oil.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-lavender-oil.dim_400x400.jpg",
+    category: "Wellness",
+    badge: "Skincare"
+  },
+  {
+    id: "wl6",
+    name: "Cramp Relief Herbal Tea (20 bags)",
+    description: "Spearmint, cinnamon & fennel blend. Reduces bloating and eases cramps within 20 minutes.",
+    price: 249,
+    imageUrl: "/assets/generated/product-herbal-tea.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-lavender-oil.dim_400x400.jpg",
+    category: "Wellness",
+    badge: "Fast Relief"
   }
 ];
 const FILTER_TABS = [

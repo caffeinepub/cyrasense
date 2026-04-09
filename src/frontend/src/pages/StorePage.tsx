@@ -36,24 +36,21 @@ const PRODUCTS: Product[] = [
     id: "pc1",
     name: "Regular Pads (Pack of 30)",
     description:
-      "Regular flow pads with cottony soft top sheet. Leak-lock protection.",
+      "Regular flow pads with cottony soft top sheet. Leak-lock protection for everyday comfort.",
     price: 199,
-    imageUrl:
-      "https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=400&h=400&fit=crop",
-    fallbackImageUrl:
-      "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-pads.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-cloth-pads.dim_400x400.jpg",
     category: "Period Care",
     badge: "Everyday",
   },
   {
     id: "pc2",
     name: "Overnight Pads (Pack of 20)",
-    description: "Extra-long, ultra-absorbent for heavy nights. Secure wings.",
+    description:
+      "Extra-long, ultra-absorbent for heavy nights. Secure wings for complete coverage.",
     price: 249,
-    imageUrl:
-      "https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=400&h=400&fit=crop",
-    fallbackImageUrl:
-      "https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-pads.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-cloth-pads.dim_400x400.jpg",
     category: "Period Care",
     badge: "Heavy Flow",
   },
@@ -61,24 +58,20 @@ const PRODUCTS: Product[] = [
     id: "pc3",
     name: "Ultra-Thin Panty Liners (Pack of 40)",
     description:
-      "Slim daily liners for freshness and light discharge protection.",
+      "Slim daily liners for freshness and light discharge protection. Barely-there feel.",
     price: 149,
-    imageUrl:
-      "https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?w=400&h=400&fit=crop",
-    fallbackImageUrl:
-      "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-pads.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-cloth-pads.dim_400x400.jpg",
     category: "Period Care",
   },
   {
     id: "pc4",
-    name: "Organic Cotton Tampons (Regular, 16ct)",
+    name: "Organic Cotton Tampons (16ct)",
     description:
-      "100% organic, breathable cotton. BPA-free applicator, dermatologist tested.",
+      "100% organic, breathable cotton. BPA-free applicator, dermatologist tested for sensitive skin.",
     price: 329,
-    imageUrl:
-      "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=400&h=400&fit=crop",
-    fallbackImageUrl:
-      "https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-tampons.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-pads.dim_400x400.jpg",
     category: "Period Care",
     badge: "Organic",
   },
@@ -86,12 +79,11 @@ const PRODUCTS: Product[] = [
     id: "pc5",
     name: "Menstrual Cup (Size 1)",
     description:
-      "Medical-grade silicone, 12-hour leak-free protection. Reusable for 5+ years.",
+      "Medical-grade silicone, 12-hour leak-free protection. Reusable for 5+ years — eco & wallet friendly.",
     price: 799,
-    imageUrl:
-      "https://images.unsplash.com/photo-1619451334792-150fd785ee74?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-menstrual-cup.dim_400x400.jpg",
     fallbackImageUrl:
-      "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=400&h=400&fit=crop",
+      "/assets/generated/product-menstrual-disc.dim_400x400.jpg",
     category: "Period Care",
     badge: "Eco-Friendly",
   },
@@ -99,14 +91,34 @@ const PRODUCTS: Product[] = [
     id: "pc6",
     name: "Reusable Cloth Pads (Set of 4)",
     description:
-      "Soft organic cotton, machine washable. Eco-friendly & cost-effective long term.",
+      "Soft organic cotton, machine washable. Eco-friendly & cost-effective for the long term.",
     price: 649,
-    imageUrl:
-      "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=400&h=400&fit=crop",
-    fallbackImageUrl:
-      "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-cloth-pads.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-pads.dim_400x400.jpg",
     category: "Period Care",
     badge: "Reusable",
+  },
+  {
+    id: "pc7",
+    name: "Menstrual Disc (Reusable)",
+    description:
+      "Flexible silicone disc for mess-free period sex. Holds 3× more than a tampon. Lasts 2 years.",
+    price: 1099,
+    imageUrl: "/assets/generated/product-menstrual-disc.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-menstrual-cup.dim_400x400.jpg",
+    category: "Period Care",
+    badge: "New",
+  },
+  {
+    id: "pc8",
+    name: "Intimate pH Balance Wash",
+    description:
+      "Gentle, soap-free intimate wash. Maintains natural pH balance. Gynaecologist tested formula.",
+    price: 299,
+    imageUrl: "/assets/generated/product-intimate-wash.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-pads.dim_400x400.jpg",
+    category: "Period Care",
+    badge: "pH Safe",
   },
 
   // ── COMFORT & RELIEF ──
@@ -114,12 +126,11 @@ const PRODUCTS: Product[] = [
     id: "cr1",
     name: "Electric Heating Pad",
     description:
-      "3 heat settings, auto shut-off, washable cover. Instant cramp relief.",
+      "3 heat settings, auto shut-off, washable cover. Instant targeted cramp relief.",
     price: 1299,
-    imageUrl:
-      "https://images.unsplash.com/photo-1542884748-2b87b36c6b90?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-heating-pad.dim_400x400.jpg",
     fallbackImageUrl:
-      "https://images.unsplash.com/photo-1571781565036-d3f759be73e4?w=400&h=400&fit=crop",
+      "/assets/generated/product-hot-water-bottle.dim_400x400.jpg",
     category: "Comfort & Relief",
     badge: "Best Seller",
   },
@@ -127,24 +138,21 @@ const PRODUCTS: Product[] = [
     id: "cr2",
     name: "Cramp Relief Roll-On",
     description:
-      "Essential oil blend — clary sage, ginger & lavender. Easy roll-on, 10ml.",
+      "Essential oil blend — clary sage, ginger & lavender. Easy roll-on, absorbs fast. 10ml.",
     price: 449,
-    imageUrl:
-      "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=400&h=400&fit=crop",
-    fallbackImageUrl:
-      "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-rollon.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-lavender-oil.dim_400x400.jpg",
     category: "Comfort & Relief",
   },
   {
     id: "cr3",
     name: "Period Pain Relief Patches (Pack of 6)",
     description:
-      "Targeted heat therapy patches. Stick on, wear discreetly up to 8 hours.",
+      "Targeted heat therapy patches. Stick on, wear discreetly up to 8 hours. Drug-free.",
     price: 349,
-    imageUrl:
-      "https://images.unsplash.com/photo-1571781565036-d3f759be73e4?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-heating-pad.dim_400x400.jpg",
     fallbackImageUrl:
-      "https://images.unsplash.com/photo-1542884748-2b87b36c6b90?w=400&h=400&fit=crop",
+      "/assets/generated/product-hot-water-bottle.dim_400x400.jpg",
     category: "Comfort & Relief",
     badge: "Drug-Free",
   },
@@ -152,12 +160,10 @@ const PRODUCTS: Product[] = [
     id: "cr4",
     name: "Hot Water Bottle with Fleece Cover",
     description:
-      "Soft fleece cover, 1.8L capacity. Comforting warmth for cramp relief.",
+      "Soft fleece cover, 1.8L capacity. Comforting warmth for cramp and back relief.",
     price: 599,
-    imageUrl:
-      "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&h=400&fit=crop",
-    fallbackImageUrl:
-      "https://images.unsplash.com/photo-1542884748-2b87b36c6b90?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-hot-water-bottle.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-heating-pad.dim_400x400.jpg",
     category: "Comfort & Relief",
   },
 
@@ -166,12 +172,10 @@ const PRODUCTS: Product[] = [
     id: "sp1",
     name: "Iron + Folic Acid Tablets (60ct)",
     description:
-      "Combat period fatigue & anemia. Gentle on stomach, 60-day supply.",
+      "Combat period fatigue & anemia. Gentle on stomach with no constipation. 60-day supply.",
     price: 299,
-    imageUrl:
-      "https://images.unsplash.com/photo-1559181567-c3190ca9be46?w=400&h=400&fit=crop",
-    fallbackImageUrl:
-      "https://images.unsplash.com/photo-1550572017-ea5ebecda4e9?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-supplements.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-magnesium.dim_400x400.jpg",
     category: "Supplements",
     badge: "Energy",
   },
@@ -181,10 +185,8 @@ const PRODUCTS: Product[] = [
     description:
       "Clinically shown to reduce cramps and PMS symptoms. Highly bioavailable form.",
     price: 549,
-    imageUrl:
-      "https://images.unsplash.com/photo-1550572017-ea5ebecda4e9?w=400&h=400&fit=crop",
-    fallbackImageUrl:
-      "https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-magnesium.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-supplements.dim_400x400.jpg",
     category: "Supplements",
     badge: "Popular",
   },
@@ -192,26 +194,33 @@ const PRODUCTS: Product[] = [
     id: "sp3",
     name: "Women's Probiotic Blend (30 capsules)",
     description:
-      "Supports vaginal flora balance & gut health. Shelf-stable formula.",
+      "Supports vaginal flora balance & gut health. Shelf-stable formula, no refrigeration needed.",
     price: 699,
-    imageUrl:
-      "https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=400&h=400&fit=crop",
-    fallbackImageUrl:
-      "https://images.unsplash.com/photo-1559181567-c3190ca9be46?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-probiotic.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-supplements.dim_400x400.jpg",
     category: "Supplements",
   },
   {
     id: "sp4",
     name: "Evening Primrose Oil (60 softgels)",
     description:
-      "Rich in GLA for hormonal balance support. Eases PMS and breast tenderness.",
+      "Rich in GLA for hormonal balance support. Eases PMS, breast tenderness, and mood swings.",
     price: 849,
-    imageUrl:
-      "https://images.unsplash.com/photo-1559181567-c3190ca9be46?w=400&h=400&fit=crop",
-    fallbackImageUrl:
-      "https://images.unsplash.com/photo-1550572017-ea5ebecda4e9?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-primrose-oil.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-supplements.dim_400x400.jpg",
     category: "Supplements",
     badge: "Hormonal",
+  },
+  {
+    id: "sp5",
+    name: "Vitamin D3 + K2 (60 capsules)",
+    description:
+      "Supports bone health, immunity, and mood regulation. Essential for hormonal wellbeing.",
+    price: 499,
+    imageUrl: "/assets/generated/product-vitamin-d3.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-supplements.dim_400x400.jpg",
+    category: "Supplements",
+    badge: "Immunity",
   },
 
   // ── WELLNESS ──
@@ -221,22 +230,18 @@ const PRODUCTS: Product[] = [
     description:
       "Chamomile, ginger & raspberry leaf blend. Soothes cramps and bloating naturally.",
     price: 279,
-    imageUrl:
-      "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&h=400&fit=crop",
-    fallbackImageUrl:
-      "https://images.unsplash.com/photo-1597318181409-cf64d0b5d8a2?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-herbal-tea.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-lavender-oil.dim_400x400.jpg",
     category: "Wellness",
   },
   {
     id: "wl2",
     name: "Lavender Essential Oil Blend (10ml)",
     description:
-      "Pure lavender for relaxation and stress relief. Great for diffuser or massage.",
+      "Pure lavender for relaxation and stress relief. Great for diffuser or diluted massage.",
     price: 499,
-    imageUrl:
-      "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?w=400&h=400&fit=crop",
-    fallbackImageUrl:
-      "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-lavender-oil.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-rosehip-oil.dim_400x400.jpg",
     category: "Wellness",
     badge: "Aromatherapy",
   },
@@ -244,12 +249,10 @@ const PRODUCTS: Product[] = [
     id: "wl3",
     name: "Yoga Mat (6mm, Non-slip)",
     description:
-      "Extra-thick TPE foam, non-slip surface. Perfect for period yoga & stretching.",
+      "Extra-thick TPE foam, non-slip surface. Perfect for period yoga, stretching, and relaxation.",
     price: 1099,
-    imageUrl:
-      "https://images.unsplash.com/photo-1506629082955-511b1aa562c8?w=400&h=400&fit=crop",
-    fallbackImageUrl:
-      "https://images.unsplash.com/photo-1599901860904-17e6ed7083a0?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-yoga-mat.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-herbal-tea.dim_400x400.jpg",
     category: "Wellness",
     badge: "Fitness",
   },
@@ -257,14 +260,34 @@ const PRODUCTS: Product[] = [
     id: "wl4",
     name: "Period Underwear (Leak-proof)",
     description:
-      "8-hour protection, moisture-wicking lining. Machine washable, reusable.",
+      "8-hour protection, moisture-wicking lining. Machine washable, reusable for 2+ years.",
     price: 899,
-    imageUrl:
-      "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400&h=400&fit=crop",
-    fallbackImageUrl:
-      "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=400&h=400&fit=crop",
+    imageUrl: "/assets/generated/product-period-underwear.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-cloth-pads.dim_400x400.jpg",
     category: "Wellness",
     badge: "Reusable",
+  },
+  {
+    id: "wl5",
+    name: "Rose Hip Oil Serum (30ml)",
+    description:
+      "Cold-pressed rosehip oil for skin nourishment. Reduces hormonal breakouts and scarring.",
+    price: 649,
+    imageUrl: "/assets/generated/product-rosehip-oil.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-lavender-oil.dim_400x400.jpg",
+    category: "Wellness",
+    badge: "Skincare",
+  },
+  {
+    id: "wl6",
+    name: "Cramp Relief Herbal Tea (20 bags)",
+    description:
+      "Spearmint, cinnamon & fennel blend. Reduces bloating and eases cramps within 20 minutes.",
+    price: 249,
+    imageUrl: "/assets/generated/product-herbal-tea.dim_400x400.jpg",
+    fallbackImageUrl: "/assets/generated/product-lavender-oil.dim_400x400.jpg",
+    category: "Wellness",
+    badge: "Fast Relief",
   },
 ];
 

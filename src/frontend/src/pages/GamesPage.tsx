@@ -23,7 +23,9 @@ import {
   ChevronRight,
   Copy,
   Flame,
+  Grid3X3,
   Lightbulb,
+  RefreshCcw,
   Sparkles,
   Star,
   Timer,
@@ -37,11 +39,12 @@ import { toast } from "sonner";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-type Tab = "quiz" | "breath" | "myth" | "rewards";
+type Tab = "quiz" | "puzzle" | "breath" | "myth" | "rewards";
 
 type QuizState = "idle" | "playing" | "answered" | "done";
 type BreathState = "idle" | "running" | "done";
 type MythState = "question" | "revealed" | "done";
+type PuzzleState = "idle" | "playing" | "won";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -67,6 +70,40 @@ function breathReaction(secs: number): string {
   return "Amazing! You have incredible breath control! 🏆";
 }
 
+// ── Puzzle Helpers ────────────────────────────────────────────────────────────
+
+const GOAL_STATE = [1, 2, 3, 4, 5, 6, 7, 8, 0]; // 0 = empty
+
+function isSolved(tiles: number[]): boolean {
+  return tiles.every((v, i) => v === GOAL_STATE[i]);
+}
+
+/** Count inversions to verify solvability */
+function isSolvable(tiles: number[]): boolean {
+  const arr = tiles.filter((t) => t !== 0);
+  let inversions = 0;
+  for (let i = 0; i < arr.length - 1; i++) {
+    for (let j = i + 1; j < arr.length; j++) {
+      if (arr[i] > arr[j]) inversions++;
+    }
+  }
+  return inversions % 2 === 0;
+}
+
+function generateSolvablePuzzle(): number[] {
+  let tiles: number[];
+  do {
+    tiles = [...GOAL_STATE].sort(() => Math.random() - 0.5);
+  } while (!isSolvable(tiles) || isSolved(tiles));
+  return tiles;
+}
+
+function formatPuzzleTime(s: number): string {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return m > 0 ? `${m}:${sec.toString().padStart(2, "0")}` : `${sec}s`;
+}
+
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function GamesPage() {
@@ -74,6 +111,11 @@ export default function GamesPage() {
 
   const tabs: { key: Tab; label: string; icon: React.ReactNode }[] = [
     { key: "quiz", label: "Daily Quiz", icon: <Brain className="w-4 h-4" /> },
+    {
+      key: "puzzle",
+      label: "Puzzle",
+      icon: <Grid3X3 className="w-4 h-4" />,
+    },
     { key: "breath", label: "Breathing", icon: <Wind className="w-4 h-4" /> },
     {
       key: "myth",
@@ -110,7 +152,7 @@ export default function GamesPage() {
                 key={tab.key}
                 data-ocid={`games-tab-${tab.key}`}
                 onClick={() => setActiveTab(tab.key)}
-                className={`flex items-center gap-1.5 px-4 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors duration-200 flex-1 justify-center ${
+                className={`flex items-center gap-1.5 px-3 py-3 text-sm font-medium whitespace-nowrap border-b-2 transition-colors duration-200 flex-1 justify-center ${
                   activeTab === tab.key
                     ? "border-primary text-primary"
                     : "border-transparent text-muted-foreground hover:text-foreground"
@@ -134,6 +176,7 @@ export default function GamesPage() {
               transition={{ duration: 0.22 }}
             >
               {activeTab === "quiz" && <DailyQuizSection />}
+              {activeTab === "puzzle" && <PuzzleSection />}
               {activeTab === "breath" && <BreathSection />}
               {activeTab === "myth" && <MythFactSection />}
               {activeTab === "rewards" && <RewardsSection />}
@@ -483,6 +526,330 @@ function QuizResultCard({
         <span className="text-primary font-semibold">+{score * 10}</span> ✨
       </p>
     </motion.div>
+  );
+}
+
+// ── Tile Sliding Puzzle Section ───────────────────────────────────────────────
+
+function PuzzleSection() {
+  const [gameProgress, setGP] = useState<GameProgress>(
+    () =>
+      getGameProgress() ?? {
+        holdBreathBestTime: 0,
+        mythFactScore: 0,
+        lastPlayedDate: "",
+        puzzleBestMoves: undefined,
+        puzzleBestTime: undefined,
+      },
+  );
+
+  const [tiles, setTiles] = useState<number[]>(() => generateSolvablePuzzle());
+  const [state, setPuzzleState] = useState<PuzzleState>("idle");
+  const [moves, setMoves] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
+  const [rewarded, setRewarded] = useState(false);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const bestMoves = gameProgress.puzzleBestMoves;
+  const bestTime = gameProgress.puzzleBestTime;
+
+  // Timer
+  useEffect(() => {
+    if (state === "playing") {
+      intervalRef.current = setInterval(() => setElapsed((e) => e + 1), 1000);
+    } else {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    }
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, [state]);
+
+  const handleTileClick = useCallback(
+    (idx: number) => {
+      if (state !== "playing") return;
+      const emptyIdx = tiles.indexOf(0);
+      const row = Math.floor(idx / 3);
+      const col = idx % 3;
+      const emptyRow = Math.floor(emptyIdx / 3);
+      const emptyCol = emptyIdx % 3;
+
+      // Only adjacent (up/down/left/right) tiles can slide
+      const isAdjacent =
+        (Math.abs(row - emptyRow) === 1 && col === emptyCol) ||
+        (Math.abs(col - emptyCol) === 1 && row === emptyRow);
+
+      if (!isAdjacent) return;
+
+      const newTiles = [...tiles];
+      [newTiles[idx], newTiles[emptyIdx]] = [newTiles[emptyIdx], newTiles[idx]];
+      const newMoves = moves + 1;
+      setTiles(newTiles);
+      setMoves(newMoves);
+
+      if (isSolved(newTiles)) {
+        setPuzzleState("won");
+        const isNewBestMoves = bestMoves === undefined || newMoves < bestMoves;
+        const isNewBestTime = bestTime === undefined || elapsed < bestTime;
+
+        const updated: GameProgress = {
+          ...gameProgress,
+          lastPlayedDate: todayStr(),
+          puzzleBestMoves: isNewBestMoves ? newMoves : (bestMoves ?? newMoves),
+          puzzleBestTime: isNewBestTime ? elapsed : (bestTime ?? elapsed),
+        };
+        setGameProgress(updated);
+        setGP(updated);
+
+        if (!rewarded) {
+          // Award 20 points
+          const qp = getQuizProgress() ?? {
+            lastQuizDate: "",
+            rewardCoupons: [],
+            points: 0,
+            completedQuizzes: [],
+            highScores: {},
+          };
+          setQuizProgress({ ...qp, points: (qp.points ?? 0) + 20 });
+          setRewarded(true);
+        }
+
+        toast.success(
+          `Puzzle solved in ${newMoves} moves & ${formatPuzzleTime(elapsed)}! +20 points 🎉`,
+        );
+      }
+    },
+    [tiles, state, moves, elapsed, gameProgress, bestMoves, bestTime, rewarded],
+  );
+
+  function startPuzzle() {
+    setTiles(generateSolvablePuzzle());
+    setMoves(0);
+    setElapsed(0);
+    setRewarded(false);
+    setPuzzleState("playing");
+  }
+
+  function resetPuzzle() {
+    setTiles(generateSolvablePuzzle());
+    setMoves(0);
+    setElapsed(0);
+    setRewarded(false);
+    setPuzzleState("playing");
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <h2 className="font-display font-bold text-lg text-foreground flex items-center gap-2">
+          <Grid3X3 className="w-5 h-5 text-primary" /> Tile Sliding Puzzle
+        </h2>
+        {state === "playing" && (
+          <div className="flex items-center gap-3 text-sm text-muted-foreground">
+            <span className="flex items-center gap-1">
+              <Timer className="w-3.5 h-3.5" />
+              {formatPuzzleTime(elapsed)}
+            </span>
+            <span className="flex items-center gap-1">
+              <RefreshCcw className="w-3.5 h-3.5" />
+              {moves}
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* Idle */}
+      {state === "idle" && (
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="rounded-2xl bg-card border border-border p-6 text-center space-y-4"
+        >
+          <div className="text-4xl">🧩</div>
+          <h3 className="font-display font-bold text-lg text-foreground">
+            Slide the tiles into order!
+          </h3>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Arrange tiles{" "}
+            <span className="font-semibold text-foreground">1 – 8</span> from
+            left to right, top to bottom. Click a tile adjacent to the empty
+            space to slide it.
+          </p>
+          <div className="flex gap-2 justify-center flex-wrap text-xs text-muted-foreground">
+            <span className="bg-muted rounded-full px-3 py-1">
+              🏆 Solve it → +20 points
+            </span>
+            <span className="bg-muted rounded-full px-3 py-1">
+              🎯 Beat your best moves
+            </span>
+          </div>
+          {bestMoves !== undefined && (
+            <div className="flex items-center justify-center gap-4 text-sm">
+              <span className="text-muted-foreground">
+                Best:{" "}
+                <span className="font-semibold text-foreground">
+                  {bestMoves} moves
+                </span>
+              </span>
+              {bestTime !== undefined && (
+                <span className="text-muted-foreground">
+                  Time:{" "}
+                  <span className="font-semibold text-foreground">
+                    {formatPuzzleTime(bestTime)}
+                  </span>
+                </span>
+              )}
+            </div>
+          )}
+          <Button
+            data-ocid="puzzle-start-btn"
+            onClick={startPuzzle}
+            className="w-full sm:w-auto px-8"
+          >
+            Start Puzzle →
+          </Button>
+        </motion.div>
+      )}
+
+      {/* Playing */}
+      {state === "playing" && (
+        <div className="space-y-4">
+          <PuzzleGrid tiles={tiles} onTileClick={handleTileClick} />
+          <div className="flex items-center justify-between text-sm text-muted-foreground bg-muted/40 rounded-xl px-4 py-2">
+            <span>
+              Moves: <strong className="text-foreground">{moves}</strong>
+            </span>
+            <span>
+              Time:{" "}
+              <strong className="text-foreground">
+                {formatPuzzleTime(elapsed)}
+              </strong>
+            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={resetPuzzle}
+              className="gap-1.5 text-xs h-7"
+              data-ocid="puzzle-reset-btn"
+            >
+              <RefreshCcw className="w-3 h-3" /> New Game
+            </Button>
+          </div>
+          <p className="text-xs text-center text-muted-foreground">
+            Tap a tile next to the empty space to slide it 👆
+          </p>
+        </div>
+      )}
+
+      {/* Won */}
+      {state === "won" && (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="space-y-4"
+        >
+          <div
+            className="rounded-2xl bg-card border border-border p-6 text-center space-y-4"
+            data-ocid="puzzle-result-card"
+          >
+            <div className="text-5xl">🎊</div>
+            <h3 className="font-display font-bold text-xl text-foreground">
+              Puzzle Solved!
+            </h3>
+            <div className="flex items-center justify-center gap-6">
+              <div className="text-center">
+                <p className="text-3xl font-display font-bold text-primary">
+                  {moves}
+                </p>
+                <p className="text-xs text-muted-foreground">Moves</p>
+              </div>
+              <div className="w-px h-10 bg-border" />
+              <div className="text-center">
+                <p className="text-3xl font-display font-bold text-primary">
+                  {formatPuzzleTime(elapsed)}
+                </p>
+                <p className="text-xs text-muted-foreground">Time</p>
+              </div>
+            </div>
+            {bestMoves !== undefined && moves <= bestMoves && (
+              <Badge className="bg-primary/10 text-primary border-primary/30">
+                🏆 New personal best!
+              </Badge>
+            )}
+            <p className="text-sm text-foreground font-medium">
+              +20 points added to your rewards! ✨
+            </p>
+            <Button
+              data-ocid="puzzle-play-again-btn"
+              onClick={resetPuzzle}
+              className="w-full"
+            >
+              Play Again
+            </Button>
+          </div>
+          {/* Show solved board */}
+          <PuzzleGrid tiles={tiles} onTileClick={() => {}} />
+        </motion.div>
+      )}
+    </div>
+  );
+}
+
+function PuzzleGrid({
+  tiles,
+  onTileClick,
+}: {
+  tiles: number[];
+  onTileClick: (idx: number) => void;
+}) {
+  const emptyIdx = tiles.indexOf(0);
+
+  return (
+    <div
+      className="grid gap-2 mx-auto"
+      style={{ gridTemplateColumns: "repeat(3, 1fr)", maxWidth: 300 }}
+      data-ocid="puzzle-grid"
+    >
+      {tiles.map((tile, position) => {
+        const row = Math.floor(position / 3);
+        const col = position % 3;
+        const emptyRow = Math.floor(emptyIdx / 3);
+        const emptyCol = emptyIdx % 3;
+        const isAdjacent =
+          (Math.abs(row - emptyRow) === 1 && col === emptyCol) ||
+          (Math.abs(col - emptyCol) === 1 && row === emptyRow);
+        const isEmpty = tile === 0;
+        // Use tile value + position encoded as stable key per cell slot
+        const cellKey = `pos${row}x${col}`;
+
+        return (
+          <motion.button
+            type="button"
+            key={cellKey}
+            data-ocid={`puzzle-tile-${position}`}
+            onClick={() => onTileClick(position)}
+            disabled={isEmpty || !isAdjacent}
+            whileTap={isAdjacent && !isEmpty ? { scale: 0.93 } : {}}
+            animate={{ opacity: isEmpty ? 0 : 1 }}
+            className={`
+              aspect-square rounded-2xl font-display font-bold text-2xl
+              flex items-center justify-center select-none
+              transition-all duration-150
+              ${
+                isEmpty
+                  ? "bg-transparent border-2 border-dashed border-border/40 cursor-default"
+                  : isAdjacent
+                    ? "bg-primary text-primary-foreground shadow-md cursor-pointer hover:brightness-105 active:scale-95"
+                    : "bg-card border-2 border-border text-foreground cursor-default shadow-sm"
+              }
+            `}
+            style={{ height: 88 }}
+          >
+            {isEmpty ? "" : tile}
+          </motion.button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -867,7 +1234,7 @@ function RewardsSection() {
       text: "Complete daily quizzes",
       points: "Up to +100 pts/day",
     },
-    { icon: "📅", text: "Log your daily health", points: "+5 pts/day" },
+    { icon: "🧩", text: "Solve the tile puzzle", points: "+20 pts/solve" },
     { icon: "💡", text: "Play Myth vs Fact", points: "+2 pts/answer" },
   ];
 
